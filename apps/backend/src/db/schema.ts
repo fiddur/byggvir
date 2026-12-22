@@ -18,6 +18,7 @@ export const account = sqliteTable('account', {
   email: text('email'),
   role: text('role', { enum: ['admin', 'editor'] }).notNull(),
   created_at: text('created_at').notNull(),
+  changelog_seen_id: integer('changelog_seen_id').notNull().default(0),
 })
 
 export const passkey = sqliteTable(

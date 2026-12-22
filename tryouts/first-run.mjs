@@ -63,6 +63,8 @@ try {
   await page.getByRole('link', { name: 'Nytt recept' }).waitFor()
   expect(true, 'the first account is created with a passkey and signed in')
 
+  expect((await page.locator('.appnav .count').count()) === 0, 'a new account has no unread news')
+
   await page.getByRole('link', { name: 'Nytt recept' }).click()
   await page.getByLabel('Titel').fill('Surdegsbröd med råg')
   await page.getByLabel('Beskrivning').fill('Ett saftigt bröd som håller länge.')
@@ -206,6 +208,27 @@ try {
   expect(true, 'the list also has a direct edit button')
   await page.waitForTimeout(300)
   await page.screenshot({ path: path.join(shots, 'editor.png'), fullPage: true })
+
+  const { DatabaseSync } = await import('node:sqlite')
+  const file = new DatabaseSync(path.join(dataDir, 'byggvir.sqlite'))
+  file.exec('update account set changelog_seen_id = changelog_seen_id - 2')
+  file.close()
+  await page.goto(`${base}/app/`)
+  await page.getByRole('img', { name: '2 olästa' }).waitFor()
+  await page.screenshot({ path: path.join(shots, 'changelog-counter.png') })
+  await page.getByRole('link', { name: 'Nyheter' }).click()
+  await page.locator('.appnav .count').waitFor({ state: 'detached' })
+  expect((await page.locator('.news article.new').count()) === 2, 'unread news is counted, then highlighted')
+  await page.screenshot({ path: path.join(shots, 'changelog.png') })
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.screenshot({ path: path.join(shots, 'changelog-phone.png') })
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await page.reload()
+  await page.locator('.news article').first().waitFor()
+  expect(
+    (await page.locator('.news article.new, .appnav .count').count()) === 0,
+    'news that has been read stays read',
+  )
 
   const logo = process.env.LOGO
   if (logo !== undefined) {

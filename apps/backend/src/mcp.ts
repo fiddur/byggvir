@@ -1,6 +1,11 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { categoryInputSchema, recipeInputSchema, recipePatchSchema } from '@byggvir/shared/schemas'
+import {
+  categoryInputSchema,
+  changelogSeenSchema,
+  recipeInputSchema,
+  recipePatchSchema,
+} from '@byggvir/shared/schemas'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { z } from 'zod'
@@ -9,6 +14,7 @@ import type { Deps } from './deps.ts'
 import type { Viewer } from './http.ts'
 
 import { viewerOf } from './http.ts'
+import { getChangelog, markChangelogSeen } from './services/changelog.ts'
 import { storeImage } from './services/images.ts'
 import { importFromUrl, publicUrl } from './services/import-url.ts'
 import {
@@ -252,6 +258,28 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
 
       return answer(createCategory(db, categoryInputSchema.parse(input)))
     },
+  )
+
+  server.registerTool(
+    'get_changelog',
+    {
+      description:
+        'What has changed in Byggvir, newest first, in Swedish and English. is_new marks what you have not read yet. Reading this does not mark anything as read. The same as GET /api/changelog.',
+      annotations: reading,
+    },
+    () => (viewer === undefined ? refuse(SIGN_IN) : answer(getChangelog(db, viewer.account.id))),
+  )
+
+  server.registerTool(
+    'mark_changelog_seen',
+    {
+      description:
+        'Mark the changelog as read up to and including an entry, which clears the counter in the app. Only when the user has been told the news or asks for it. The same as PUT /api/changelog/seen.',
+      inputSchema: changelogSeenSchema.shape,
+      annotations: { ...writing, idempotentHint: true },
+    },
+    ({ id }) =>
+      viewer === undefined ? refuse(SIGN_IN) : answer(markChangelogSeen(db, viewer.account.id, id)),
   )
 
   return server

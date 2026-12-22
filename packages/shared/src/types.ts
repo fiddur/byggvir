@@ -83,6 +83,19 @@ export interface Me {
   google_enabled: boolean
   site_name: string
   default_lang: Lang
+  changelog_unread: number
+}
+
+export interface ChangelogEntry {
+  id: number
+  date: string
+  title: Record<Lang, string>
+  text: Record<Lang, string>
+}
+
+export interface ChangelogView {
+  entries: (ChangelogEntry & { is_new: boolean })[]
+  unread: number
 }
 
 export interface GoogleSettings {

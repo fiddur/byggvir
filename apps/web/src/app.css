@@ -21,6 +21,19 @@
   border-bottom: 2px solid var(--accent);
 }
 
+@media (max-width: 40rem) {
+  .appnav {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0.3rem;
+  }
+
+  .appnav nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
 button,
 .button {
   padding: 0.5rem 1rem;
@@ -232,4 +245,50 @@ h1.small {
   width: 100%;
   max-width: 15rem;
   border-radius: 0.5rem;
+}
+
+.count {
+  display: inline-block;
+  min-width: 1.15rem;
+  margin-left: 0.3rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.15rem;
+  text-align: center;
+  vertical-align: 0.15em;
+}
+
+.news h2 {
+  margin: 1.2rem 0 0.3rem;
+  font-size: 0.9rem;
+  color: var(--quiet);
+}
+
+.news article {
+  padding: 0.7rem 0.9rem;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line);
+}
+
+.news article.new {
+  border-left-color: var(--accent);
+  background: var(--surface);
+}
+
+.news h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.news h3 .count {
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+.news p {
+  margin: 0.15rem 0 0;
 }

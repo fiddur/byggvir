@@ -1,0 +1,105 @@
+import type { ChangelogEntry } from '@byggvir/shared'
+
+export const changelog: readonly ChangelogEntry[] = [
+  {
+    id: 11,
+    date: '2026-12-22',
+    title: { sv: 'Nyheter med räknare', en: 'Changelog with a counter' },
+    text: {
+      sv: 'Den här sidan visar vad som är nytt i Byggvir. En siffra på fliken visar hur många nyheter du inte har läst.',
+      en: 'This page shows what is new in Byggvir. A number on the tab shows how many entries you have not read.',
+    },
+  },
+  {
+    id: 10,
+    date: '2026-12-22',
+    title: { sv: 'Google-inloggning ställs in i appen', en: 'Google sign-in is set up in the app' },
+    text: {
+      sv: 'Administratörer kan slå på inloggning med Google under Inställningar.',
+      en: 'Administrators can turn on signing in with Google under Settings.',
+    },
+  },
+  {
+    id: 9,
+    date: '2026-12-22',
+    title: { sv: 'Logga in på en annan enhet', en: 'Sign in on another device' },
+    text: {
+      sv: 'Under Inställningar kan du skapa en länk och QR-kod som loggar in dig på telefonen eller en annan dator. Den fungerar en gång och gäller i 10 minuter.',
+      en: 'Under Settings you can create a link and QR code that sign you in on your phone or another computer. It works once and lasts 10 minutes.',
+    },
+  },
+  {
+    id: 8,
+    date: '2026-12-22',
+    title: { sv: 'Recept öppnas för läsning', en: 'Recipes open for reading' },
+    text: {
+      sv: 'När du klickar på ett recept i listan öppnas det för läsning. Varje rad har en egen knapp för att redigera.',
+      en: 'Clicking a recipe in the list opens it for reading. Each row has its own button for editing.',
+    },
+  },
+  {
+    id: 7,
+    date: '2026-12-22',
+    title: { sv: 'Dela recept som inte är publika', en: 'Share recipes that are not public' },
+    text: {
+      sv: 'Dela-ikonen vid receptets titel ger en länk. Den som får länken kan läsa receptet, även om det är ett utkast eller inte är publikt.',
+      en: 'The share icon by the recipe title gives you a link. Anyone you give it to can read the recipe, even if it is a draft or not public.',
+    },
+  },
+  {
+    id: 6,
+    date: '2026-12-22',
+    title: { sv: 'Ny förstasida', en: 'New front page' },
+    text: {
+      sv: 'Logotypen krymper till sidhuvudet när du skrollar, och sökning och kategorier ligger överst.',
+      en: 'The logo shrinks into the header as you scroll, and search and categories are at the top.',
+    },
+  },
+  {
+    id: 5,
+    date: '2026-12-22',
+    title: { sv: 'Egen ikon', en: 'Your own icon' },
+    text: {
+      sv: 'Administratörer kan ladda upp en ikon under Inställningar. Den visas i webbläsarfliken, i sidhuvudet och som appikon.',
+      en: 'Administrators can upload an icon under Settings. It is shown in the browser tab, in the page header and as the app icon.',
+    },
+  },
+  {
+    id: 4,
+    date: '2026-12-22',
+    title: { sv: 'Å, Ä och Ö fungerar i ingredienser', en: 'Å, Ä and Ö work in ingredients' },
+    text: {
+      sv: 'Recept med ingredienser som börjar på Å, Ä eller Ö gick ibland inte att spara. Nu går det, och sökningen hittar dem oavsett stor eller liten bokstav.',
+      en: 'Recipes with ingredients starting with Å, Ä or Ö could sometimes not be saved. Now they can, and search finds them in upper or lower case.',
+    },
+  },
+  {
+    id: 3,
+    date: '2026-12-22',
+    title: { sv: 'Egen logotyp', en: 'Your own logo' },
+    text: {
+      sv: 'Administratörer kan ladda upp en logotyp under Inställningar. Den visas på förstasidan.',
+      en: 'Administrators can upload a logo under Settings. It is shown on the front page.',
+    },
+  },
+  {
+    id: 2,
+    date: '2026-12-22',
+    title: { sv: 'Anslut en AI-assistent', en: 'Connect an AI assistant' },
+    text: {
+      sv: 'En assistent med stöd för MCP kan läsa, importera och ändra recept när du har loggat in och godkänt den. Adressen finns under Inställningar.',
+      en: 'An assistant that supports MCP can read, import and change recipes once you have signed in and approved it. The address is under Settings.',
+    },
+  },
+  {
+    id: 1,
+    date: '2026-12-22',
+    title: { sv: 'Byggvir är här', en: 'Byggvir is here' },
+    text: {
+      sv: 'Receptsamling med publik sajt, import från länk, variationer, kategorier, taggar, bilder och betyg.',
+      en: 'A recipe collection with a public site, import from a link, variations, categories, tags, pictures and ratings.',
+    },
+  },
+]
+
+export const newestChangelogId = Math.max(0, ...changelog.map((entry) => entry.id))

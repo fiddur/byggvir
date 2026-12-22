@@ -100,6 +100,10 @@ export const categoryPatchSchema = z.object(categoryFields).partial()
 
 export const ratingInputSchema = z.object({ score: z.number().int().min(1).max(5).nullable() })
 
+export const changelogSeenSchema = z.object({
+  id: z.number().int().min(0).describe('Id of the newest entry that has been read'),
+})
+
 export const inviteInputSchema = z.object({
   role: roleSchema.default('editor'),
   note: shortText.default(''),
