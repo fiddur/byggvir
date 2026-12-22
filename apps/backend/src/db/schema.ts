@@ -116,12 +116,13 @@ export const food = sqliteTable(
   {
     id: text('id').primaryKey(),
     name: text('name').notNull(),
+    name_key: text('name_key'),
     source: text('source'),
     source_id: text('source_id'),
     g_per_dl: real('g_per_dl'),
     g_per_piece: real('g_per_piece'),
   },
-  (table) => [uniqueIndex('food_name_idx').on(sql`lower(${table.name})`)],
+  (table) => [uniqueIndex('food_name_key_idx').on(table.name_key)],
 )
 
 export const image = sqliteTable('image', {

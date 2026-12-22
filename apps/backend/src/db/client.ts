@@ -1,3 +1,4 @@
+import { foldText } from '@byggvir/shared'
 import { drizzle } from 'drizzle-orm/node-sqlite'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
@@ -30,6 +31,10 @@ export const createDb = ({ url }: CreateDbOptions): DbHandle => {
   client.exec('PRAGMA foreign_keys = ON')
 
   client.exec('PRAGMA busy_timeout = 5000')
+
+  client.function('fold', { deterministic: true }, (value) =>
+    typeof value === 'string' ? foldText(value) : null,
+  )
 
   if (url !== IN_MEMORY) {
     client.exec('PRAGMA journal_mode = WAL')

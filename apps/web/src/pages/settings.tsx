@@ -12,7 +12,7 @@ import { errorText } from '../strings.ts'
 type RegistrationOptions = Parameters<typeof startRegistration>[0]['optionsJSON']
 
 export const Settings = ({ me, say, reload }: Shared) => {
-  const [site, setSite] = useState<SiteSettings & { logo_url: string | null }>()
+  const [site, setSite] = useState<SiteSettings & { logo_url: string | null; icon_url: string | null }>()
   const [held, setHeld] = useState<Credentials>()
   const [tokenName, setTokenName] = useState('')
   const [token, setToken] = useState<string>()
@@ -21,7 +21,9 @@ export const Settings = ({ me, say, reload }: Shared) => {
   const admin = me.account?.role === 'admin'
 
   const load = async () => {
-    setSite(await api.get<SiteSettings & { logo_url: string | null }>('/api/settings'))
+    setSite(
+      await api.get<SiteSettings & { logo_url: string | null; icon_url: string | null }>('/api/settings'),
+    )
     setHeld(await api.get<Credentials>('/api/credentials'))
   }
 
@@ -122,6 +124,39 @@ export const Settings = ({ me, say, reload }: Shared) => {
               {site.logo_url === null ? null : (
                 <button type="button" onClick={acting(() => api.delete('/api/settings/logo'))}>
                   {say('remove_logo')}
+                </button>
+              )}
+            </div>
+          </div>
+          <div>
+            {say('icon')}
+            <p class="help">{say('icon_help')}</p>
+            {site.icon_url === null ? null : (
+              <img
+                src={site.icon_url}
+                alt=""
+                style="display:block; width: 4rem; height: auto; margin: 0.5rem 0"
+              />
+            )}
+            <div class="bar">
+              <label class="button">
+                {say('choose_icon')}
+                <input
+                  type="file"
+                  accept="image/png,image/webp,image/svg+xml,image/jpeg"
+                  hidden
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0]
+                    if (file === undefined) return
+                    const form = new FormData()
+                    form.append('file', file, file.name)
+                    acting(() => api.put('/api/settings/icon', form))()
+                  }}
+                />
+              </label>
+              {site.icon_url === null ? null : (
+                <button type="button" onClick={acting(() => api.delete('/api/settings/icon'))}>
+                  {say('remove_icon')}
                 </button>
               )}
             </div>

@@ -84,3 +84,28 @@ export const storeLogo = async ({ config }: Pick<Deps, 'config'>, bytes: Buffer)
 export const removeLogo = async ({ config }: Pick<Deps, 'config'>): Promise<void> => {
   await unlink(logoPath(config.data_dir)).catch(() => undefined)
 }
+
+export const iconPath = (dataDir: string): string => path.join(dataDir, 'icon.png')
+
+export const storeIcon = async ({ config }: Pick<Deps, 'config'>, bytes: Buffer): Promise<boolean> => {
+  mkdirSync(config.data_dir, { recursive: true })
+  const clear = { r: 0, g: 0, b: 0, alpha: 0 }
+
+  try {
+    const trimmed = await sharp(bytes, { failOn: 'error' })
+      .rotate()
+      .ensureAlpha()
+      .trim({ threshold: 1 })
+      .toBuffer()
+    const made = await sharp(trimmed).resize(512, 512, { fit: 'contain', background: clear }).png().toBuffer()
+    await writeFile(iconPath(config.data_dir), made)
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+export const removeIcon = async ({ config }: Pick<Deps, 'config'>): Promise<void> => {
+  await unlink(iconPath(config.data_dir)).catch(() => undefined)
+}
