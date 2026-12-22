@@ -10,7 +10,7 @@ import {
   getRecipe,
   listRecipes,
   rateRecipe,
-  recipeIdForOldSlug,
+  recipeIdForSlug,
   updateRecipe,
 } from './recipes.ts'
 
@@ -71,7 +71,7 @@ describe('recipes', () => {
     updateRecipe(deps, made.id, recipePatchSchema.parse({ title: 'Rågbröd' }))
 
     expect(getRecipe(deps.db, { id: made.id, editor: true })?.slug).toBe('ragbrod')
-    expect(recipeIdForOldSlug(deps.db, 'surdegsbrod-med-rag')).toBe(made.id)
+    expect(recipeIdForSlug(deps.db, 'surdegsbrod-med-rag')).toBe(made.id)
   })
 
   it('hides drafts, private and deleted recipes from visitors', () => {

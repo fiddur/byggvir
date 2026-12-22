@@ -47,6 +47,38 @@ const scale = (control: HTMLElement): void => {
 
 for (const control of document.querySelectorAll<HTMLElement>('.servings')) scale(control)
 
+const share = (link: HTMLAnchorElement): void => {
+  const status = link.parentElement?.querySelector<HTMLElement>('.share-status')
+  const copy = async (): Promise<void> => {
+    await navigator.clipboard.writeText(link.href)
+    if (status === null || status === undefined) return
+
+    status.textContent = link.dataset.copied ?? ''
+    setTimeout(() => {
+      status.textContent = ''
+    }, 3000)
+  }
+  const send = async (): Promise<void> => {
+    const touch = matchMedia('(pointer: coarse)').matches
+    if (!touch || !('share' in navigator)) return copy()
+
+    try {
+      await navigator.share({ title: link.dataset.title ?? '', url: link.href })
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) await copy()
+    }
+  }
+
+  link.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+    event.preventDefault()
+    send().catch(() => location.assign(link.href))
+  })
+}
+
+for (const link of document.querySelectorAll<HTMLAnchorElement>('a.share')) share(link)
+
 const shrinkOnScroll = (header: HTMLElement): void => {
   const logo = header.querySelector<HTMLElement>('.logo')
   const search = document.querySelector<HTMLElement>('.masthead .search')

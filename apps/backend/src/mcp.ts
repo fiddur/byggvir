@@ -22,6 +22,7 @@ import {
   setRecipeImage,
   updateRecipe,
 } from './services/recipes.ts'
+import { shareUrl } from './services/share.ts'
 import { createCategory, listCategories } from './services/site.ts'
 
 const reading = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
@@ -77,7 +78,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'get_recipe',
     {
       description:
-        'One whole recipe by id or slug: ingredients as structured rows, steps, categories, tags, base recipe and variations. The same as GET /api/recipes/:id.',
+        'One whole recipe by id or slug: ingredients as structured rows, steps, categories, tags, base recipe and variations. For editors share_url is the link to give someone: for a private recipe or a draft it carries a key that lets anyone with the link read it. The same as GET /api/recipes/:id.',
       inputSchema: { id: z.string().optional(), slug: z.string().optional() },
       annotations: reading,
     },
@@ -89,7 +90,9 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
         ...(viewer === undefined ? {} : { account_id: viewer.account.id }),
       })
 
-      return found === undefined ? refuse('No such recipe.') : answer(linked(found))
+      if (found === undefined) return refuse('No such recipe.')
+
+      return answer({ ...linked(found), ...(editor ? { share_url: shareUrl(deps, found) } : {}) })
     },
   )
 

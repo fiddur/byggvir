@@ -379,6 +379,49 @@ main {
   color: var(--accent);
 }
 
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.title-row h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sharing {
+  position: relative;
+  flex: none;
+  margin-top: clamp(0.35rem, 1.2vw, 0.75rem);
+}
+
+.share {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+.share:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.share-status:not(:empty) {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  padding: 0.25rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
 .recipe .meta {
   display: flex;
   flex-wrap: wrap;
@@ -551,6 +594,7 @@ main {
   .foot,
   .masthead .search,
   .servings button,
+  .sharing,
   .chip.edit {
     display: none;
   }

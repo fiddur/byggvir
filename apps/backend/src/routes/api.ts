@@ -30,6 +30,7 @@ import {
   setRecipeImage,
   updateRecipe,
 } from '../services/recipes.ts'
+import { shareUrl } from '../services/share.ts'
 import {
   createCategory,
   deleteCategory,
@@ -97,7 +98,9 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
       ...(viewer === undefined ? {} : { account_id: viewer.account.id }),
     })
 
-    return found ?? fail(reply, 404, 'not_found')
+    if (found === undefined) return fail(reply, 404, 'not_found')
+
+    return viewer === undefined ? found : { ...found, share_url: shareUrl(deps, found) }
   })
 
   app.post('/api/recipes', (request, reply) => {
