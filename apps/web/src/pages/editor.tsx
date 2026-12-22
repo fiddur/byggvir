@@ -1,6 +1,7 @@
 import type { Category, Ingredient, Recipe, Step } from '@byggvir/shared'
 import type { IngredientInput, RecipeInput, StepInput } from '@byggvir/shared/schemas'
 
+import { measureConflict } from '@byggvir/shared'
 import { useLocation } from 'preact-iso'
 import { useEffect, useState } from 'preact/hooks'
 
@@ -135,7 +136,7 @@ const inputOf = (draft: Draft, loaded: Recipe | undefined): RecipeInput => ({
   steps: stepRows(draft.steps, loaded?.steps ?? []),
 })
 
-export const Editor = ({ say, id }: Shared & { id?: string }) => {
+export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
   const { route } = useLocation()
   const [loaded, setLoaded] = useState<Recipe>()
   const [draft, setDraft] = useState<Draft>(blank)
@@ -240,6 +241,11 @@ export const Editor = ({ say, id }: Shared & { id?: string }) => {
     route('/app/')
   }
 
+  const conflicts = (loaded?.ingredients ?? []).flatMap((row) => {
+    const usual = measureConflict(row, lang)
+
+    return usual === undefined ? [] : [{ row, usual }]
+  })
   const names = [...new Set([...categories.map((category) => category.name), ...draft.categories])]
 
   return (
@@ -281,6 +287,16 @@ export const Editor = ({ say, id }: Shared & { id?: string }) => {
             onInput={(event) => set('ingredients', event.currentTarget.value)}
           />
           <span class="help">{say('ingredients_help')}</span>
+          {conflicts.length === 0 ? null : (
+            <span class="help conflicts">
+              {say('measures_disagree')}
+              {conflicts.map(({ row, usual }) => (
+                <span key={row.id}>
+                  <strong>{row.text}</strong> ({say('measures_usual')} {usual})
+                </span>
+              ))}
+            </span>
+          )}
         </label>
         <label>
           {say('steps')}

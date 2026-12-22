@@ -98,6 +98,15 @@ export const categoryInputSchema = z.object({
 
 export const categoryPatchSchema = z.object(categoryFields).partial()
 
+export const foodPatchSchema = z.object({
+  g_per_dl: z
+    .number()
+    .min(1)
+    .max(2500)
+    .nullable()
+    .describe('Grams that 1 dl weighs; null goes back to the built-in value'),
+})
+
 export const ratingInputSchema = z.object({ score: z.number().int().min(1).max(5).nullable() })
 
 export const changelogSeenSchema = z.object({

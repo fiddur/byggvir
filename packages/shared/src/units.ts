@@ -174,6 +174,19 @@ export const parseIngredientLine = (line: string): ParsedIngredient => {
   }
 }
 
+export const parseAmount = (text: string): (AmountParts & { about: boolean }) | undefined => {
+  const match = AMOUNT.exec(text.trim())
+  const amount = match?.[1] === undefined ? undefined : parseNumber(match[1])
+  if (match === null || amount === undefined) return undefined
+
+  const def = unitByAlias(text.trim().slice(match[0].length))
+  const upper = match[2] === undefined ? undefined : parseNumber(match[2])
+
+  return def === undefined
+    ? undefined
+    : { amount, amount_max: upper ?? null, unit: def.id, about: /^(?:ca|about)/i.test(match[0]) }
+}
+
 const shown: readonly (readonly [number, string])[] = [
   [1 / 8, '⅛'],
   [1 / 4, '¼'],

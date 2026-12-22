@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 14,
+    date: '2026-12-22',
+    title: { sv: 'Vikt och volym som stämmer', en: 'Weight and volume that match' },
+    text: {
+      sv: 'Recepten visar både vikt och volym när vikten per dl är känd, och båda följer med när du ändrar antal. Under Mått på receptsidan väljer du själv: allt i vikt, vikt över en gräns, dl och skedmått eller milliliter.',
+      en: 'Recipes show both weight and volume when the weight of the ingredient is known, and both follow when you change the servings. Under Measures on the recipe page you choose: all in weight, weight above a limit, dl and spoons, or millilitres.',
+    },
+  },
+  {
     id: 13,
     date: '2026-12-22',
     title: { sv: 'Alla mått räknas om', en: 'Every measure is scaled' },

@@ -119,9 +119,31 @@ try {
   expect((await page.locator('.qty').nth(2).textContent()) === '750 g', 'one more loaf scales 500 g to 750 g')
   expect((await page.locator('.qty').nth(3).textContent()) === '2¼ msk', 'and 1½ msk to 2¼ msk')
   expect(
-    (await page.locator('.note').nth(1).textContent()) === ', ca 12 dl, malt på nr 2',
-    'a measure in a note scales and other numbers stay',
+    (await page.locator('.also').nth(2).textContent()) === ' (ca 12 dl)' &&
+      (await page.locator('.note').nth(1).textContent()) === ', malt på nr 2',
+    'the volume follows the weight and other numbers stay',
   )
+  expect((await page.locator('.also').nth(1).textContent()) === ' (450 g)', '4½ dl water also shows 450 g')
+  await page.screenshot({ path: path.join(shots, 'measures-both.png'), fullPage: true })
+  await page.getByLabel('Mått').selectOption('Allt i vikt')
+  expect((await page.locator('.qty').nth(1).textContent()) === '450 g', 'everything can be shown in weight')
+  expect((await page.locator('.qty').nth(0).textContent()) === '3 dl', 'a food with no known weight stays')
+  await page.getByLabel('Mått').selectOption('Vikt över en gräns')
+  await page.getByLabel('Gräns i gram').fill('100')
+  expect(
+    (await page.locator('.qty').nth(1).textContent()) === '450 g' &&
+      (await page.locator('.qty').nth(3).textContent()) === '2¼ msk',
+    'or in weight only above a limit',
+  )
+  await page.screenshot({ path: path.join(shots, 'measures-over.png'), fullPage: true })
+  const raw = await page.evaluate(() => fetch(location.href).then((response) => response.text()))
+  expect(raw.includes('<span class="qty">300 g</span>'), 'the server renders the saved choice')
+  await page.reload()
+  expect(
+    (await page.getByLabel('Gräns i gram').inputValue()) === '100',
+    'the choice is remembered on the next page',
+  )
+  await page.getByLabel('Mått').selectOption('Vikt och volym')
   expect(
     (await page.getByRole('link', { name: 'Surdegsbröd med vört' }).count()) === 1,
     'the base page lists its variation',
@@ -134,7 +156,7 @@ try {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         title: 'Mormors hemliga kaka',
-        ingredients: [{ text: '3 dl socker' }],
+        ingredients: [{ text: '3 dl socker' }, { text: '240 g mandelmjöl (3½ dl)' }],
         steps: [{ text: 'Blanda och grädda.' }],
       }),
     })
@@ -159,6 +181,10 @@ try {
   await visitor.screenshot({ path: path.join(shots, 'share-visitor.png') })
   expect(true, 'but can with the copied share link, in either language')
   await guest.close()
+  await page.goto(`${base}/app/r/${hidden.id}`)
+  await page.getByText('brukar vara 3½ dl ≈ 158 g').waitFor()
+  await page.screenshot({ path: path.join(shots, 'measures-conflict.png') })
+  expect(true, 'the editor points out a weight and volume that do not match')
   await page.evaluate((id) => fetch(`/api/recipes/${id}`, { method: 'DELETE' }), hidden.id)
   await page.goto(`${base}/r/surdegsbrod-med-rag`)
 

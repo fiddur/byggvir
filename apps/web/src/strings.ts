@@ -34,7 +34,10 @@ const sv = {
   source_name: 'Källa',
   source_url: 'Källans länk',
   ingredients: 'Ingredienser',
-  ingredients_help: 'En per rad, till exempel "2 dl vetemjöl, siktat". Börja en rad med # för en rubrik.',
+  ingredients_help:
+    'En per rad, till exempel "2 dl vetemjöl, siktat". Börja en rad med # för en rubrik. Vet du både vikt och volym, skriv båda: "420 g sirap, 3 dl". Då räknas raden om efter dem.',
+  measures_disagree: 'Vikt och volym verkar inte stämma överens. Kontrollera:',
+  measures_usual: 'brukar vara',
   steps: 'Gör så här',
   steps_help: 'En tom rad mellan varje steg.',
   tags: 'Taggar',
@@ -177,7 +180,10 @@ const en: Record<Key, string> = {
   source_name: 'Source',
   source_url: 'Source link',
   ingredients: 'Ingredients',
-  ingredients_help: 'One per line, for example "2 dl flour, sifted". Start a line with # for a heading.',
+  ingredients_help:
+    'One per line, for example "2 dl flour, sifted". Start a line with # for a heading. If you know both weight and volume, write both: "420 g syrup, 3 dl". The line is then converted by them.',
+  measures_disagree: 'Weight and volume do not seem to match. Please check:',
+  measures_usual: 'is usually',
   steps: 'Method',
   steps_help: 'An empty line between steps.',
   tags: 'Tags',

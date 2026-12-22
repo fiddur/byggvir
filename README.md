@@ -19,6 +19,11 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Every recipe page carries schema.org `Recipe` structured data, and the same recipe is available as plain
   JSON at `/r/<slug>.json`. There is a sitemap and an Atom feed at `/feed.xml`.
 - Portions can be scaled on the recipe page.
+- Amounts are shown in both weight and volume, or as each reader prefers: as written, all in weight, weight
+  above a limit, dl and spoons, or millilitres. A line that states both ("420 g sirap, 3 dl") is converted by
+  its own pair. Other lines use the weight of 1 dl of the food, from a built-in table that an editor can
+  override per food over the API or MCP. Foods with no known weight are shown as written. The table is based
+  on Livsmedelsverket's volume weights (PM 2024), USDA FoodData Central and common Swedish baking tables.
 - Recipes can be public or private, and can be drafts. Drafts are shared between everyone who can sign in.
 - A share icon by the title, for people who are signed in, gives the link to a recipe. For a private recipe
   or a draft the link carries a key, and anyone who has it can read that recipe. Such links do not expire;
@@ -43,7 +48,7 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Installable as an app (PWA); pages that have been viewed work offline.
 - A logo for the front page and an icon (favicon, header, app icon) can be uploaded under Settings.
 
-Not built yet: nutrition from Livsmedelsverket, choosing how units are shown, shopping list and meal plan (planned as separate tools that read the structured data), comments and
+Not built yet: nutrition from Livsmedelsverket, shopping list and meal plan (planned as separate tools that read the structured data), comments and
 ratings from visitors.
 
 ## Run it

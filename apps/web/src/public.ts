@@ -1,44 +1,76 @@
-import type { Lang } from '@byggvir/shared'
+import type { Lang, MeasureChoice, MeasuredRow } from '@byggvir/shared'
 
-import { formatAmount, formatQuantity, scaleNote } from '@byggvir/shared'
+import {
+  formatAmount,
+  MEASURES_COOKIE,
+  measureText,
+  readMeasures,
+  showMeasures,
+  writeMeasures,
+} from '@byggvir/shared'
 
-const numberOrNull = (text: string | undefined): number | null =>
-  text === undefined || text === '' ? null : Number(text)
+const YEAR = 60 * 60 * 24 * 365
 
-const textOrNull = (text: string | undefined): string | null =>
-  text === undefined || text === '' ? null : text
+const heldMeasures = (): MeasureChoice =>
+  readMeasures(
+    document.cookie
+      .split('; ')
+      .find((part) => part.startsWith(`${MEASURES_COOKIE}=`))
+      ?.slice(MEASURES_COOKIE.length + 1),
+  )
 
-const scale = (control: HTMLElement): void => {
+const setText = (within: HTMLElement, selector: string, text: string): void => {
+  const found = within.querySelector(selector)
+  if (found !== null) found.textContent = text
+}
+
+const recipeRows = (): { item: HTMLElement; row: MeasuredRow }[] =>
+  [...document.querySelectorAll<HTMLElement>('.ingredients li[data-row]')].map((item) => {
+    const row: MeasuredRow = JSON.parse(item.dataset.row ?? '{}')
+
+    return { item, row }
+  })
+
+const ingredients = (control: HTMLElement): void => {
   const base = Number(control.dataset.base ?? '1')
   const multiplier = control.dataset.multiplier === '1'
   const lang: Lang = control.dataset.lang === 'en' ? 'en' : 'sv'
   const output = control.querySelector('output')
   const stepSize = multiplier ? 0.5 : base >= 8 ? 2 : 1
+  const rows = recipeRows()
+  const panel = document.querySelector<HTMLElement>('.measures')
+  const select = panel?.querySelector('select')
+  const limit = panel?.querySelector('input')
+  const limitLabel = panel?.querySelector<HTMLElement>('.limit')
+  const estimated = panel?.querySelector<HTMLElement>('.estimated')
   let current = base
+  let measures = heldMeasures()
 
   const show = (): void => {
-    const factor = current / base
     if (output !== null) {
       output.textContent = multiplier
         ? `×${formatAmount(current, null, lang)}`
         : formatAmount(current, null, lang)
     }
 
-    for (const quantity of document.querySelectorAll<HTMLElement>('.qty')) {
-      quantity.textContent = formatQuantity(
-        {
-          amount: numberOrNull(quantity.dataset.amount),
-          amount_max: numberOrNull(quantity.dataset.max),
-          unit: textOrNull(quantity.dataset.unit),
-        },
-        factor,
-        lang,
-      )
-    }
+    const shown = rows.map(({ item, row }) => {
+      const parts = showMeasures(row, current / base, measures, lang)
+      setText(item, '.qty', parts.quantity)
+      setText(item, '.also', measureText.also(parts.also))
+      setText(item, '.note', measureText.note(parts.note))
 
-    for (const note of document.querySelectorAll<HTMLElement>('.note[data-note]')) {
-      note.textContent = `, ${scaleNote(note.dataset.note ?? '', factor, textOrNull(note.dataset.unit), lang)}`
-    }
+      return parts
+    })
+
+    if (limitLabel) limitLabel.hidden = measures.mode !== 'over'
+    if (estimated) estimated.hidden = !shown.some((parts) => parts.estimated)
+  }
+
+  const choose = (): void => {
+    measures = readMeasures(`${select?.value ?? ''}-${limit?.value ?? ''}`)
+    const secure = location.protocol === 'https:' ? '; Secure' : ''
+    document.cookie = `${MEASURES_COOKIE}=${writeMeasures(measures)}; Path=/; Max-Age=${YEAR}; SameSite=Lax${secure}`
+    show()
   }
 
   for (const button of control.querySelectorAll<HTMLButtonElement>('button[data-step]')) {
@@ -50,9 +82,19 @@ const scale = (control: HTMLElement): void => {
       show()
     })
   }
+
+  if (select) {
+    select.value = measures.mode
+    select.addEventListener('change', choose)
+  }
+  if (limit) {
+    limit.value = String(measures.limit)
+    limit.addEventListener('input', choose)
+  }
+  show()
 }
 
-for (const control of document.querySelectorAll<HTMLElement>('.servings')) scale(control)
+for (const control of document.querySelectorAll<HTMLElement>('.servings')) ingredients(control)
 
 const share = (link: HTMLAnchorElement): void => {
   const status = link.parentElement?.querySelector<HTMLElement>('.share-status')

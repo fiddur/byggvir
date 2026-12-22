@@ -21,6 +21,7 @@ import {
   tag,
 } from '../db/schema.ts'
 import { newId } from '../tokens.ts'
+import { builtInDensity } from './densities.ts'
 
 type Reader = Database | Transaction
 
@@ -163,6 +164,7 @@ const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] =>
       unit: ingredient.unit,
       food: food.name,
       note: ingredient.note,
+      g_per_dl: food.g_per_dl,
       base_ingredient_id: ingredient.base_ingredient_id,
       sub_recipe_id: ingredient.sub_recipe_id,
     })
@@ -171,6 +173,10 @@ const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] =>
     .where(eq(ingredient.recipe_id, recipeId))
     .orderBy(asc(ingredient.position))
     .all()
+    .map((row) => ({
+      ...row,
+      g_per_dl: row.is_header ? null : (row.g_per_dl ?? builtInDensity(row.food, row.note)),
+    }))
 
 const stepsOf = (db: Reader, recipeId: string): Step[] => {
   const rows = db.select().from(step).where(eq(step.recipe_id, recipeId)).orderBy(asc(step.position)).all()
