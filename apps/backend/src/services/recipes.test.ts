@@ -64,6 +64,49 @@ describe('recipes', () => {
     expect(after?.tags.map((entry) => entry.name)).toEqual(['surdeg'])
   })
 
+  it('links steps to rows and earlier steps by number, and keeps the links of steps that move', () => {
+    const deps = testDeps()
+    const made = createRecipe(
+      deps,
+      bread({
+        steps: [
+          { text: 'Rör.', summary: 'Rör', ingredient_numbers: [2] },
+          { text: 'Knåda.', summary: 'Knåda', ingredient_numbers: [3, 99], builds_on: [1, 2, 7] },
+          { text: 'Tips.' },
+        ],
+      }),
+      null,
+    )
+    const [first, second] = made.steps
+
+    expect(made.steps.map((row) => [row.summary, row.builds_on])).toEqual([
+      ['Rör', []],
+      ['Knåda', [1]],
+      [null, []],
+    ])
+    expect(second?.ingredient_ids).toEqual([made.ingredients[2]?.id])
+
+    const after = updateRecipe(
+      deps,
+      made.id,
+      recipePatchSchema.parse({
+        steps: [{ text: 'Väg upp.' }, { id: first?.id, text: 'Rör om.' }, { id: second?.id, text: 'Knåda.' }],
+      }),
+    )
+    expect(after?.steps.map((row) => [row.summary, row.builds_on, row.ingredient_ids.length])).toEqual([
+      [null, [], 0],
+      ['Rör', [], 1],
+      ['Knåda', [2], 1],
+    ])
+
+    const variation = createVariation(deps, made.id, 'Variant', person(deps, 'a1'))
+    expect(variation?.steps.map((row) => [row.summary, row.builds_on, row.ingredient_ids.length])).toEqual([
+      [null, [], 0],
+      ['Rör', [], 1],
+      ['Knåda', [2], 1],
+    ])
+  })
+
   it('redirects the old slug after a rename', () => {
     const deps = testDeps()
     const made = createRecipe(deps, bread(), null)

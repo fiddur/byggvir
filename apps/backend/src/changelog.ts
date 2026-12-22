@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 18,
+    date: '2026-12-22',
+    title: { sv: 'Översikt i tabell', en: 'Overview as a table' },
+    text: {
+      sv: 'Ett recept kan nu visa en tabell med ingredienserna till vänster och stegen till höger, så att du ser vad som blandas med vad. Under Översikt i redigeringen får du ett förslag som du kan ändra.',
+      en: 'A recipe can now show a table with the ingredients on the left and the steps to the right, so you see what is mixed with what. Under Overview in the editor you get a suggestion that you can change.',
+    },
+  },
+  {
     id: 17,
     date: '2026-12-22',
     title: { sv: 'Skriv antalet själv', en: 'Type the amount yourself' },

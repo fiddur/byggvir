@@ -30,6 +30,8 @@ export interface Step {
   minutes: number | null
   ingredient_ids: string[]
   base_step_id: string | null
+  summary: string | null
+  builds_on: number[]
 }
 
 export interface Named {

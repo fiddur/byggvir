@@ -6,10 +6,12 @@ import { useLocation } from 'preact-iso'
 import { useEffect, useState } from 'preact/hooks'
 
 import type { Shared } from '../main.tsx'
+import type { StepDraft } from './overview.tsx'
 
 import { api } from '../api.ts'
 import { shrunk } from '../image.ts'
 import { errorText } from '../strings.ts'
+import { blocksOf, followIngredients, followSteps, linesOf, OverviewEditor } from './overview.tsx'
 
 interface Draft {
   title: string
@@ -22,6 +24,7 @@ interface Draft {
   source_url: string
   ingredients: string
   steps: string
+  step_rows: StepDraft[]
   tags: string
   categories: string[]
   is_public: boolean
@@ -39,6 +42,7 @@ const blank: Draft = {
   source_url: '',
   ingredients: '',
   steps: '',
+  step_rows: [],
   tags: '',
   categories: [],
   is_public: true,
@@ -46,6 +50,31 @@ const blank: Draft = {
 }
 
 const lineOf = (row: Ingredient): string => (row.is_header ? `# ${row.food ?? row.text}` : row.text)
+
+const stepDrafts = (recipe: Recipe): StepDraft[] => {
+  const numbers = new Map<string, number>()
+  let from = 0
+
+  return recipe.steps.flatMap((row, index) =>
+    blocksOf(row.text).map((_, part) => {
+      if (part === 0) numbers.set(row.id, from)
+      from += 1
+
+      return part > 0
+        ? { summary: '', ingredients: [], builds_on: [] }
+        : {
+            loaded: index,
+            summary: row.summary ?? '',
+            ingredients: recipe.ingredients.flatMap((entry, at) =>
+              row.ingredient_ids.includes(entry.id) ? [at] : [],
+            ),
+            builds_on: row.builds_on.flatMap(
+              (number) => numbers.get(recipe.steps[number - 1]?.id ?? '') ?? [],
+            ),
+          }
+    }),
+  )
+}
 
 const draftOf = (recipe: Recipe): Draft => ({
   title: recipe.title,
@@ -58,6 +87,7 @@ const draftOf = (recipe: Recipe): Draft => ({
   source_url: recipe.source_url ?? '',
   ingredients: recipe.ingredients.map(lineOf).join('\n'),
   steps: recipe.steps.map((row) => row.text).join('\n\n'),
+  step_rows: stepDrafts(recipe),
   tags: recipe.tags.map((tag) => tag.name).join(', '),
   categories: recipe.categories.map((category) => category.name),
   is_public: recipe.is_public,
@@ -72,49 +102,42 @@ const numberOrNull = (text: string): number | null => {
 
 const textOrNull = (text: string): string | null => (text.trim() === '' ? null : text.trim())
 
-export const ingredientRows = (text: string, loaded: Ingredient[]): IngredientInput[] => {
+const ingredientRows = (text: string, loaded: Ingredient[]): IngredientInput[] => {
   const free = [...loaded]
 
-  return text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line !== '')
-    .map((line) => {
-      const at = free.findIndex((row) => lineOf(row) === line)
-      const [kept] = at === -1 ? [] : free.splice(at, 1)
-      if (kept === undefined) return { text: line }
+  return linesOf(text).map((line) => {
+    const at = free.findIndex((row) => lineOf(row) === line)
+    const [kept] = at === -1 ? [] : free.splice(at, 1)
+    if (kept === undefined) return { text: line }
 
-      return {
-        id: kept.id,
-        text: kept.text,
-        amount: kept.amount,
-        amount_max: kept.amount_max,
-        unit: kept.unit,
-        food: kept.food,
-        note: kept.note,
-        is_header: kept.is_header,
-        base_ingredient_id: kept.base_ingredient_id,
-        sub_recipe_id: kept.sub_recipe_id,
-      }
-    })
+    return {
+      id: kept.id,
+      text: kept.text,
+      amount: kept.amount,
+      amount_max: kept.amount_max,
+      unit: kept.unit,
+      food: kept.food,
+      note: kept.note,
+      is_header: kept.is_header,
+      base_ingredient_id: kept.base_ingredient_id,
+      sub_recipe_id: kept.sub_recipe_id,
+    }
+  })
 }
 
-export const stepRows = (text: string, loaded: Step[]): StepInput[] => {
-  const free = [...loaded]
+const stepRows = (text: string, rows: StepDraft[], loaded: Step[]): StepInput[] =>
+  blocksOf(text).map((block, index) => {
+    const row = rows[index]
+    const kept = row?.loaded === undefined ? undefined : loaded[row.loaded]
 
-  return text
-    .split(/\n\s*\n/)
-    .map((block) => block.trim())
-    .filter((block) => block !== '')
-    .map((block) => {
-      const at = free.findIndex((row) => row.text.trim() === block)
-      const [kept] = at === -1 ? [] : free.splice(at, 1)
-
-      return kept === undefined
-        ? { text: block }
-        : { id: kept.id, text: block, minutes: kept.minutes, base_step_id: kept.base_step_id }
-    })
-}
+    return {
+      text: block,
+      ...(kept === undefined ? {} : { id: kept.id, minutes: kept.minutes, base_step_id: kept.base_step_id }),
+      summary: textOrNull(row?.summary ?? ''),
+      ingredient_numbers: (row?.ingredients ?? []).map((at) => at + 1),
+      builds_on: (row?.builds_on ?? []).map((at) => at + 1),
+    }
+  })
 
 const inputOf = (draft: Draft, loaded: Recipe | undefined): RecipeInput => ({
   title: draft.title.trim(),
@@ -133,7 +156,7 @@ const inputOf = (draft: Draft, loaded: Recipe | undefined): RecipeInput => ({
     .map((tag) => tag.trim())
     .filter((tag) => tag !== ''),
   ingredients: ingredientRows(draft.ingredients, loaded?.ingredients ?? []),
-  steps: stepRows(draft.steps, loaded?.steps ?? []),
+  steps: stepRows(draft.steps, draft.step_rows, loaded?.steps ?? []),
 })
 
 export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
@@ -284,7 +307,11 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
           <textarea
             class="tall"
             value={draft.ingredients}
-            onInput={(event) => set('ingredients', event.currentTarget.value)}
+            onInput={(event) => {
+              const text = event.currentTarget.value
+              set('step_rows', followIngredients(draft.step_rows, draft.ingredients, text))
+              set('ingredients', text)
+            }}
           />
           <span class="help">{say('ingredients_help')}</span>
           {conflicts.length === 0 ? null : (
@@ -303,11 +330,22 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
           <textarea
             class="tall"
             value={draft.steps}
-            onInput={(event) => set('steps', event.currentTarget.value)}
+            onInput={(event) => {
+              const text = event.currentTarget.value
+              set('step_rows', followSteps(draft.step_rows, draft.steps, text))
+              set('steps', text)
+            }}
           />
           <span class="help">{say('steps_help')}</span>
         </label>
       </div>
+      <OverviewEditor
+        say={say}
+        ingredients={draft.ingredients}
+        steps={draft.steps}
+        rows={draft.step_rows}
+        change={(rows) => set('step_rows', rows)}
+      />
       <div class="panel stack">
         <div class="bar">
           {names.map((name) => (

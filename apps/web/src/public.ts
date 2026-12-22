@@ -28,7 +28,7 @@ const setText = (within: HTMLElement, selector: string, text: string): void => {
 }
 
 const recipeRows = (): { item: HTMLElement; row: MeasuredRow }[] =>
-  [...document.querySelectorAll<HTMLElement>('.ingredients li[data-row]')].map((item) => {
+  [...document.querySelectorAll<HTMLElement>('[data-row]')].map((item) => {
     const row: MeasuredRow = JSON.parse(item.dataset.row ?? '{}')
 
     return { item, row }
