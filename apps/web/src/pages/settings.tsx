@@ -8,10 +8,12 @@ import type { Shared } from '../main.tsx'
 import { api } from '../api.ts'
 import { addPasskey } from '../passkey.ts'
 import { errorText } from '../strings.ts'
+import { GooglePanel } from './google.tsx'
 import { DeviceLinkPanel } from './link.tsx'
 
 export const Settings = ({ me, say, reload }: Shared) => {
   const [site, setSite] = useState<SiteSettings & { logo_url: string | null; icon_url: string | null }>()
+  const [googleOn, setGoogleOn] = useState(me.google_enabled)
   const [held, setHeld] = useState<Credentials>()
   const [tokenName, setTokenName] = useState('')
   const [token, setToken] = useState<string>()
@@ -162,6 +164,14 @@ export const Settings = ({ me, say, reload }: Shared) => {
           </div>
         </form>
       ) : null}
+      <GooglePanel
+        me={me}
+        say={say}
+        changed={(on) => {
+          setGoogleOn(on)
+          void reload()
+        }}
+      />
       <div class="panel stack">
         <strong>{say('sign_in_ways')}</strong>
         <ul class="list">
@@ -194,7 +204,7 @@ export const Settings = ({ me, say, reload }: Shared) => {
           <button type="button" onClick={acting(addPasskey)}>
             {say('add_passkey')}
           </button>
-          {me.google_enabled && !held.google_linked ? (
+          {googleOn && !held.google_linked ? (
             <a class="button" href="/api/auth/google/link">
               {say('google_link')}
             </a>

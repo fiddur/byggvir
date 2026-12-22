@@ -325,10 +325,42 @@ try {
   expect(true, 'the assistant is listed under connected apps')
   await page.screenshot({ path: path.join(shots, 'settings.png'), fullPage: true })
 
+  await page.getByText(`${base}/api/auth/google/callback`).waitFor()
+  expect(
+    (await page.getByRole('link', { name: 'Koppla Google' }).count()) === 0,
+    'Google sign-in is off until it is set up',
+  )
+  const googleForm = page.locator('form', { hasText: 'Google-inloggning' })
+  await googleForm.getByLabel('Klient-id').fill('GOCSPX-wrong-field')
+  await googleForm.getByLabel('Klienthemlighet').fill('GOCSPX-tryout')
+  await googleForm.getByRole('button', { name: 'Spara' }).click()
+  await googleForm.getByText('ska sluta med .apps.googleusercontent.com').waitFor()
+  await googleForm.getByLabel('Klient-id').fill('123-abc.apps.googleusercontent.com')
+  await googleForm.getByRole('button', { name: 'Spara' }).click()
+  await googleForm.getByText('Sparat', { exact: true }).waitFor()
+  await page.getByRole('link', { name: 'Koppla Google' }).waitFor()
+  await page.reload()
+  await googleForm.getByPlaceholder('Sparad. Lämna tomt').waitFor()
+  expect(
+    (await googleForm.getByLabel('Klienthemlighet').inputValue()) === '' &&
+      !(await page.content()).includes('GOCSPX-tryout'),
+    'an administrator turns it on in Settings, and the secret is not shown again',
+  )
+  await page.screenshot({ path: path.join(shots, 'google-settings.png'), fullPage: true })
+  const toGoogle = await fetch(`${base}/api/auth/google/start`, { redirect: 'manual' })
+  expect(
+    new URL(toGoogle.headers.get('location')).searchParams.get('client_id') ===
+      '123-abc.apps.googleusercontent.com',
+    'sign-in goes to Google with the saved client, without a restart',
+  )
+  await googleForm.getByRole('button', { name: 'Ta bort' }).click()
+  await page.getByRole('link', { name: 'Koppla Google' }).waitFor({ state: 'detached' })
+  expect(true, 'and it can be turned off again')
+
   await page.getByRole('button', { name: 'Skapa länk och QR-kod' }).click()
   await page.getByRole('img', { name: 'QR-kod med inloggningslänken' }).waitFor()
   await page.screenshot({ path: path.join(shots, 'device-link.png'), fullPage: true })
-  const deviceLink = await page.locator('code.copy').textContent()
+  const deviceLink = await page.locator('code.copy', { hasText: '/app/link#' }).textContent()
   const samePlace = await context.newPage()
   await samePlace.goto(deviceLink)
   await samePlace.getByText('Du är redan inloggad här').waitFor()

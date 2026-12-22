@@ -85,6 +85,12 @@ export interface Me {
   default_lang: Lang
 }
 
+export interface GoogleSettings {
+  client_id: string | null
+  source: 'settings' | 'environment' | null
+  redirect_uri: string
+}
+
 export interface PasskeyInfo {
   id: string
   name: string

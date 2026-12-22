@@ -33,6 +33,9 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   structured data when there is any, and always saves a draft together with a copy of the page text, so the
   recipe survives if the source goes away. The source is credited and linked.
 - Sign in with a passkey or with Google. There are no passwords. New people are let in with invite links.
+- An administrator turns on Google sign-in under Settings, which shows the redirect address to register and
+  takes the client ID and secret. The secret cannot be read back, and API tokens and MCP cannot reach these
+  settings.
 - A link or QR code under Settings signs you in on another device. It works once, within 10 minutes. It is not
   offered over MCP or to API tokens, since it opens the whole account.
 - A REST API and an MCP server over the same functions, so an AI assistant can search, import and edit.
@@ -57,18 +60,19 @@ People page.
 Put a reverse proxy with HTTPS in front. Passkeys only work over HTTPS and are tied to the host name in
 `PUBLIC_URL`, so decide the address before creating accounts.
 
-| Variable                                    | Meaning                                                                         |
-| ------------------------------------------- | ------------------------------------------------------------------------------- |
-| `PUBLIC_URL`                                | The address of the site, no trailing slash. Required in practice.               |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Turns on Google sign-in. Redirect URI: `<PUBLIC_URL>/api/auth/google/callback`. |
-| `SOURCE_URL`                                | Where the footer's source link points. Change it if you run a modified copy.    |
-| `PORT`                                      | Port inside the container, default 3000.                                        |
-| `DATA_DIR`                                  | Where everything is stored, `/data` in the image.                               |
+| Variable                                    | Meaning                                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `PUBLIC_URL`                                | The address of the site, no trailing slash. Required in practice.                  |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Google sign-in is normally set up under Settings, which wins over these. |
+| `SOURCE_URL`                                | Where the footer's source link points. Change it if you run a modified copy.       |
+| `PORT`                                      | Port inside the container, default 3000.                                           |
+| `DATA_DIR`                                  | Where everything is stored, `/data` in the image.                                  |
 
 ### Backup
 
-Everything is in the data directory: `byggvir.sqlite`, the `images` folder and two small secret files.
-Stop the container and copy the directory, or copy it while running after
+Everything is in the data directory: `byggvir.sqlite`, the `images` folder and two small secret files. Keep
+backups private, since the database can also hold the Google client secret. Stop the container and copy the
+directory, or copy it while running after
 `sqlite3 data/byggvir.sqlite ".backup data/backup.sqlite"`.
 
 ## API and MCP

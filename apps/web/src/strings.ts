@@ -118,6 +118,18 @@ const sv = {
   to_app: 'Till recepten',
   passkey_exists: 'Du har redan en passkey på den här enheten.',
   passkey_not_made: 'Ingen passkey skapades.',
+  google_settings: 'Google-inloggning',
+  google_settings_help:
+    'Gör att redaktörer kan logga in med Google. Skapa en OAuth-klient av typen "Web application" och lägg in omdirigeringsadressen nedan. Bara de som har ett konto eller en inbjudan släpps in. Klienterna finns i',
+  google_redirect: 'Omdirigeringsadress (Authorized redirect URI)',
+  google_client_id: 'Klient-id',
+  google_client_secret: 'Klienthemlighet',
+  google_secret_kept: 'Sparad. Lämna tomt för att behålla den.',
+  google_from_env: 'Värdena kommer nu från serverns miljövariabler. Det du sparar här gäller i stället.',
+  google_client_invalid: 'Klient-id:t ska sluta med .apps.googleusercontent.com.',
+  google_secret_missing: 'Fyll i klienthemligheten som hör till klient-id:t.',
+  google_in_use: 'Någon har Google som enda sätt att logga in och skulle bli utelåst.',
+  google_off: 'Google-inloggning är inte påslagen.',
 } as const
 
 type Key = keyof typeof sv
@@ -240,6 +252,18 @@ const en: Record<Key, string> = {
   to_app: 'To the recipes',
   passkey_exists: 'You already have a passkey on this device.',
   passkey_not_made: 'No passkey was created.',
+  google_settings: 'Google sign-in',
+  google_settings_help:
+    'Lets editors sign in with Google. Create an OAuth client of the type "Web application" and add the redirect address below to it. Only people with an account or an invite are let in. The clients are in',
+  google_redirect: 'Redirect address (Authorized redirect URI)',
+  google_client_id: 'Client ID',
+  google_client_secret: 'Client secret',
+  google_secret_kept: 'Saved. Leave empty to keep it.',
+  google_from_env: 'The values now come from the server environment. What you save here is used instead.',
+  google_client_invalid: 'The client ID should end with .apps.googleusercontent.com.',
+  google_secret_missing: 'Fill in the client secret that belongs to the client ID.',
+  google_in_use: 'Someone has Google as their only way to sign in and would be locked out.',
+  google_off: 'Google sign-in is not turned on.',
 }
 
 const texts: Record<Lang, Record<Key, string>> = { sv, en }

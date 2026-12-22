@@ -2,13 +2,18 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
+export interface GoogleClient {
+  client_id: string
+  client_secret: string
+}
+
 export interface Config {
   port: number
   data_dir: string
   public_url: string
   session_secret: string
   session_ttl_seconds: number
-  google?: { client_id: string; client_secret: string }
+  google?: GoogleClient
   setup_token: string
   source_url: string
   web_dist: string

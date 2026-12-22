@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   categoryInputSchema,
   categoryPatchSchema,
+  googleSettingsSchema,
   importUrlSchema,
   inviteInputSchema,
   ratingInputSchema,
@@ -17,6 +18,7 @@ import type { Viewer } from '../http.ts'
 
 import { bodyOf, fail, viewerOf } from '../http.ts'
 import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } from '../services/accounts.ts'
+import { getGoogleSettings, removeGoogleSettings, setGoogleSettings } from '../services/google.ts'
 import { removeIcon, removeLogo, storeIcon, storeImage, storeLogo } from '../services/images.ts'
 import { importFromUrl } from '../services/import-url.ts'
 import {
@@ -218,6 +220,37 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     logo_url: logoUrl(db),
     icon_url: iconVersion(db) === null ? null : `/icon-192.png?v=${iconVersion(db)}`,
   }))
+
+  const adminSession = (request: FastifyRequest, reply: FastifyReply): Viewer | undefined => {
+    const viewer = admin(request, reply)
+    if (viewer !== undefined && viewer.via !== 'session') {
+      void fail(reply, 403, 'session_only')
+
+      return undefined
+    }
+
+    return viewer
+  }
+
+  app.get('/api/settings/google', (request, reply) =>
+    adminSession(request, reply) === undefined ? reply : getGoogleSettings(deps),
+  )
+
+  app.put('/api/settings/google', (request, reply) => {
+    if (adminSession(request, reply) === undefined) return reply
+
+    const body = bodyOf(googleSettingsSchema, request)
+    if (body === undefined) return fail(reply, 400, 'google_client_invalid')
+
+    return setGoogleSettings(deps, body) ?? fail(reply, 400, 'google_secret_missing')
+  })
+
+  app.delete('/api/settings/google', (request, reply) => {
+    if (adminSession(request, reply) === undefined) return reply
+    if (!removeGoogleSettings(deps)) return fail(reply, 409, 'google_in_use')
+
+    return getGoogleSettings(deps)
+  })
 
   app.put('/api/settings/icon', async (request, reply) => {
     if (admin(request, reply) === undefined) return reply

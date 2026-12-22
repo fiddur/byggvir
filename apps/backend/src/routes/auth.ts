@@ -33,6 +33,7 @@ import {
   unlinkGoogle,
 } from '../services/accounts.ts'
 import { accountForDeviceLink, createDeviceLink, spendDeviceLink } from '../services/device-link.ts'
+import { googleClient, googleRedirectUri } from '../services/google.ts'
 import { appsOf, deleteApp } from '../services/oauth.ts'
 import { getSettings } from '../services/site.ts'
 import { digestOf, newId } from '../tokens.ts'
@@ -129,7 +130,7 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
     return {
       account: viewerOf(request, deps)?.account ?? null,
       needs_setup: accountCount(db) === 0,
-      google_enabled: config.google !== undefined,
+      google_enabled: googleClient(deps) !== undefined,
       site_name: settings.site_name,
       default_lang: settings.default_lang,
     }
@@ -327,13 +328,14 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
     return { ok: true }
   })
 
-  const redirectUri = `${config.public_url}/api/auth/google/callback`
+  const redirectUri = googleRedirectUri(deps)
 
   const back = (reply: FastifyReply, error?: string): FastifyReply =>
     reply.redirect(error === undefined ? '/app/' : `/app/login?error=${error}`)
 
   const toGoogle = (reply: FastifyReply, minted: Minted): FastifyReply => {
-    if (config.google === undefined) return back(reply, 'google_off')
+    const client = googleClient(deps)
+    if (client === undefined) return back(reply, 'google_off')
 
     const state = randomBytes(32).toString('base64url')
     const nonce = randomBytes(32).toString('base64url')
@@ -341,7 +343,7 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
     void reply.header('set-cookie', cookie(NONCE_COOKIE, nonce, CHALLENGE_SECONDS, config.secure_cookies))
 
     const query = new URLSearchParams({
-      client_id: config.google.client_id,
+      client_id: client.client_id,
       redirect_uri: redirectUri,
       response_type: 'code',
       scope: 'openid email profile',
@@ -374,7 +376,8 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
   })
 
   const identify = async (code: string) => {
-    if (config.google === undefined) return undefined
+    const client = googleClient(deps)
+    if (client === undefined) return undefined
 
     try {
       const exchanged = await deps.fetch(GOOGLE_TOKEN, {
@@ -384,8 +387,8 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
           grant_type: 'authorization_code',
           code,
           redirect_uri: redirectUri,
-          client_id: config.google.client_id,
-          client_secret: config.google.client_secret,
+          client_id: client.client_id,
+          client_secret: client.client_secret,
         }),
         signal: AbortSignal.timeout(10_000),
       })
@@ -505,7 +508,7 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
   app.delete<{ Params: { id: string } }>('/api/credentials/passkeys/:id', (request, reply) => {
     const viewer = viewerOf(request, deps)
     if (viewer === undefined || viewer.via !== 'session') return fail(reply, 401, 'not_signed_in')
-    if (!deletePasskey(db, viewer.account.id, request.params.id)) return fail(reply, 409, 'last_way_in')
+    if (!deletePasskey(deps, viewer.account.id, request.params.id)) return fail(reply, 409, 'last_way_in')
 
     return { ok: true }
   })
