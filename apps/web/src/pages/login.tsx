@@ -117,6 +117,7 @@ export const Join = ({ me, say, reload }: Shared) => {
           {say('sign_in_google')}
         </a>
       ) : null}
+      {me.needs_setup ? null : <a href="/app/">{say('have_account')}</a>}
       {failure === undefined ? null : <p class="error">{errorText(say, failure)}</p>}
     </div>
   )

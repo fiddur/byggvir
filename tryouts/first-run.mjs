@@ -403,6 +403,50 @@ try {
   expect(true, 'and the second device then signs in with its own passkey')
   await phone.close()
 
+  await page.goto(`${base}/app/people`)
+  const severalBox = page.getByLabel('Kan användas av flera')
+  expect(await severalBox.isChecked(), 'an invite is for several people unless changed')
+  await page.locator('select').selectOption('admin')
+  expect(!(await severalBox.isChecked()), 'but for one person when it makes an administrator')
+  await page.locator('select').selectOption('editor')
+  await page.getByLabel('Till vem?').fill('Familjen')
+  await page.getByRole('button', { name: 'Bjud in' }).click()
+  const inviteLink = await page.locator('code.copy').textContent()
+  for (const name of ['Moster', 'Farfar']) {
+    const relative = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 700 } })
+    const theirs = await relative.newPage()
+    const theirCdp = await relative.newCDPSession(theirs)
+    await theirCdp.send('WebAuthn.enable')
+    await theirCdp.send('WebAuthn.addVirtualAuthenticator', {
+      options: {
+        protocol: 'ctap2',
+        transport: 'internal',
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    })
+    await theirs.goto(inviteLink)
+    await theirs.getByLabel('Ditt namn').fill(name)
+    await theirs.screenshot({ path: path.join(shots, 'join.png') })
+    await theirs.getByRole('button', { name: 'Skapa passkey' }).click()
+    await theirs.getByRole('link', { name: 'Nytt recept' }).waitFor()
+    await relative.close()
+  }
+  await page.reload()
+  await page.getByText('Använd 2×').waitFor()
+  await page.screenshot({ path: path.join(shots, 'people.png'), fullPage: true })
+  expect(true, 'two people join with the same link, and the list counts them')
+  await page.locator('li', { hasText: 'Familjen' }).getByRole('button', { name: 'Ta bort' }).click()
+  await page.getByText('Använd 2×').waitFor({ state: 'detached' })
+  const closed = await browser.newContext({ locale: 'sv-SE' })
+  const latecomer = await closed.newPage()
+  await latecomer.goto(inviteLink)
+  await latecomer.getByText('Länken gäller inte längre').waitFor()
+  expect(true, 'a deleted invite no longer works')
+  await closed.close()
+
   listener.close()
   await browser.close()
   console.info(`Screenshots in ${shots}`)

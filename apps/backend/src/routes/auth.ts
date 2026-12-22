@@ -438,7 +438,9 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
         : { error: 'google_not_linked' }
     }
 
-    if (linked !== undefined) return { error: 'google_taken' }
+    if (linked !== undefined) {
+      return spent.purpose === 'join' ? { account_id: linked.account_id } : { error: 'google_taken' }
+    }
 
     if (spent.purpose === 'link') {
       const viewer = viewerOf(request, deps)

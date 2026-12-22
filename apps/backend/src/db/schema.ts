@@ -81,6 +81,8 @@ export const invite = sqliteTable('invite', {
   created_at: text('created_at').notNull(),
   expires_at: text('expires_at').notNull(),
   used_at: text('used_at'),
+  multi_use: integer('multi_use', { mode: 'boolean' }).notNull().default(false),
+  use_count: integer('use_count').notNull().default(0),
   used_by: text('used_by').references(() => account.id, { onDelete: 'set null' }),
 })
 

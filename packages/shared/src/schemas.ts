@@ -103,6 +103,7 @@ export const ratingInputSchema = z.object({ score: z.number().int().min(1).max(5
 export const inviteInputSchema = z.object({
   role: roleSchema.default('editor'),
   note: shortText.default(''),
+  multi_use: z.boolean().optional(),
 })
 
 export const joinSchema = z.object({
