@@ -245,6 +245,20 @@ export const stepSource = sqliteTable(
   (table) => [primaryKey({ columns: [table.step_id, table.source_step_id] })],
 )
 
+export const stepImage = sqliteTable(
+  'step_image',
+  {
+    step_id: text('step_id')
+      .notNull()
+      .references(() => step.id, { onDelete: 'cascade' }),
+    image_id: text('image_id')
+      .notNull()
+      .references(() => image.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.step_id, table.image_id] })],
+)
+
 export const recipeCategory = sqliteTable(
   'recipe_category',
   {

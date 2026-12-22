@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 20,
+    date: '2026-12-22',
+    title: { sv: 'Bilder till stegen', en: 'Pictures for the steps' },
+    text: {
+      sv: 'Varje steg i ett recept kan nu ha egna bilder, till exempel på hur degen ska se ut. Lägg till dem under Bilder till stegen när du redigerar receptet.',
+      en: 'Each step of a recipe can now have its own pictures, such as what the dough should look like. Add them under Pictures for the steps when you edit the recipe.',
+    },
+  },
+  {
     id: 19,
     date: '2026-12-22',
     title: { sv: 'Ange vad 1 dl väger', en: 'Set what 1 dl weighs' },

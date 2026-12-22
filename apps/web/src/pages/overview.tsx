@@ -9,9 +9,10 @@ export interface StepDraft {
   summary: string
   ingredients: number[]
   builds_on: number[]
+  image_ids: string[]
 }
 
-const blankStep: StepDraft = { summary: '', ingredients: [], builds_on: [] }
+export const blankStep: StepDraft = { summary: '', ingredients: [], builds_on: [], image_ids: [] }
 
 export const linesOf = (text: string): string[] =>
   text
@@ -134,7 +135,13 @@ export const OverviewEditor = ({ say, ingredients, steps, rows, change }: Props)
       lines,
       blocks.map((text, index) => ({ text, ingredients: rows[index]?.ingredients ?? [] })),
     )
-    change(guess.map((entry, index) => ({ ...rows[index], ...entry, summary: entry.summary ?? '' })))
+    change(
+      guess.map((entry, index) => ({
+        ...(rows[index] ?? blankStep),
+        ...entry,
+        summary: entry.summary ?? '',
+      })),
+    )
   }
   const edit = (index: number, part: Partial<StepDraft>) =>
     change(rows.map((row, at) => (at === index ? { ...row, ...part } : row)))

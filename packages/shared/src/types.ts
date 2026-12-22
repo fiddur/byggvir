@@ -32,6 +32,7 @@ export interface Step {
   base_step_id: string | null
   summary: string | null
   builds_on: number[]
+  image_ids: string[]
 }
 
 export interface Named {
