@@ -209,6 +209,42 @@ try {
     'the choice is remembered on the next page',
   )
   await page.getByLabel('Mått').selectOption('Vikt och volym')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('link', { name: 'Ändra vikt per dl' }).click()
+  await page.getByRole('button', { name: /^Utan vikt/ }).click()
+  const starter = page.getByLabel('rågsurdeg, gram per dl')
+  await starter.fill('0')
+  await starter.press('Enter')
+  await page.getByText('Skriv ett tal mellan 1 och 2500').waitFor()
+  await starter.fill('90,5')
+  await starter.press('Enter')
+  await page.getByLabel('Sparat').waitFor()
+  await page.getByText('eget värde').waitFor()
+  await page.getByRole('button', { name: /^Egna \(1\)/ }).waitFor()
+  await page.screenshot({ path: path.join(shots, 'foods-missing-phone.png') })
+  await page.getByRole('button', { name: /^Alla/ }).click()
+  const salt = page.getByLabel('salt, gram per dl', { exact: true })
+  expect((await salt.inputValue()) === '122', 'the list shows built-in weights')
+  await salt.fill('130')
+  await salt.press('Enter')
+  await page.getByRole('button', { name: /^Egna \(2\)/ }).waitFor()
+  await page.screenshot({ path: path.join(shots, 'foods-phone.png') })
+  await page.locator('li', { has: salt }).getByRole('button', { name: 'Återställ' }).click()
+  await page.getByRole('button', { name: /^Egna \(1\)/ }).waitFor()
+  expect((await salt.inputValue()) === '122', 'and a changed one can be reset')
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'the list fits a phone',
+  )
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await page.screenshot({ path: path.join(shots, 'foods.png') })
+  await page.goto(`${base}/r/surdegsbrod-med-rag`)
+  expect(
+    (await page.locator('.also').nth(0).textContent()) === ' (181 g)',
+    'a weight set in the list is used in the recipe',
+  )
+  await page.screenshot({ path: path.join(shots, 'foods-recipe.png'), fullPage: true })
   expect(
     (await page.getByRole('link', { name: 'Surdegsbröd med vört' }).count()) === 1,
     'the base page lists its variation',

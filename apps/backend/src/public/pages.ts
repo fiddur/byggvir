@@ -368,7 +368,7 @@ const overviewSection = (
   </section>`
 }
 
-const measuresControl = ({ lang, measures }: PageContext, recipe: Recipe): Html | '' => {
+const measuresControl = ({ lang, measures, signed_in }: PageContext, recipe: Recipe): Html | '' => {
   if (!recipe.ingredients.some((row) => ['weight', 'volume'].includes(unitById(row.unit)?.kind ?? ''))) {
     return ''
   }
@@ -393,6 +393,7 @@ const measuresControl = ({ lang, measures }: PageContext, recipe: Recipe): Html 
       />
       g</label
     >
+    ${signed_in ? html`<a class="quiet" href="/app/foods">${t(lang, 'measures_edit')}</a>` : ''}
     <p class="estimated" ${estimated ? '' : raw('hidden')}>${t(lang, 'measures_estimated')}</p>
   </div>`
 }

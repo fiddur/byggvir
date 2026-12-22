@@ -22,7 +22,7 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Amounts are shown in both weight and volume, or as each reader prefers: as written, all in weight, weight
   above a limit, dl and spoons, or millilitres. A line that states both ("420 g sirap, 3 dl") is converted by
   its own pair. Other lines use the weight of 1 dl of the food, from a built-in table that an editor can
-  override per food over the API or MCP. Foods with no known weight are shown as written. The table is based
+  override per food under Measures in the app, or over the API or MCP. Foods with no known weight are shown as written. The table is based
   on Livsmedelsverket's volume weights (PM 2024), USDA FoodData Central and common Swedish baking tables.
 - Recipes can be public or private, and can be drafts. Drafts are shared between everyone who can sign in.
 - A share icon by the title, for people who are signed in, gives the link to a recipe. For a private recipe
