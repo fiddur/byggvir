@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { testDeps } from '../testing/harness.ts'
 import { importFromUrl, minutesOf, pageText, publicUrl, recipeFromNode, recipeNodeIn } from './import-url.ts'
+import { mendIngredients } from './page-lists.ts'
 
 const page = `<html><head><title>Kladdkaka</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Exempel"},
@@ -20,7 +21,7 @@ describe('recipe import from a web page', () => {
   it('maps the node to a draft recipe', () => {
     const node = recipeNodeIn(page)
     if (node === undefined) throw new Error('no node')
-    const { data, image_url } = recipeFromNode(node, 'https://www.example.org/kladdkaka')
+    const { data, image_url } = recipeFromNode(node, 'https://www.example.org/kladdkaka', page)
 
     expect(data.title).toBe('Kladdkaka')
     expect(data.description).toBe('Seg & god.')
@@ -38,10 +39,55 @@ describe('recipe import from a web page', () => {
     expect(image_url).toBe('https://example.org/k.jpg')
   })
 
+  const broken = `<html><head><title>Tofugryta | Exempel</title>
+<script type="application/ld+json">{"@type":"Recipe","name":"Tofugryta | Exempel","totalTime":"30 minutes",
+"recipeIngredient":["400 g tofu 0","5 dl citronjuice 1 dl jäst","2 lökar 1","5 msk garam masala"]}</script></head>
+<body><div>Lunch</div><h3>Ingredienser</h3><div>4 portioner</div>
+<div><h4>Tofun </h4><div><div>400 g tofu</div><div>0,5 dl citronjuice</div><div>1 dl jäst</div></div></div>
+<div><h4>Grytan</h4><div><div>2 lökar </div><div>1,5 msk garam masala</div><div>3 chili, hela</div></div></div>
+<ol><li>&nbsp;Blanda citronjuice och jäst till en marinad.</li><li>Finhacka löken och stek den i en gryta.</li></ol></body></html>`
+
+  it('mends amounts that the page split at the decimal comma', () => {
+    const node = recipeNodeIn(broken)
+    if (node === undefined) throw new Error('no node')
+    const { data } = recipeFromNode(node, 'https://example.org/t', broken)
+
+    expect(data.title).toBe('Tofugryta')
+    expect(data.cook_minutes).toBe(30)
+    expect(data.ingredients.map((row) => (row.is_header ? `# ${row.text}` : row.text))).toEqual([
+      '# Tofun',
+      '400 g tofu',
+      '0,5 dl citronjuice',
+      '1 dl jäst',
+      '# Grytan',
+      '2 lökar',
+      '1,5 msk garam masala',
+      '3 chili, hela',
+    ])
+    expect(data.steps.map((row) => row.text)).toEqual([
+      'Blanda citronjuice och jäst till en marinad.',
+      'Finhacka löken och stek den i en gryta.',
+    ])
+  })
+
+  it('joins split decimals when the list cannot be found, and leaves other lines alone', () => {
+    const texts = (html: string, lines: string[]) => mendIngredients(html, lines).map((row) => row.text)
+
+    expect(texts('<b>0,5 dl</b> juice', ['400 g tofu 0', '5 dl juice'])).toEqual([
+      '400 g tofu',
+      '0,5 dl juice',
+    ])
+    expect(texts('<li>Ägg 2</li><li>3 dl mjölk</li>', ['Ägg 2', '3 dl mjölk'])).toEqual([
+      'Ägg 2',
+      '3 dl mjölk',
+    ])
+  })
+
   it('reads ISO durations', () => {
     expect(minutesOf('PT45M')).toBe(45)
     expect(minutesOf('PT1H30M')).toBe(90)
     expect(minutesOf('P1D')).toBe(1440)
+    expect(minutesOf('30 minutes')).toBe(30)
     expect(minutesOf('soon')).toBeNull()
   })
 

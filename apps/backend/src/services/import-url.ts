@@ -9,6 +9,7 @@ import type { Deps } from '../deps.ts'
 
 import { sourceSnapshot } from '../db/schema.ts'
 import { storeImage } from './images.ts'
+import { mendIngredients, numberedSteps, plain } from './page-lists.ts'
 import { createRecipe } from './recipes.ts'
 
 const MAX_HTML = 4_000_000
@@ -18,21 +19,6 @@ type Json = Record<string, unknown>
 
 const isRecord = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
-
-const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
-
-export const plain = (value: unknown): string =>
-  typeof value !== 'string'
-    ? ''
-    : value
-        .replaceAll(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n')
-        .replaceAll(/<[^>]+>/g, '')
-        .replaceAll(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-        .replaceAll(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(Number.parseInt(code, 16)))
-        .replaceAll(/&([a-z]+);/gi, (whole, name: string) => entities[name.toLowerCase()] ?? whole)
-        .replaceAll(/[ \t]+/g, ' ')
-        .replaceAll(/\n\s*\n+/g, '\n\n')
-        .trim()
 
 const typed = (node: Json, type: string): boolean => {
   const held = node['@type']
@@ -73,6 +59,9 @@ export const recipeNodeIn = (html: string): Json | undefined => {
 
 export const minutesOf = (duration: unknown): number | null => {
   if (typeof duration !== 'string') return null
+
+  const spoken = /^(\d+)\s*min(?:s|utes?|uter)?\.?$/i.exec(duration.trim())
+  if (spoken !== null) return Number(spoken[1]) || null
 
   const match = /^P(?:(\d+)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:\d+(?:\.\d+)?S)?)?$/i.exec(
     duration.trim(),
@@ -136,15 +125,26 @@ const nameOf = (held: unknown): string | null => {
   return name === '' ? null : name.slice(0, 200)
 }
 
+const titleIn = (html: string): string =>
+  plain(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]).slice(0, 200)
+
+const titleOf = (node: Json, html: string): string => {
+  const name = plain(node.name)
+
+  return name === titleIn(html) ? (name.split(' | ')[0] ?? name) : name
+}
+
 export const recipeFromNode = (
   node: Json,
   url: string,
+  html: string,
 ): { data: RecipeData; image_url: string | undefined } => {
   const ingredients = Array.isArray(node.recipeIngredient) ? node.recipeIngredient : []
+  const steps = stepsOf(node.recipeInstructions)
   const host = new URL(url).hostname.replace(/^www\./, '')
 
   const data = recipeInputSchema.parse({
-    title: plain(node.name).slice(0, 200) || host,
+    title: titleOf(node, html).slice(0, 200) || host,
     description: plain(node.description).slice(0, 5000),
     ...yieldOf(node.recipeYield),
     prep_minutes: minutesOf(node.prepTime),
@@ -155,11 +155,13 @@ export const recipeFromNode = (
     is_public: false,
     is_draft: true,
     tags: [...new Set(names(node.keywords))].slice(0, 15),
-    ingredients: ingredients
-      .map((line) => plain(line).replaceAll('\n', ' ').slice(0, 500))
-      .filter((line) => line !== '')
-      .map((text) => ({ text })),
-    steps: stepsOf(node.recipeInstructions).map((text) => ({ text })),
+    ingredients: mendIngredients(
+      html,
+      ingredients.map((line) => plain(line).replaceAll('\n', ' ')).filter((line) => line !== ''),
+    )
+      .slice(0, 300)
+      .map(({ text, is_header }) => ({ text: text.slice(0, 500), is_header })),
+    steps: (steps.length > 0 ? steps : numberedSteps(html)).map((text) => ({ text })),
   })
 
   return { data, image_url: imageUrlOf(node.image) }
@@ -247,9 +249,6 @@ export const pageText = (html: string): string =>
       .replaceAll(/<\/(?:div|h[1-6]|tr|section|article|ul|ol)>/gi, '\n'),
   ).slice(0, 30_000)
 
-const titleIn = (html: string): string =>
-  plain(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]).slice(0, 200)
-
 const ogImageIn = (html: string): string | undefined =>
   /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i.exec(html)?.[1] ??
   /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i.exec(html)?.[1]
@@ -280,7 +279,7 @@ export const importFromUrl = async (
           }),
           image_url: ogImageIn(html),
         }
-      : recipeFromNode(node, url.toString())
+      : recipeFromNode(node, url.toString(), html)
 
   const imageAt = image_url === undefined ? undefined : await check(new URL(plain(image_url), url).toString())
   const picture = imageAt === undefined ? undefined : await download(deps, imageAt, MAX_IMAGE, check)

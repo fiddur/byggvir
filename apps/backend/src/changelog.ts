@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 15,
+    date: '2026-12-22',
+    title: { sv: 'Säkrare import från länk', en: 'Safer import from a link' },
+    text: {
+      sv: 'Vissa sidor delar upp mått som "0,5 dl" fel, så att det blir 5 dl. Importen upptäcker det nu och hämtar ingredienserna från den synliga listan i stället. Saknas stegen i sidans receptdata hämtas de också därifrån.',
+      en: 'Some pages split amounts such as "0,5 dl" so that they turn into 5 dl. The import now notices this and reads the ingredients from the visible list instead. When the steps are missing from the recipe data on the page, they are read from there too.',
+    },
+  },
+  {
     id: 14,
     date: '2026-12-22',
     title: { sv: 'Vikt och volym som stämmer', en: 'Weight and volume that match' },
