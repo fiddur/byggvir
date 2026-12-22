@@ -11,6 +11,7 @@ import './app.css'
 import { Categories } from './pages/categories.tsx'
 import { Editor } from './pages/editor.tsx'
 import { Home } from './pages/home.tsx'
+import { Link } from './pages/link.tsx'
 import { Join, Login } from './pages/login.tsx'
 import { People } from './pages/people.tsx'
 import { Settings } from './pages/settings.tsx'
@@ -68,6 +69,21 @@ const App = () => {
 
   if (me === undefined) return null
 
+  const lang: Lang = navigator.language.startsWith('en')
+    ? 'en'
+    : navigator.language.startsWith('sv')
+      ? 'sv'
+      : me.default_lang
+  const shared: Shared = { me, say: sayIn(lang), lang, reload }
+
+  if (location.pathname === '/app/link') {
+    return (
+      <main class="narrow">
+        <Link {...shared} />
+      </main>
+    )
+  }
+
   const asked = new URLSearchParams(location.search).get('next')
   if (asked?.startsWith('/oauth/authorize?') === true) sessionStorage.setItem(NEXT, asked)
 
@@ -79,12 +95,6 @@ const App = () => {
     return null
   }
 
-  const lang: Lang = navigator.language.startsWith('en')
-    ? 'en'
-    : navigator.language.startsWith('sv')
-      ? 'sv'
-      : me.default_lang
-  const shared: Shared = { me, say: sayIn(lang), lang, reload }
   const joining = location.pathname.startsWith('/app/join')
 
   if (me.account === null) {

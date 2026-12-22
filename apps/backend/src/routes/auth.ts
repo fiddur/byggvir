@@ -1,8 +1,8 @@
-import type { Me } from '@byggvir/shared'
+import type { DeviceLinkInfo, Me } from '@byggvir/shared'
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { joinSchema, tokenInputSchema } from '@byggvir/shared/schemas'
+import { deviceLinkSchema, joinSchema, tokenInputSchema } from '@byggvir/shared/schemas'
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -32,6 +32,7 @@ import {
   openingFor,
   unlinkGoogle,
 } from '../services/accounts.ts'
+import { accountForDeviceLink, createDeviceLink, spendDeviceLink } from '../services/device-link.ts'
 import { appsOf, deleteApp } from '../services/oauth.ts'
 import { getSettings } from '../services/site.ts'
 import { digestOf, newId } from '../tokens.ts'
@@ -298,6 +299,30 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
       .where(eq(passkey.id, found.id))
       .run()
     signIn(reply, deps, found.account_id)
+
+    return { ok: true }
+  })
+
+  app.post('/api/auth/device-link', (request, reply) => {
+    const viewer = viewerOf(request, deps)
+    if (viewer === undefined || viewer.via !== 'session') return fail(reply, 401, 'not_signed_in')
+
+    return reply.code(201).send(createDeviceLink(deps, viewer.account.id))
+  })
+
+  app.post('/api/auth/device-link/check', (request, reply): DeviceLinkInfo | FastifyReply => {
+    const body = bodyOf(deviceLinkSchema, request)
+    const target = body === undefined ? undefined : accountForDeviceLink(deps, body.token)
+    if (target === undefined) return fail(reply, 404, 'device_link_invalid')
+
+    return { name: target.name, already_signed_in: viewerOf(request, deps)?.account.id === target.id }
+  })
+
+  app.post('/api/auth/device-link/use', (request, reply) => {
+    const body = bodyOf(deviceLinkSchema, request)
+    const accountId = body === undefined ? undefined : spendDeviceLink(deps, body.token)
+    if (accountId === undefined) return fail(reply, 404, 'device_link_invalid')
+    signIn(reply, deps, accountId)
 
     return { ok: true }
   })

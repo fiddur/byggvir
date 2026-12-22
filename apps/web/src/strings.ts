@@ -100,6 +100,23 @@ const sv = {
   none_yet: 'Inga ännu.',
   draft: 'Utkast',
   hidden: 'Ej publik',
+  device_link: 'Logga in på en annan enhet',
+  device_link_help:
+    'Skapa en länk och öppna den på din telefon eller dator, eller skanna QR-koden. Den loggar in som du, fungerar en gång och gäller i 10 minuter. Dela den inte med någon annan.',
+  device_link_create: 'Skapa länk och QR-kod',
+  device_link_renew: 'Skapa en ny',
+  device_link_qr: 'QR-kod med inloggningslänken',
+  device_link_invalid:
+    'Länken är använd eller för gammal. Skapa en ny under Inställningar på en enhet där du är inloggad.',
+  device_link_same:
+    'Du är redan inloggad här. Öppna länken på den andra enheten i stället. Den är inte förbrukad.',
+  sign_in_as: 'Logga in som',
+  device_signed_in: 'Du är inloggad',
+  device_passkey_offer: 'Skapa en passkey här, så kan du logga in på den här enheten utan länk nästa gång.',
+  continue_without: 'Fortsätt utan',
+  to_app: 'Till recepten',
+  passkey_exists: 'Du har redan en passkey på den här enheten.',
+  passkey_not_made: 'Ingen passkey skapades.',
 } as const
 
 type Key = keyof typeof sv
@@ -204,6 +221,23 @@ const en: Record<Key, string> = {
   none_yet: 'None yet.',
   draft: 'Draft',
   hidden: 'Not public',
+  device_link: 'Sign in on another device',
+  device_link_help:
+    'Create a link and open it on your phone or computer, or scan the QR code. It signs in as you, works once and lasts 10 minutes. Do not share it with anyone else.',
+  device_link_create: 'Create link and QR code',
+  device_link_renew: 'Create a new one',
+  device_link_qr: 'QR code with the sign-in link',
+  device_link_invalid:
+    'This link has been used or is too old. Create a new one under Settings on a device where you are signed in.',
+  device_link_same:
+    'You are already signed in here. Open the link on the other device instead. It has not been used up.',
+  sign_in_as: 'Sign in as',
+  device_signed_in: 'You are signed in',
+  device_passkey_offer: 'Create a passkey here, and next time you can sign in on this device without a link.',
+  continue_without: 'Continue without',
+  to_app: 'To the recipes',
+  passkey_exists: 'You already have a passkey on this device.',
+  passkey_not_made: 'No passkey was created.',
 }
 
 const texts: Record<Lang, Record<Key, string>> = { sv, en }
