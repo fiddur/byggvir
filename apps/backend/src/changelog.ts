@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 15,
+    date: '2026-12-22',
+    title: { sv: 'Hela appikonen syns', en: 'The whole app icon shows' },
+    text: {
+      sv: 'Ikonen på hemskärmen har fått marginal, så att den inte längre beskärs när telefonen visar runda ikoner.',
+      en: 'The icon on the home screen now has a margin, so it is no longer cropped when the phone shows round icons.',
+    },
+  },
+  {
     id: 14,
     date: '2026-12-22',
     title: { sv: 'Vikt och volym som stämmer', en: 'Weight and volume that match' },

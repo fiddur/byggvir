@@ -53,7 +53,7 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
         <meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="icon" href="/icon.svg?v=${context.icon_version ?? '0'}" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/icon-192.png?v=${context.icon_version ?? '0'}" />
+        <link rel="apple-touch-icon" href="/icon-apple-180.png?v=${context.icon_version ?? '0'}" />
         <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="${site.site_name}" />
         <link rel="stylesheet" href="/site.css?v=${context.assets_version}" />
         ${head.extra}
