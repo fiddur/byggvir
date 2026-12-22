@@ -7,6 +7,11 @@
   --accent: #9a5b13;
   --accent-ink: #fffdf8;
   --star: #c98a1b;
+  --rule: #cbbfa5;
+  --tone-1: #f6ead8;
+  --tone-2: #eedabd;
+  --tone-3: #e4c79d;
+  --tone-ink: #5c4d38;
   color-scheme: light dark;
 }
 
@@ -20,6 +25,11 @@
     --accent: #e0a458;
     --accent-ink: #1b1a17;
     --star: #e0a458;
+    --rule: #5a5244;
+    --tone-1: #332b20;
+    --tone-2: #443623;
+    --tone-3: #594427;
+    --tone-ink: #cdbfa6;
   }
 }
 
@@ -633,6 +643,157 @@ main {
 
 .steps li p {
   margin: 0.15rem 0 0.6rem;
+}
+
+html:has(.overview) {
+  scroll-behavior: smooth;
+}
+
+.overview {
+  margin-top: 1.8rem;
+}
+
+.overview + .columns {
+  margin-top: 2.2rem;
+}
+
+.overview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.overview-head h2 {
+  margin: 0 auto 0 0;
+}
+
+.overview-head .measures {
+  margin: 0;
+}
+
+.overview-scroll {
+  overflow-x: auto;
+}
+
+.overview table {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 0.8rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  overflow: clip;
+}
+
+.overview th {
+  width: 38%;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+}
+
+.overview .group > * {
+  border-top: 1px solid var(--rule);
+}
+
+.overview tbody tr:first-child > * {
+  border-top: 0;
+}
+
+.overview tbody td {
+  padding: 0.6rem;
+  border-left: 1px solid var(--rule);
+  background: var(--tone-1);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.overview tbody .wait {
+  background: none;
+}
+
+.overview tbody .tone-2 {
+  background: var(--tone-2);
+}
+
+.overview tbody .tone-3 {
+  background: var(--tone-3);
+}
+
+.overview tbody .tone-4 {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.overview thead td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+  text-align: center;
+}
+
+.overview td a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.overview td a:hover {
+  text-decoration: underline;
+}
+
+.overview small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--tone-ink);
+  font-size: 0.88em;
+  font-weight: 400;
+}
+
+.overview .tone-4 small {
+  color: inherit;
+}
+
+@media (max-width: 46rem) {
+  .overview-head h2 {
+    flex-basis: 100%;
+  }
+
+  .overview th {
+    width: auto;
+    min-width: 8.5rem;
+    padding: 0.42rem 0.35rem 0.42rem 0.65rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .overview tbody td {
+    width: 2.45rem;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.88rem;
+  }
+
+  .overview tbody .first {
+    width: 4.2rem;
+  }
+
+  .overview .tall a,
+  .overview .tall .summary {
+    display: inline-block;
+    max-height: calc(var(--rows) * 2.1rem);
+    writing-mode: vertical-rl;
+    text-orientation: sideways;
+    transform: rotate(180deg);
+  }
+
+  .overview .tall small {
+    display: inline;
+    margin: 0.4rem 0 0;
+  }
 }
 
 .variations {

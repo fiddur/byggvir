@@ -1,4 +1,14 @@
-import type { Category, Ingredient, Lang, MeasureChoice, Named, Recipe, RecipeSummary } from '@byggvir/shared'
+import type {
+  Category,
+  Ingredient,
+  Lang,
+  MeasureChoice,
+  Named,
+  Overview,
+  OverviewCell,
+  Recipe,
+  RecipeSummary,
+} from '@byggvir/shared'
 import type { SiteSettings } from '@byggvir/shared/schemas'
 
 import {
@@ -6,7 +16,9 @@ import {
   formatServings,
   measureModes,
   measureText,
+  overviewOf,
   showMeasures,
+  summaryParts,
   t,
   unitById,
 } from '@byggvir/shared'
@@ -264,17 +276,96 @@ export const listPage = (
       }`,
   )
 
-const ingredientRow = (context: PageContext, row: Ingredient, subRecipes: Map<string, string>): Html => {
-  if (row.is_header) return html`<li class="section">${row.food ?? row.text}</li>`
+const ingredientData = ({ amount, amount_max, unit, note, g_per_dl }: Ingredient): string =>
+  JSON.stringify({ amount, amount_max, unit, note, g_per_dl })
 
-  const { amount, amount_max, unit, note, g_per_dl } = row
+const ingredientText = (context: PageContext, row: Ingredient, subRecipes: Map<string, string>): Html => {
+  const { amount, note } = row
   const shown = showMeasures(row, 1, context.measures, context.lang)
   const sub = row.sub_recipe_id === null ? undefined : subRecipes.get(row.sub_recipe_id)
   const name = row.food ?? (amount === null ? row.text : '')
 
-  return html`<li data-row="${JSON.stringify({ amount, amount_max, unit, note, g_per_dl })}">
-    ${amount === null ? '' : html`<span class="qty">${shown.quantity}</span><span class="also">${measureText.also(shown.also)}</span> `}${sub === undefined ? name : html`<a href="/r/${sub}">${name}</a>`}${note === null ? '' : html`<span class="note">${measureText.note(shown.note)}</span>`}
-  </li>`
+  return html`${amount === null ? '' : html`<span class="qty">${shown.quantity}</span><span class="also">${measureText.also(shown.also)}</span> `}${sub === undefined ? name : html`<a href="/r/${sub}">${name}</a>`}${note === null ? '' : html`<span class="note">${measureText.note(shown.note)}</span>`}`
+}
+
+const ingredientRow = (context: PageContext, row: Ingredient, subRecipes: Map<string, string>): Html => {
+  if (row.is_header) return html`<li class="section">${row.food ?? row.text}</li>`
+
+  return html`<li data-row="${ingredientData(row)}">${ingredientText(context, row, subRecipes)}</li>`
+}
+
+const overviewFor = (recipe: Recipe): Overview | undefined =>
+  overviewOf(
+    recipe.ingredients,
+    recipe.steps.map((step) => ({
+      summary: step.summary,
+      ingredients: recipe.ingredients.flatMap((row, index) =>
+        step.ingredient_ids.includes(row.id) ? [index] : [],
+      ),
+      builds_on: step.builds_on.map((number) => number - 1),
+    })),
+  )
+
+const overviewSection = (
+  context: PageContext,
+  recipe: Recipe,
+  overview: Overview,
+  subRecipes: Map<string, string>,
+): Html => {
+  const summary = (step: number): Html => {
+    const { main, detail } = summaryParts(recipe.steps[step]?.summary ?? '')
+
+    return html`${main}${detail === '' ? '' : html` <small>${detail}</small>`}`
+  }
+  const cell = ({ step, column, colspan, rowspan, tone }: OverviewCell): Html =>
+    step === null
+      ? html`<td class="wait" colspan="${colspan}" rowspan="${rowspan}"></td>`
+      : html`<td
+          class="tone-${tone}${column === 0 ? ' first' : ''}${column > 0 && rowspan > 3 ? ' tall' : ''}"
+          rowspan="${rowspan}"
+          style="--rows: ${rowspan}"
+        >
+          <a href="#steg-${step + 1}">${summary(step)}</a>
+        </td>`
+
+  return html`<section class="overview">
+    <div class="overview-head">
+      <h2>${t(context.lang, 'overview')}</h2>
+      ${servingsControl(context.lang, recipe)} ${measuresControl(context, recipe)}
+    </div>
+    <div class="overview-scroll">
+      <table>
+        ${
+          overview.before.length === 0
+            ? ''
+            : html`<thead>
+                ${overview.before.map(
+                  (step) =>
+                    html`<tr>
+                      <td colspan="${overview.columns + 1}">
+                        <a href="#steg-${step + 1}">${summary(step)}</a>
+                      </td>
+                    </tr>`,
+                )}
+              </thead>`
+        }
+        <tbody>
+          ${overview.rows.map((line) => {
+            const row = recipe.ingredients[line.ingredient]
+
+            return row === undefined
+              ? ''
+              : html`<tr class="${line.group_start ? 'group' : ''}">
+                  <th scope="row" data-row="${ingredientData(row)}">
+                    ${ingredientText(context, row, subRecipes)}
+                  </th>
+                  ${line.cells.map(cell)}
+                </tr>`
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>`
 }
 
 const measuresControl = ({ lang, measures }: PageContext, recipe: Recipe): Html | '' => {
@@ -379,6 +470,7 @@ export const recipePage = (
 ): string => {
   const { lang, base, site } = context
   const hidden = !recipe.is_public || recipe.is_draft
+  const overview = overviewFor(recipe)
 
   return layout(
     context,
@@ -412,10 +504,11 @@ export const recipePage = (
           : html`<img class="hero" src="/img/${recipe.image_id}.jpg" alt="${recipe.title}" />`
       }
       ${recipe.description === '' ? '' : html`<section class="intro">${paragraphs(recipe.description)}</section>`}
+      ${overview === undefined ? '' : overviewSection(context, recipe, overview, sub_recipes)}
       <div class="columns">
         <section class="ingredients">
           <h2>${t(lang, 'ingredients')}</h2>
-          ${servingsControl(lang, recipe)} ${measuresControl(context, recipe)}
+          ${overview === undefined ? html`${servingsControl(lang, recipe)} ${measuresControl(context, recipe)}` : ''}
           <ul>
             ${recipe.ingredients.map((row) => ingredientRow(context, row, sub_recipes))}
           </ul>

@@ -214,6 +214,7 @@ export const step = sqliteTable(
     text: text('text').notNull(),
     minutes: integer('minutes'),
     base_step_id: text('base_step_id').references((): AnySQLiteColumn => step.id, { onDelete: 'set null' }),
+    summary: text('summary'),
   },
   (table) => [index('step_recipe_idx').on(table.recipe_id, table.position)],
 )
@@ -229,6 +230,19 @@ export const stepIngredient = sqliteTable(
       .references(() => ingredient.id, { onDelete: 'cascade' }),
   },
   (table) => [primaryKey({ columns: [table.step_id, table.ingredient_id] })],
+)
+
+export const stepSource = sqliteTable(
+  'step_source',
+  {
+    step_id: text('step_id')
+      .notNull()
+      .references(() => step.id, { onDelete: 'cascade' }),
+    source_step_id: text('source_step_id')
+      .notNull()
+      .references(() => step.id, { onDelete: 'cascade' }),
+  },
+  (table) => [primaryKey({ columns: [table.step_id, table.source_step_id] })],
 )
 
 export const recipeCategory = sqliteTable(

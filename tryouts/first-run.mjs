@@ -112,6 +112,54 @@ try {
   await page.getByRole('button', { name: 'Spara' }).click()
   await page.getByText('Sparat').waitFor()
 
+  await page.goto(`${base}/app/new`)
+  await page.getByLabel('Titel').fill('Pepparkakor')
+  await page.getByLabel('Portioner', { exact: true }).fill('')
+  await page
+    .getByLabel('Ingredienser')
+    .fill(
+      '# Rör ihop klet\n420 g sirap, 3 dl\n400 g socker, 5 dl\n15 g kryddnejlika, mald, 2 msk\n350 g smör\n# Vispa\n3,5 dl vispgrädde\n# Blanda\n1,5 kg dinkelmjöl, siktat\n1 msk bikarbonat',
+    )
+  const steps = page.getByLabel('Gör så här')
+  await steps.fill(
+    'Rör ihop sirap, socker, kryddnejlika och smör.\n\nVispa vispgrädde.\n\nBlanda dinkelmjöl och bikarbonat.\n\nRör ihop allt.\n\nLåt vila 1 dygn, minst över natten.\n\nGrädda 200° varmluft, 3½–5 min.\n\nHistorik\n* 2015: Dubblade kryddor!',
+  )
+  await page.getByRole('button', { name: 'Gör en översikt' }).click()
+  const spans = () =>
+    page.locator('.overview tbody td').evaluateAll((cells) => cells.map((cell) => cell.rowSpan).join())
+  expect((await spans()) === '4,7,7,7,1,2', 'the suggested overview puts three mixes side by side')
+  const card = page.locator('.overview-steps > li').nth(3)
+  await card.getByLabel('2. Vispa vispgrädde').uncheck()
+  expect((await spans()) !== '4,7,7,7,1,2', 'the preview follows a change')
+  await card.getByLabel('2. Vispa vispgrädde').check()
+  await steps.fill((await steps.inputValue()).replace('Rör ihop allt.', 'Rör ihop allt väl.'))
+  expect((await spans()) === '4,7,7,7,1,2', 'editing the text of a step keeps its place in the table')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({ path: path.join(shots, 'overview-editor-phone.png'), fullPage: true })
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await page.screenshot({ path: path.join(shots, 'overview-editor.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Spara' }).click()
+  await page.waitForURL(/\/app\/r\//)
+  await page.goto(`${base}/r/pepparkakor`)
+  expect((await spans()) === '4,7,7,7,1,2', 'the recipe page shows the same table')
+  await page.getByRole('button', { name: 'Fler' }).click()
+  expect(
+    (await page.locator('.overview .qty').first().textContent()) === '840 g' &&
+      (await page.locator('.ingredients .qty').first().textContent()) === '840 g',
+    'two batches scale both the table and the list',
+  )
+  await page.getByRole('button', { name: 'Färre' }).click()
+  await page.screenshot({ path: path.join(shots, 'overview.png'), fullPage: true })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'the table fits a phone without sideways scrolling',
+  )
+  await page.screenshot({ path: path.join(shots, 'overview-phone.png'), fullPage: true })
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.setViewportSize({ width: 1100, height: 900 })
+
   await page.goto(`${base}/r/surdegsbrod-med-rag`)
   await page.screenshot({ path: path.join(shots, 'recipe.png'), fullPage: true })
   expect((await page.locator('.qty').nth(2).textContent()) === '500 g', 'the public page shows the amounts')

@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest'
+
+import { carriedRows, guessOverview, overviewOf, summaryParts } from './overview.ts'
+
+const rows = (count: number) => Array.from({ length: count }, () => ({ is_header: false }))
+const step = (summary: string | null, ingredients: number[], builds_on: number[] = []) => ({
+  summary,
+  ingredients,
+  builds_on,
+})
+
+describe('overviewOf', () => {
+  it('puts parallel mixes in one column and spans what combines them', () => {
+    const found = overviewOf(rows(4), [
+      step('Rör', [0, 1]),
+      step('Vispa', [2]),
+      step('Blanda', [3]),
+      step('Rör ihop', [], [0, 1, 2]),
+      step('Grädda', [], [3]),
+      step(null, []),
+    ])
+
+    expect(found?.columns).toBe(3)
+    expect(found?.rows[0]?.cells).toEqual([
+      { step: 0, column: 0, colspan: 1, rowspan: 2, tone: 1 },
+      { step: 3, column: 1, colspan: 1, rowspan: 4, tone: 2 },
+      { step: 4, column: 2, colspan: 1, rowspan: 4, tone: 4 },
+    ])
+    expect(found?.rows.map((row) => row.cells.length)).toEqual([3, 0, 1, 1])
+  })
+
+  it('leaves room for ingredients that join later, and lists steps without any first', () => {
+    const found = overviewOf(rows(4), [
+      step('Ugn 225°', []),
+      step('Stek', [0]),
+      step('Svälla', [1]),
+      step('Blanda allt', [2, 3], [1, 2]),
+    ])
+
+    expect(found?.before).toEqual([0])
+    expect(found?.rows.map((row) => row.ingredient)).toEqual([0, 1, 2, 3])
+    expect(found?.rows[2]?.cells).toEqual([{ step: null, column: 0, colspan: 1, rowspan: 2, tone: 1 }])
+  })
+
+  it('fills every row to the same width and never loses an ingredient', () => {
+    const found = overviewOf(
+      [{ is_header: true }, ...rows(6)],
+      [step('A', [1]), step('B', [2, 1], [0]), step('C', [3], [1]), step('D', [4]), step('E', [5])],
+    )
+    const width = (index: number) =>
+      (found?.rows ?? [])
+        .slice(0, index + 1)
+        .reduce(
+          (sum, row, at) =>
+            sum +
+            row.cells
+              .filter((cell) => at + cell.rowspan > index)
+              .reduce((total, cell) => total + cell.colspan, 0),
+          0,
+        )
+
+    expect(found?.rows.map((row) => row.ingredient)).toEqual([1, 2, 3, 4, 5, 6])
+    expect(found?.rows.map((_, index) => width(index))).toEqual([3, 3, 3, 3, 3, 3])
+  })
+
+  it('needs two labelled steps with something in them', () => {
+    expect(overviewOf(rows(2), [step('Rör', [0, 1]), step(null, [], [0])])).toBeUndefined()
+    expect(overviewOf(rows(2), [step('Ugn', []), step('Rör', [0, 1])])).toBeUndefined()
+  })
+})
+
+describe('guessOverview', () => {
+  const foods = ['lök', 'havregryn', 'köttfärs'].map((food) => ({ is_header: false, food }))
+
+  it('tells a new bowl from a step that joins what came before', () => {
+    const found = guessOverview(foods, [
+      { text: 'Finhacka löken.', ingredients: [0] },
+      { text: 'Blanda och låt svälla.', ingredients: [1] },
+      { text: 'Blanda allt.\n\nVila.', ingredients: [2] },
+      { text: 'Grädda i 10 min.', ingredients: [] },
+      { text: 'Historik\n* 2018: mer', ingredients: [] },
+    ])
+
+    expect(found.map((entry) => entry.builds_on)).toEqual([[], [], [0, 1], [2], []])
+    expect(found.map((entry) => entry.summary)).toEqual([
+      'Finhacka löken',
+      'Blanda och låt svälla',
+      'Blanda allt',
+      'Grädda i 10 min',
+      null,
+    ])
+  })
+
+  it('shortens a long sentence at its first comma', () => {
+    const text = 'Finhacka löken, stek i ghee, tillsätt sojasås när löken är lätt brynd.'
+
+    expect(guessOverview(foods, [{ text, ingredients: [0] }])[0]?.summary).toBe('Finhacka löken')
+  })
+
+  it('finds ingredients by name when no step has any', () => {
+    const found = guessOverview(foods, [
+      { text: 'Stek löken', ingredients: [] },
+      { text: 'Tillsätt köttfärsen', ingredients: [] },
+    ])
+
+    expect(found.map((entry) => entry.ingredients)).toEqual([[0], [2]])
+    expect(found[1]?.builds_on).toEqual([0])
+  })
+})
+
+describe('carriedRows', () => {
+  it('follows rows that are edited, split, moved and removed', () => {
+    expect(carriedRows(['a', 'b', 'c'], ['a', 'b!', 'c'])).toEqual([0, 1, 2])
+    expect(carriedRows(['a', 'b c', 'd'], ['a', 'b', 'c', 'd'])).toEqual([0, 1, undefined, 2])
+    expect(carriedRows(['a', 'b', 'c'], ['c', 'a', 'b'])).toEqual([2, 0, 1])
+    expect(carriedRows(['a', 'b', 'c'], ['a', 'c'])).toEqual([0, 2])
+  })
+})
+
+describe('summaryParts', () => {
+  it('splits at the first comma that is not a decimal comma', () => {
+    expect(summaryParts('Rör i 1,5 dl, sakta')).toEqual({ main: 'Rör i 1,5 dl', detail: 'sakta' })
+    expect(summaryParts('Vispa')).toEqual({ main: 'Vispa', detail: '' })
+  })
+})

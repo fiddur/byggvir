@@ -37,7 +37,36 @@ export const stepInputSchema = z
     id: id.optional(),
     text: longText.min(1),
     minutes: minutes.optional(),
-    ingredient_ids: z.array(id).max(200).optional(),
+    ingredient_ids: z
+      .array(id)
+      .max(200)
+      .optional()
+      .describe(
+        'Ids of the ingredient rows that go into this step; omit to keep the links of an existing step',
+      ),
+    ingredient_numbers: z
+      .array(z.number().int().min(1).max(300))
+      .max(300)
+      .optional()
+      .describe(
+        'The same by row number in the ingredient list, headings counted, the first row is 1. Works for new rows and wins over ingredient_ids',
+      ),
+    summary: z
+      .string()
+      .trim()
+      .max(120)
+      .nullable()
+      .optional()
+      .describe(
+        'A few words for the overview table, such as "Grädda 200°, 3½–5 min"; what follows the first comma is shown smaller. Null leaves the step out of the table',
+      ),
+    builds_on: z
+      .array(z.number().int().min(1).max(200))
+      .max(200)
+      .optional()
+      .describe(
+        'Numbers of the earlier steps whose result goes into this step; the first step is 1. Leave it empty when the step starts something of its own',
+      ),
     base_step_id: id.nullable().optional(),
   })
   .meta({ id: 'StepInput' })

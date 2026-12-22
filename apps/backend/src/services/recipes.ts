@@ -18,6 +18,7 @@ import {
   recipeTag,
   step,
   stepIngredient,
+  stepSource,
   tag,
 } from '../db/schema.ts'
 import { newId } from '../tokens.ts'
@@ -192,14 +193,30 @@ const stepsOf = (db: Reader, recipeId: string): Step[] => {
       ),
     )
     .all()
+  const sources = db
+    .select()
+    .from(stepSource)
+    .where(
+      inArray(
+        stepSource.step_id,
+        rows.map((row) => row.id),
+      ),
+    )
+    .all()
 
-  return rows.map((row) => ({
+  return rows.map((row, index) => ({
     id: row.id,
     position: row.position,
     text: row.text,
     minutes: row.minutes,
     base_step_id: row.base_step_id,
     ingredient_ids: links.filter((link) => link.step_id === row.id).map((link) => link.ingredient_id),
+    summary: row.summary,
+    builds_on: rows
+      .slice(0, index)
+      .flatMap((earlier, at) =>
+        sources.some((link) => link.step_id === row.id && link.source_step_id === earlier.id) ? [at + 1] : [],
+      ),
   }))
 }
 
@@ -425,6 +442,31 @@ const writeIngredients = (
   return ids
 }
 
+const writeSources = (tx: Transaction, rows: StepInput[], ids: string[]): void => {
+  rows.forEach((input, position) => {
+    const id = ids[position]
+    if (input.builds_on === undefined || id === undefined) return
+
+    tx.delete(stepSource).where(eq(stepSource.step_id, id)).run()
+    const earlier = [...new Set(input.builds_on)]
+      .filter((number) => number <= position)
+      .flatMap((number) => ids[number - 1] ?? [])
+    if (earlier.length === 0) return
+
+    tx.insert(stepSource)
+      .values(earlier.map((source_step_id) => ({ step_id: id, source_step_id })))
+      .run()
+  })
+}
+
+const stepValues = (input: StepInput, position: number) => ({
+  position,
+  text: input.text,
+  minutes: input.minutes ?? null,
+  base_step_id: input.base_step_id ?? null,
+  ...(input.summary === undefined ? {} : { summary: input.summary === '' ? null : input.summary }),
+})
+
 const writeSteps = (tx: Transaction, recipeId: string, rows: StepInput[]): void => {
   const existing = new Set(
     tx
@@ -434,23 +476,19 @@ const writeSteps = (tx: Transaction, recipeId: string, rows: StepInput[]): void 
       .all()
       .map((row) => row.id),
   )
-  const own = new Set(
-    tx
-      .select({ id: ingredient.id })
-      .from(ingredient)
-      .where(eq(ingredient.recipe_id, recipeId))
-      .all()
-      .map((row) => row.id),
-  )
+  const ingredientIds = tx
+    .select({ id: ingredient.id })
+    .from(ingredient)
+    .where(eq(ingredient.recipe_id, recipeId))
+    .orderBy(asc(ingredient.position))
+    .all()
+    .map((row) => row.id)
+  const own = new Set(ingredientIds)
   const kept = new Set<string>()
+  const ids: string[] = []
 
   rows.forEach((input, position) => {
-    const values = {
-      position,
-      text: input.text,
-      minutes: input.minutes ?? null,
-      base_step_id: input.base_step_id ?? null,
-    }
+    const values = stepValues(input, position)
     const reuse = input.id !== undefined && existing.has(input.id) && !kept.has(input.id)
     const id = reuse && input.id !== undefined ? input.id : newId()
 
@@ -461,10 +499,13 @@ const writeSteps = (tx: Transaction, recipeId: string, rows: StepInput[]): void 
         .run()
     }
     kept.add(id)
+    ids.push(id)
 
-    if (input.ingredient_ids !== undefined || !reuse) {
+    const wanted =
+      input.ingredient_numbers?.flatMap((number) => ingredientIds[number - 1] ?? []) ?? input.ingredient_ids
+    if (wanted !== undefined || !reuse) {
       tx.delete(stepIngredient).where(eq(stepIngredient.step_id, id)).run()
-      const linked = [...new Set(input.ingredient_ids ?? [])].filter((ingredientId) => own.has(ingredientId))
+      const linked = [...new Set(wanted ?? [])].filter((ingredientId) => own.has(ingredientId))
       if (linked.length > 0) {
         tx.insert(stepIngredient)
           .values(linked.map((ingredient_id) => ({ step_id: id, ingredient_id })))
@@ -472,6 +513,8 @@ const writeSteps = (tx: Transaction, recipeId: string, rows: StepInput[]): void 
       }
     }
   })
+
+  writeSources(tx, rows, ids)
 
   const gone = [...existing].filter((id) => !kept.has(id))
   if (gone.length > 0) tx.delete(step).where(inArray(step.id, gone)).run()
@@ -703,7 +746,16 @@ export const createVariation = (
         base_ingredient_id: row.id,
         sub_recipe_id: row.sub_recipe_id,
       })),
-      steps: base.steps.map((row) => ({ text: row.text, minutes: row.minutes, base_step_id: row.id })),
+      steps: base.steps.map((row) => ({
+        text: row.text,
+        minutes: row.minutes,
+        base_step_id: row.id,
+        summary: row.summary,
+        builds_on: row.builds_on,
+        ingredient_numbers: base.ingredients.flatMap((entry, index) =>
+          row.ingredient_ids.includes(entry.id) ? [index + 1] : [],
+        ),
+      })),
     },
     accountId,
     base.image_id === null ? {} : { image_id: base.image_id },
