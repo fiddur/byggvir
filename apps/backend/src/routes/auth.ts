@@ -32,6 +32,7 @@ import {
   openingFor,
   unlinkGoogle,
 } from '../services/accounts.ts'
+import { getChangelog } from '../services/changelog.ts'
 import { accountForDeviceLink, createDeviceLink, spendDeviceLink } from '../services/device-link.ts'
 import { googleClient, googleRedirectUri } from '../services/google.ts'
 import { appsOf, deleteApp } from '../services/oauth.ts'
@@ -126,13 +127,15 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
 
   app.get('/api/me', (request): Me => {
     const settings = getSettings(db)
+    const viewer = viewerOf(request, deps)
 
     return {
-      account: viewerOf(request, deps)?.account ?? null,
+      account: viewer?.account ?? null,
       needs_setup: accountCount(db) === 0,
       google_enabled: googleClient(deps) !== undefined,
       site_name: settings.site_name,
       default_lang: settings.default_lang,
+      changelog_unread: viewer === undefined ? 0 : getChangelog(db, viewer.account.id).unread,
     }
   })
 

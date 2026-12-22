@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   categoryInputSchema,
   categoryPatchSchema,
+  changelogSeenSchema,
   googleSettingsSchema,
   importUrlSchema,
   inviteInputSchema,
@@ -18,6 +19,7 @@ import type { Viewer } from '../http.ts'
 
 import { bodyOf, fail, viewerOf } from '../http.ts'
 import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } from '../services/accounts.ts'
+import { getChangelog, markChangelogSeen } from '../services/changelog.ts'
 import { getGoogleSettings, removeGoogleSettings, setGoogleSettings } from '../services/google.ts'
 import { removeIcon, removeLogo, storeIcon, storeImage, storeLogo } from '../services/images.ts'
 import { importFromUrl } from '../services/import-url.ts'
@@ -300,6 +302,23 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     const body = bodyOf(siteSettingsSchema.partial(), request)
 
     return body === undefined ? fail(reply, 400, 'invalid') : setSettings(db, body)
+  })
+
+  app.get('/api/changelog', (request, reply) => {
+    const viewer = editor(request, reply)
+
+    return viewer === undefined ? reply : getChangelog(db, viewer.account.id)
+  })
+
+  app.put('/api/changelog/seen', (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    const body = bodyOf(changelogSeenSchema, request)
+
+    return body === undefined
+      ? fail(reply, 400, 'invalid')
+      : markChangelogSeen(db, viewer.account.id, body.id)
   })
 
   app.get('/api/accounts', (request, reply) => {

@@ -6,6 +6,7 @@ import { and, asc, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import type { Database, Transaction } from '../db/client.ts'
 import type { Deps } from '../deps.ts'
 
+import { newestChangelogId } from '../changelog.ts'
 import { account, apiToken, identity, invite, passkey } from '../db/schema.ts'
 import { digestOf, mintToken, newId } from '../tokens.ts'
 import { googleClient } from './google.ts'
@@ -18,11 +19,19 @@ export const accountCount = (db: Database | Transaction): number =>
     .from(account)
     .get()?.count ?? 0
 
+const accountFields = {
+  id: account.id,
+  name: account.name,
+  email: account.email,
+  role: account.role,
+  created_at: account.created_at,
+}
+
 export const accountOf = (db: Database, id: string): Account | undefined =>
-  db.select().from(account).where(eq(account.id, id)).get()
+  db.select(accountFields).from(account).where(eq(account.id, id)).get()
 
 export const listAccounts = (db: Database): Account[] =>
-  db.select().from(account).orderBy(asc(account.created_at)).all()
+  db.select(accountFields).from(account).orderBy(asc(account.created_at)).all()
 
 export interface Opening {
   role: Role
@@ -63,7 +72,9 @@ export const createAccount = (
   if (opening.token_hash === null && accountCount(tx) > 0) return undefined
 
   const id = newId()
-  tx.insert(account).values({ id, name, email, role: opening.role, created_at: at }).run()
+  tx.insert(account)
+    .values({ id, name, email, role: opening.role, created_at: at, changelog_seen_id: newestChangelogId })
+    .run()
 
   if (opening.token_hash !== null) {
     const spent = tx

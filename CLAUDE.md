@@ -12,5 +12,8 @@
   the same service function.
 - Database queries are synchronous (`.all()`, `.get()`, `.run()`); new migrations come from
   `pnpm --filter byggvir-backend db:generate`.
+- Every change a user can notice adds an entry at the top of `apps/backend/src/changelog.ts` in the same pull
+  request, with the next id: a short title and one or two plain sentences on what it means for the user, in
+  Swedish and English. No internal terms or pull request numbers.
 - Before pushing: `pnpm fix`, `pnpm check`, `pnpm test`, and `node tryouts/first-run.mjs` when a user flow
   changed.

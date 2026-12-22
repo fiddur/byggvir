@@ -1,0 +1,1 @@
+ALTER TABLE `account` ADD `changelog_seen_id` integer DEFAULT 0 NOT NULL;

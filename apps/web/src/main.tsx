@@ -9,6 +9,7 @@ import type { Say } from './strings.ts'
 import { api } from './api.ts'
 import './app.css'
 import { Categories } from './pages/categories.tsx'
+import { Changelog } from './pages/changelog.tsx'
 import { Editor } from './pages/editor.tsx'
 import { Home } from './pages/home.tsx'
 import { Link } from './pages/link.tsx'
@@ -26,9 +27,14 @@ export interface Shared {
 
 const Nav = ({ me, say, reload }: Shared) => {
   const { url } = useLocation()
-  const link = (href: string, label: string) => (
+  const link = (href: string, label: string, unread = 0) => (
     <a href={href} class={url === href || (href !== '/app/' && url.startsWith(href)) ? 'on' : ''}>
       {label}
+      {unread === 0 ? null : (
+        <span class="count" role="img" aria-label={`${unread} ${say('changelog_unread')}`}>
+          {unread}
+        </span>
+      )}
     </a>
   )
 
@@ -43,6 +49,7 @@ const Nav = ({ me, say, reload }: Shared) => {
         {link('/app/categories', say('categories'))}
         {me.account?.role === 'admin' ? link('/app/people', say('people')) : null}
         {link('/app/settings', say('settings'))}
+        {link('/app/changelog', say('changelog'), me.changelog_unread)}
       </nav>
       <button
         type="button"
@@ -115,6 +122,7 @@ const App = () => {
           <Route path="/app/categories" component={() => <Categories {...shared} />} />
           <Route path="/app/people" component={() => <People {...shared} />} />
           <Route path="/app/settings" component={() => <Settings {...shared} />} />
+          <Route path="/app/changelog" component={() => <Changelog {...shared} />} />
           <Route default component={() => <Home {...shared} />} />
         </Router>
       </main>
