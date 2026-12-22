@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 21,
+    date: '2026-12-22',
+    title: { sv: 'Timrar i stegen', en: 'Timers in the steps' },
+    text: {
+      sv: 'Tryck på en tid i ett steg, till exempel "20 minuter", så startar en timer. Längst ner på sidan kan du pausa den och lägga till eller dra av minuter. Låt sidan vara öppen, annars hörs inget larm.',
+      en: 'Tap a time in a step, such as "20 minutes", to start a timer. At the bottom of the page you can pause it and add or take off minutes. Keep the page open, or you will not hear the alarm.',
+    },
+  },
+  {
     id: 20,
     date: '2026-12-22',
     title: { sv: 'Bilder till stegen', en: 'Pictures for the steps' },

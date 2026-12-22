@@ -19,6 +19,7 @@ import {
   measureText,
   overviewOf,
   showMeasures,
+  splitTimes,
   summaryParts,
   t,
   unitById,
@@ -26,7 +27,7 @@ import {
 
 import type { Html } from './html.ts'
 
-import { html, paragraphs, raw, scriptJson } from './html.ts'
+import { html, lines, paragraphs, raw, scriptJson } from './html.ts'
 import { recipeJsonLd } from './jsonld.ts'
 
 export interface PageContext {
@@ -439,6 +440,41 @@ const sourceLine = (lang: Lang, recipe: Recipe): Html | '' => {
   </p>`
 }
 
+const timerIcon = raw(
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>',
+)
+
+const stepText = (lang: Lang, recipe: Recipe, step: Step, number: number): Html => {
+  let count = 0
+  const timer = (label: string, seconds: number): Html => {
+    count += 1
+
+    return html`<button
+      type="button"
+      class="timer"
+      data-timer="${step.id}.${count}"
+      data-seconds="${seconds}"
+      data-step="${number}"
+      data-label="${label}"
+      data-title="${recipe.title}"
+      title="${t(lang, 'timer_start')}"
+    >
+      ${timerIcon}${label}<span class="timer-left"></span>
+    </button>`
+  }
+  const text = paragraphs(
+    step.text,
+    (block) =>
+      html`${splitTimes(block).map((part) => (part.seconds === null ? lines(part.text) : timer(part.text, part.seconds)))}`,
+  )
+  const extra =
+    count > 0 || step.minutes === null || step.minutes === 0
+      ? ''
+      : html`<p>${timer(formatMinutes(step.minutes, lang), step.minutes * 60)}</p>`
+
+  return html`${text}${extra}`
+}
+
 const stepPictures = (lang: Lang, step: Step, number: number): Html | '' =>
   step.image_ids.length === 0
     ? ''
@@ -535,7 +571,7 @@ export const recipePage = (
         <section class="steps">
           <h2>${t(lang, 'steps')}</h2>
           <ol>
-            ${recipe.steps.map((row, index) => html`<li id="steg-${index + 1}">${paragraphs(row.text)}${stepPictures(lang, row, index + 1)}</li>`)}
+            ${recipe.steps.map((row, index) => html`<li id="steg-${index + 1}">${stepText(lang, recipe, row, index + 1)}${stepPictures(lang, row, index + 1)}</li>`)}
           </ol>
         </section>
       </div>

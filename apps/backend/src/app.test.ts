@@ -47,6 +47,32 @@ describe('app', () => {
     expect(json.json().ingredients[0].food).toBe('smör')
   })
 
+  it('makes timers of the times in a step, or of its minutes when the text has none', async () => {
+    const deps = testDeps()
+    createRecipe(
+      deps,
+      recipeInputSchema.parse({
+        title: 'Bröd "med" <råg>',
+        is_public: true,
+        steps: [
+          { text: 'Vila 10 min <b>.\nGrädda 1 timme 25 minuter.', minutes: 100 },
+          { text: 'Koka.', minutes: 90 },
+          { text: 'Ät.' },
+        ],
+      }),
+      null,
+    )
+    const { body } = await buildApp(deps).inject({ url: '/r/brod-med-rag' })
+
+    expect([...body.matchAll(/data-seconds="(\d+)"/g)].map((match) => match[1])).toEqual([
+      '600',
+      '5100',
+      '5400',
+    ])
+    expect(body).toContain('data-title="Bröd &quot;med&quot; &lt;råg&gt;"')
+    expect(body).toContain('&lt;b&gt;.<br>')
+  })
+
   it('does not show private recipes to visitors', async () => {
     const app = seeded()
 

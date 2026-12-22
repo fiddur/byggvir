@@ -12,6 +12,8 @@ import {
   writeMeasures,
 } from '@byggvir/shared'
 
+import { runTimers } from './timers.ts'
+
 const YEAR = 60 * 60 * 24 * 365
 
 const heldMeasures = (): MeasureChoice =>
@@ -125,6 +127,8 @@ const ingredients = (control: HTMLElement): void => {
 }
 
 for (const control of document.querySelectorAll<HTMLElement>('.servings')) ingredients(control)
+
+runTimers(document.documentElement.lang === 'en' ? 'en' : 'sv')
 
 const share = (link: HTMLAnchorElement): void => {
   const status = link.parentElement?.querySelector<HTMLElement>('.share-status')

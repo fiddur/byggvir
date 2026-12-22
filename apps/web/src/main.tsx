@@ -18,6 +18,7 @@ import { Join, Login } from './pages/login.tsx'
 import { People } from './pages/people.tsx'
 import { Settings } from './pages/settings.tsx'
 import { sayIn } from './strings.ts'
+import { runTimers } from './timers.ts'
 
 export interface Shared {
   me: Me
@@ -68,6 +69,9 @@ const Nav = ({ me, say, reload }: Shared) => {
 
 const NEXT = 'byggvir_next'
 
+const langOf = (me: Me): Lang =>
+  navigator.language.startsWith('en') ? 'en' : navigator.language.startsWith('sv') ? 'sv' : me.default_lang
+
 const App = () => {
   const [me, setMe] = useState<Me>()
   const reload = async () => setMe(await api.get<Me>('/api/me'))
@@ -76,13 +80,14 @@ const App = () => {
     void reload()
   }, [])
 
-  if (me === undefined) return null
+  const lang = me === undefined ? undefined : langOf(me)
 
-  const lang: Lang = navigator.language.startsWith('en')
-    ? 'en'
-    : navigator.language.startsWith('sv')
-      ? 'sv'
-      : me.default_lang
+  useEffect(() => {
+    if (lang !== undefined) runTimers(lang)
+  }, [lang])
+
+  if (me === undefined || lang === undefined) return null
+
   const shared: Shared = { me, say: sayIn(lang), lang, reload }
 
   if (location.pathname === '/app/link') {

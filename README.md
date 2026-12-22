@@ -19,6 +19,10 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Every recipe page carries schema.org `Recipe` structured data, and the same recipe is available as plain
   JSON at `/r/<slug>.json`. There is a sitemap and an Atom feed at `/feed.xml`.
 - Portions can be scaled on the recipe page.
+- Times written in a step ("20 minuter", "1 h 40 min", "3½–5 min") are timers on the recipe page: tap to start,
+  then pause, add or take off minutes. A range starts at its lower end. Timers run in the browser, follow along
+  between pages and survive a reload, and keep the screen on for up to three hours. They ring only while the
+  page is open.
 - Amounts are shown in both weight and volume, or as each reader prefers: as written, all in weight, weight
   above a limit, dl and spoons, or millilitres. A line that states both ("420 g sirap, 3 dl") is converted by
   its own pair. Other lines use the weight of 1 dl of the food, from a built-in table that an editor can
