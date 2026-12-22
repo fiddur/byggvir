@@ -17,7 +17,7 @@ import type { Viewer } from '../http.ts'
 
 import { bodyOf, fail, viewerOf } from '../http.ts'
 import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } from '../services/accounts.ts'
-import { removeLogo, storeImage, storeLogo } from '../services/images.ts'
+import { removeIcon, removeLogo, storeIcon, storeImage, storeLogo } from '../services/images.ts'
 import { importFromUrl } from '../services/import-url.ts'
 import {
   createRecipe,
@@ -34,8 +34,10 @@ import {
   createCategory,
   deleteCategory,
   getSettings,
+  iconVersion,
   listCategories,
   logoUrl,
+  setIconVersion,
   setLogoVersion,
   setSettings,
   updateCategory,
@@ -208,7 +210,32 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
 
   app.get('/api/tags', (request) => ({ tags: listTags(db, viewerOf(request, deps) !== undefined) }))
 
-  app.get('/api/settings', () => ({ ...getSettings(db), logo_url: logoUrl(db) }))
+  app.get('/api/settings', () => ({
+    ...getSettings(db),
+    logo_url: logoUrl(db),
+    icon_url: iconVersion(db) === null ? null : `/icon-192.png?v=${iconVersion(db)}`,
+  }))
+
+  app.put('/api/settings/icon', async (request, reply) => {
+    if (admin(request, reply) === undefined) return reply
+
+    const file = await request.file()
+    if (file === undefined) return fail(reply, 400, 'invalid')
+    if (!(await storeIcon(deps, await file.toBuffer()))) return fail(reply, 415, 'image_unreadable')
+
+    setIconVersion(db, String(deps.now().getTime()))
+
+    return { ok: true }
+  })
+
+  app.delete('/api/settings/icon', async (request, reply) => {
+    if (admin(request, reply) === undefined) return reply
+
+    await removeIcon(deps)
+    setIconVersion(db, '')
+
+    return { ok: true }
+  })
 
   app.put('/api/settings/logo', async (request, reply) => {
     if (admin(request, reply) === undefined) return reply

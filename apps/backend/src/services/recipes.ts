@@ -2,7 +2,7 @@ import type { Ingredient, Named, Recipe, RecipeRef, RecipeSummary, Step } from '
 import type { IngredientInput, RecipeData, RecipePatch, StepInput } from '@byggvir/shared/schemas'
 import type { SQL } from 'drizzle-orm'
 
-import { parseIngredientLine, slugify } from '@byggvir/shared'
+import { foldText, parseIngredientLine, slugify } from '@byggvir/shared'
 import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 
 import type { Database, Transaction } from '../db/client.ts'
@@ -109,13 +109,13 @@ const summaries = (db: Reader, rows: RecipeRow[]): RecipeSummary[] => {
 }
 
 const matching = (q: string): SQL | undefined => {
-  const like = `%${q.toLowerCase().replaceAll(/[%_]/g, '')}%`
+  const like = `%${foldText(q).replaceAll(/[%_]/g, '')}%`
 
   return or(
-    sql`lower(${recipe.title}) like ${like}`,
-    sql`lower(${recipe.description}) like ${like}`,
-    sql`exists (select 1 from ${ingredient} where ${ingredient.recipe_id} = ${recipe.id} and lower(${ingredient.original_text}) like ${like})`,
-    sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and lower(${tag.name}) like ${like})`,
+    sql`fold(${recipe.title}) like ${like}`,
+    sql`fold(${recipe.description}) like ${like}`,
+    sql`exists (select 1 from ${ingredient} where ${ingredient.recipe_id} = ${recipe.id} and fold(${ingredient.original_text}) like ${like})`,
+    sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and fold(${tag.name}) like ${like})`,
   )
 }
 
@@ -294,12 +294,14 @@ const foodIdFor = (tx: Reader, name: string | null): string | null => {
   const found = tx
     .select({ id: food.id })
     .from(food)
-    .where(sql`lower(${food.name}) = ${trimmed.toLowerCase()}`)
+    .where(eq(food.name_key, foldText(trimmed)))
     .get()
   if (found !== undefined) return found.id
 
   const id = newId()
-  tx.insert(food).values({ id, name: trimmed }).run()
+  tx.insert(food)
+    .values({ id, name: trimmed, name_key: foldText(trimmed) })
+    .run()
 
   return id
 }
@@ -308,7 +310,7 @@ export const categoryIdFor = (tx: Reader, name: string): string => {
   const found = tx
     .select({ id: category.id })
     .from(category)
-    .where(sql`lower(${category.name}) = ${name.toLowerCase()}`)
+    .where(sql`fold(${category.name}) = ${foldText(name)}`)
     .get()
   if (found !== undefined) return found.id
 
@@ -328,7 +330,7 @@ const tagIdFor = (tx: Reader, name: string): string => {
   const found = tx
     .select({ id: tag.id })
     .from(tag)
-    .where(sql`lower(${tag.name}) = ${name.toLowerCase()}`)
+    .where(sql`fold(${tag.name}) = ${foldText(name)}`)
     .get()
   if (found !== undefined) return found.id
 

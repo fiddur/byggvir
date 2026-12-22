@@ -24,3 +24,5 @@ export const slugify = (text: string): string => {
 
   return slug === '' ? 'recept' : slug
 }
+
+export const foldText = (text: string): string => text.trim().normalize('NFC').toLowerCase()

@@ -1,9 +1,31 @@
+import { foldText } from '@byggvir/shared'
 import { migrate } from 'drizzle-orm/node-sqlite/migrator'
 import path from 'node:path'
 
 import type { DbHandle } from './client.ts'
 
 export const migrationsFolder = path.join(import.meta.dirname, '..', '..', 'drizzle')
+
+const fillFoodKeys = (client: DbHandle['client']): void => {
+  const pending = client.prepare('select id, name from food where name_key is null order by rowid').all()
+  const holder = client.prepare('select id from food where name_key = ?')
+  const repoint = client.prepare('update ingredient set food_id = ? where food_id = ?')
+  const remove = client.prepare('delete from food where id = ?')
+  const fill = client.prepare('update food set name_key = ? where id = ?')
+
+  for (const row of pending) {
+    const id = String(row.id)
+    const key = foldText(String(row.name))
+    const kept = holder.get(key)?.id
+
+    if (kept === undefined) {
+      fill.run(key, id)
+    } else {
+      repoint.run(String(kept), id)
+      remove.run(id)
+    }
+  }
+}
 
 export const runMigrations = (handle: DbHandle, folder: string = migrationsFolder): void => {
   const { db, client } = handle
@@ -21,6 +43,7 @@ export const runMigrations = (handle: DbHandle, folder: string = migrationsFolde
     }
 
     migrate(db, { migrationsFolder: folder })
+    fillFoodKeys(client)
 
     const violations = client.prepare('PRAGMA foreign_key_check').all()
     if (violations.length > 0) {

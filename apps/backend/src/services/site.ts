@@ -28,18 +28,27 @@ export const getSettings = (db: Database): SiteSettings => {
   }
 }
 
+const versionOf = (db: Database, key: string): string | null => {
+  const version = db.select().from(setting).where(eq(setting.key, key)).get()?.value
+
+  return version === undefined || version === '' ? null : version
+}
+
+const setVersion = (db: Database, key: string, value: string): void => {
+  db.insert(setting).values({ key, value }).onConflictDoUpdate({ target: setting.key, set: { value } }).run()
+}
+
 export const logoUrl = (db: Database): string | null => {
-  const version = db.select().from(setting).where(eq(setting.key, 'logo_version')).get()?.value
+  const version = versionOf(db, 'logo_version')
 
-  return version === undefined || version === '' ? null : `/logo.png?v=${version}`
+  return version === null ? null : `/logo.png?v=${version}`
 }
 
-export const setLogoVersion = (db: Database, value: string): void => {
-  db.insert(setting)
-    .values({ key: 'logo_version', value })
-    .onConflictDoUpdate({ target: setting.key, set: { value } })
-    .run()
-}
+export const setLogoVersion = (db: Database, value: string): void => setVersion(db, 'logo_version', value)
+
+export const iconVersion = (db: Database): string | null => versionOf(db, 'icon_version')
+
+export const setIconVersion = (db: Database, value: string): void => setVersion(db, 'icon_version', value)
 
 export const setSettings = (db: Database, values: Partial<SiteSettings>): SiteSettings => {
   for (const [key, value] of Object.entries(values)) {

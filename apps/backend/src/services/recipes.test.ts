@@ -1,7 +1,7 @@
 import { recipeInputSchema, recipePatchSchema } from '@byggvir/shared/schemas'
 import { describe, expect, it } from 'vitest'
 
-import { account } from '../db/schema.ts'
+import { account, food } from '../db/schema.ts'
 import { testDeps } from '../testing/harness.ts'
 import {
   createRecipe,
@@ -118,5 +118,33 @@ describe('recipes', () => {
     const after = getRecipe(deps.db, { id: made.id, editor: true })
     expect(after?.rating).toBeCloseTo(4.5)
     expect(after?.rating_count).toBe(2)
+  })
+
+  it('shares one food between recipes whatever the case of Å, Ä and Ö', () => {
+    const deps = testDeps()
+    for (const [title, line] of [
+      ['Ett', '2 Äggula'],
+      ['Två', '1 Äggula'],
+      ['Tre', '3 äggula'],
+    ]) {
+      createRecipe(deps, bread({ title, ingredients: [{ text: line }] }), null)
+    }
+
+    expect(deps.db.select({ name: food.name, name_key: food.name_key }).from(food).all()).toEqual([
+      { name: 'Äggula', name_key: 'äggula' },
+    ])
+  })
+
+  it('finds recipes and reuses tags and categories across the case of Å, Ä and Ö', () => {
+    const deps = testDeps()
+    createRecipe(deps, bread({ title: 'Äppelkaka', tags: ['Äpple'], categories: ['Öl'] }), null)
+    const again = createRecipe(deps, bread({ title: 'Paj', tags: ['äpple'], categories: ['öl'] }), null)
+
+    expect(again.tags.map((entry) => entry.name)).toEqual(['Äpple'])
+    expect(again.categories.map((entry) => entry.name)).toEqual(['Öl'])
+    expect(listRecipes(deps.db, { editor: true, q: 'äppelkaka' }).map((entry) => entry.title)).toEqual([
+      'Äppelkaka',
+    ])
+    expect(listRecipes(deps.db, { editor: true, q: 'ÄPPLE' })).toHaveLength(2)
   })
 })

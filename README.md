@@ -32,7 +32,7 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Sign in with a passkey or with Google. There are no passwords. New people are let in with invite links.
 - A REST API and an MCP server over the same functions, so an AI assistant can search, import and edit.
 - Installable as an app (PWA); pages that have been viewed work offline.
-- A logo for the front page can be uploaded under Settings.
+- A logo for the front page and an icon (favicon, header, app icon) can be uploaded under Settings.
 
 Not built yet: nutrition from Livsmedelsverket, choosing how units are shown, shopping list and meal plan (planned as separate tools that read the structured data), comments and
 ratings from visitors.

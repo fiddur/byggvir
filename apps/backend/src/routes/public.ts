@@ -14,7 +14,7 @@ import { recipe as recipeTable } from '../db/schema.ts'
 import { cookie, readCookie, viewerOf } from '../http.ts'
 import { escape } from '../public/html.ts'
 import { frontPage, listPage, notFoundPage, recipePage } from '../public/pages.ts'
-import { imagePath, logoPath } from '../services/images.ts'
+import { iconPath, imagePath, logoPath } from '../services/images.ts'
 import {
   getRecipe,
   listRecipes,
@@ -22,7 +22,7 @@ import {
   recipeIdForLegacyRef,
   recipeIdForOldSlug,
 } from '../services/recipes.ts'
-import { getSettings, listCategories, logoUrl } from '../services/site.ts'
+import { getSettings, iconVersion, listCategories, logoUrl } from '../services/site.ts'
 
 const staticDir = path.join(import.meta.dirname, '..', 'public', 'static')
 const LANG_COOKIE = 'byggvir_lang'
@@ -48,6 +48,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       lang,
       site,
       logo_url: logoUrl(db),
+      icon_version: iconVersion(db),
       base: config.public_url,
       source_url: config.source_url,
       signed_in: viewerOf(request, deps) !== undefined,
@@ -273,21 +274,44 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     reply.type('text/css; charset=utf-8').header('cache-control', 'public, max-age=3600').send(css),
   )
 
-  app.get('/icon.svg', (_request, reply) =>
-    reply.type('image/svg+xml').header('cache-control', 'public, max-age=86400').send(icon),
-  )
+  const own = { version: '', sizes: new Map<number, Promise<Buffer>>() }
+  const ownIcon = (size: number): Promise<Buffer> | undefined => {
+    const current = iconVersion(db)
+    const file = iconPath(config.data_dir)
+    if (current === null || !existsSync(file)) return undefined
+    if (own.version !== current) {
+      own.version = current
+      own.sizes.clear()
+    }
+
+    const made = own.sizes.get(size) ?? sharp(file).resize(size, size).png().toBuffer()
+    own.sizes.set(size, made)
+
+    return made
+  }
+
+  app.get('/icon.svg', async (_request, reply) => {
+    const custom = await ownIcon(192)
+    const body =
+      custom === undefined
+        ? icon
+        : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><image width="192" height="192" href="data:image/png;base64,${custom.toString('base64')}"/></svg>`
+
+    return reply.type('image/svg+xml').header('cache-control', 'public, max-age=300').send(body)
+  })
 
   app.get<{ Params: { size: string } }>('/icon-:size.png', async (request, reply) => {
     const size = Number(request.params.size)
     if (size !== 192 && size !== 512) return reply.code(404).send()
 
+    const custom = ownIcon(size)
     const made = pngs.get(size) ?? sharp(icon).resize(size, size).png().toBuffer()
     pngs.set(size, made)
 
     return reply
       .type('image/png')
-      .header('cache-control', 'public, max-age=86400')
-      .send(await made)
+      .header('cache-control', 'public, max-age=300')
+      .send(await (custom ?? made))
   })
 
   app.get('/logo.png', (_request, reply) => {

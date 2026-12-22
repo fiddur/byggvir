@@ -162,7 +162,7 @@ try {
   const logo = process.env.LOGO
   if (logo !== undefined) {
     await page.goto(`${base}/app/settings`)
-    await page.locator('input[type="file"]').setInputFiles(logo)
+    await page.locator('input[type="file"]').nth(0).setInputFiles(logo)
     await page.locator('img[src^="/logo.png"]').waitFor()
     await page.goto(`${base}/`)
     await page.locator('img.logo').waitFor()
@@ -171,6 +171,17 @@ try {
     await page.emulateMedia({ colorScheme: 'dark' })
     await page.screenshot({ path: path.join(shots, 'front-logo-dark.png'), fullPage: true })
     await page.emulateMedia({ colorScheme: 'light' })
+  }
+
+  const icon = process.env.ICON
+  if (icon !== undefined) {
+    await page.goto(`${base}/app/settings`)
+    await page.locator('input[type="file"]').nth(1).setInputFiles(icon)
+    await page.locator('img[src^="/icon-192.png"]').waitFor()
+    const svg = await fetch(`${base}/icon.svg`).then((r) => r.text())
+    expect(svg.includes('data:image/png;base64,'), 'an uploaded icon replaces the favicon')
+    await page.goto(`${base}/`)
+    await page.screenshot({ path: path.join(shots, 'front-icon.png') })
   }
 
   const challenged = await fetch(`${base}/mcp`, { method: 'POST', body: '{}' })
