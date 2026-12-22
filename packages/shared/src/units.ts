@@ -225,3 +225,43 @@ export const formatQuantity = (parts: AmountParts, factor: number, lang: Lang): 
 
   return label === '' ? range : `${range} ${label}`
 }
+
+const measureWords = units
+  .filter((def) => def.kind !== 'count')
+  .flatMap((def) => def.aliases)
+  .toSorted((a, b) => b.length - a.length)
+  .join('|')
+
+const MEASURE = new RegExp(
+  String.raw`(?<![\p{L}\d.,/]|\d\s|(?:^|[^\p{L}])(?:à|á|a|per|varje|each)\s+)` +
+    String.raw`(${NUMBER})(?:(\s*(?:-|–|—|to|till)\s*)(${NUMBER}))?(\s*)(${measureWords})` +
+    String.raw`(?![\p{L}\d/]|-\p{L}|\.?\s*(?:/|per|vardera|styck|st|each)(?!\p{L}))`,
+  'giu',
+)
+
+const packages: readonly (string | null)[] = ['burk', 'paket']
+
+export const scaleNote = (note: string, factor: number, unitId: string | null, lang: Lang): string => {
+  if (factor === 1 || packages.includes(unitId)) return note
+
+  return note.replaceAll(
+    MEASURE,
+    (
+      whole: string,
+      low: string,
+      between: string | undefined,
+      high: string | undefined,
+      gap: string,
+      word: string,
+    ) => {
+      const id = unitByAlias(word)?.id ?? null
+      const from = parseNumber(low)
+      const to = high === undefined ? undefined : parseNumber(high)
+      if (from === undefined || (high !== undefined && to === undefined)) return whole
+
+      const upper = to === undefined ? '' : `${between ?? '–'}${formatAmount(to * factor, id, lang)}`
+
+      return `${formatAmount(from * factor, id, lang)}${upper}${gap}${word}`
+    },
+  )
+}

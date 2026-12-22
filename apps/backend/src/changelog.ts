@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 13,
+    date: '2026-12-22',
+    title: { sv: 'Alla mått räknas om', en: 'Every measure is scaled' },
+    text: {
+      sv: 'När du ändrar antal eller sats räknas även måtten efter ingrediensen om. Halva "420 g sirap, 3 dl" visas nu som "210 g sirap, 1½ dl".',
+      en: 'When you change the servings or batch, measures after the ingredient are scaled too. Half of "420 g syrup, 3 dl" now shows as "210 g syrup, 1½ dl".',
+    },
+  },
+  {
     id: 12,
     date: '2026-12-22',
     title: { sv: 'Renare receptlista', en: 'A cleaner recipe list' },

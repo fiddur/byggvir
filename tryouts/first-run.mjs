@@ -72,7 +72,9 @@ try {
   await page.getByLabel('Enhet för portioner').fill('bröd')
   await page
     .getByLabel('Ingredienser')
-    .fill('# Fördeg\n2 dl rågsurdeg\n3 dl vatten, ljummet\n# Bortgörning\n500 g rågmjöl\n1½ msk salt\n2 ägg')
+    .fill(
+      '# Fördeg\n2 dl rågsurdeg\n3 dl vatten, ljummet\n# Bortgörning\n500 g rågmjöl, ca 8 dl, malt på nr 2\n1½ msk salt\n2 ägg',
+    )
   await page
     .getByLabel('Gör så här')
     .fill('Blanda fördegen och låt stå över natten.\n\nArbeta in resten och grädda i 200 grader.')
@@ -116,6 +118,10 @@ try {
   await page.getByRole('button', { name: 'Fler' }).click()
   expect((await page.locator('.qty').nth(2).textContent()) === '750 g', 'one more loaf scales 500 g to 750 g')
   expect((await page.locator('.qty').nth(3).textContent()) === '2¼ msk', 'and 1½ msk to 2¼ msk')
+  expect(
+    (await page.locator('.note').nth(1).textContent()) === ', ca 12 dl, malt på nr 2',
+    'a measure in a note scales and other numbers stay',
+  )
   expect(
     (await page.getByRole('link', { name: 'Surdegsbröd med vört' }).count()) === 1,
     'the base page lists its variation',

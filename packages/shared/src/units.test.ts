@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatAmount, formatQuantity, parseIngredientLine, parseNumber } from './units.ts'
+import { formatAmount, formatQuantity, parseIngredientLine, parseNumber, scaleNote } from './units.ts'
 
 describe('parseNumber', () => {
   it.each([
@@ -100,5 +100,48 @@ describe('formatQuantity', () => {
     expect(formatQuantity({ amount: 1, amount_max: null, unit: 'msk' }, 1.5, 'en')).toBe('1½ tbsp')
     expect(formatQuantity({ amount: 2, amount_max: 3, unit: null }, 2, 'sv')).toBe('4–6')
     expect(formatQuantity({ amount: null, amount_max: null, unit: null }, 2, 'sv')).toBe('')
+  })
+})
+
+describe('scaleNote', () => {
+  const half = (note: string, unit: string | null = 'g'): string => scaleNote(note, 0.5, unit, 'sv')
+
+  it('scales measures and keeps the words around them', () => {
+    expect(half('3 dl')).toBe('1½ dl')
+    expect(half('mald, 2 msk')).toBe('mald, 1 msk')
+    expect(half('ca 1,8 dl, eller havregryn ca 2,7 dl')).toBe('ca 0,9 dl, eller havregryn ca 1⅓ dl')
+    expect(half('smält, i stället för smör (2 msk)')).toBe('smält, i stället för smör (1 msk)')
+    expect(half('½ tsk')).toBe('¼ tsk')
+    expect(half('1 1/2 dl')).toBe('¾ dl')
+    expect(half('4 matskedar')).toBe('2 matskedar')
+    expect(half('ca 200 g utan skal', null)).toBe('ca 100 g utan skal')
+  })
+
+  it('scales both ends of a range', () => {
+    expect(half('ca 50–60 g')).toBe('ca 25–30 g')
+    expect(scaleNote('1–1,5 tsk', 2, 'tsk', 'sv')).toBe('2–3 tsk')
+  })
+
+  it('leaves numbers that are not measures of the ingredient', () => {
+    for (const note of [
+      'malt på nr 2, < 5 minuter',
+      '40?',
+      'skuren i 2 cm bitar',
+      '200 grader',
+      '2 lager',
+      '1 000 g',
+      'à 200 g',
+      '150 g per person',
+      '150 g/st',
+      '3 delar',
+      'i en 2 l-form',
+    ]) {
+      expect(half(note)).toBe(note)
+    }
+  })
+
+  it('leaves the size of a package and an unscaled note as written', () => {
+    expect(half('400 g', 'burk')).toBe('400 g')
+    expect(scaleNote('2.50 dl', 1, 'g', 'sv')).toBe('2.50 dl')
   })
 })

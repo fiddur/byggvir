@@ -1,9 +1,12 @@
 import type { Lang } from '@byggvir/shared'
 
-import { formatAmount, formatQuantity } from '@byggvir/shared'
+import { formatAmount, formatQuantity, scaleNote } from '@byggvir/shared'
 
 const numberOrNull = (text: string | undefined): number | null =>
   text === undefined || text === '' ? null : Number(text)
+
+const textOrNull = (text: string | undefined): string | null =>
+  text === undefined || text === '' ? null : text
 
 const scale = (control: HTMLElement): void => {
   const base = Number(control.dataset.base ?? '1')
@@ -26,11 +29,15 @@ const scale = (control: HTMLElement): void => {
         {
           amount: numberOrNull(quantity.dataset.amount),
           amount_max: numberOrNull(quantity.dataset.max),
-          unit: quantity.dataset.unit === '' ? null : (quantity.dataset.unit ?? null),
+          unit: textOrNull(quantity.dataset.unit),
         },
         factor,
         lang,
       )
+    }
+
+    for (const note of document.querySelectorAll<HTMLElement>('.note[data-note]')) {
+      note.textContent = `, ${scaleNote(note.dataset.note ?? '', factor, textOrNull(note.dataset.unit), lang)}`
     }
   }
 
