@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 12,
+    date: '2026-12-22',
+    title: { sv: 'Renare receptlista', en: 'A cleaner recipe list' },
+    text: {
+      sv: 'Redigera-knappen är borttagen från listan. Öppna receptet och välj Redigera under titeln för att ändra det.',
+      en: 'The Edit button is gone from the list. To change a recipe, open it and choose Edit below the title.',
+    },
+  },
+  {
     id: 11,
     date: '2026-12-22',
     title: { sv: 'Nyheter med räknare', en: 'Changelog with a counter' },
@@ -33,8 +42,8 @@ export const changelog: readonly ChangelogEntry[] = [
     date: '2026-12-22',
     title: { sv: 'Recept öppnas för läsning', en: 'Recipes open for reading' },
     text: {
-      sv: 'När du klickar på ett recept i listan öppnas det för läsning. Varje rad har en egen knapp för att redigera.',
-      en: 'Clicking a recipe in the list opens it for reading. Each row has its own button for editing.',
+      sv: 'När du klickar på ett recept i listan öppnas det för läsning. Därifrån kan du redigera det.',
+      en: 'Clicking a recipe in the list opens it for reading. You can edit it from there.',
     },
   },
   {
