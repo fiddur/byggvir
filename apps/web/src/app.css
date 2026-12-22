@@ -346,3 +346,52 @@ h1.small {
 .overview-steps label.from-step {
   font-weight: 600;
 }
+
+.views button {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+}
+
+.views button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--tone-1);
+}
+
+.foods li .grow {
+  min-width: 6rem;
+  overflow-wrap: anywhere;
+}
+
+.foods .tagline {
+  display: block;
+}
+
+.foods button.link {
+  padding: 0.4rem 0;
+  font-size: 0.85rem;
+  text-decoration: underline;
+}
+
+.foods .weight {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.foods .weight input {
+  width: 4.2rem;
+  text-align: right;
+}
+
+.foods .mark {
+  width: 1rem;
+}
+
+.foods .error {
+  flex-basis: 100%;
+  margin: 0;
+}

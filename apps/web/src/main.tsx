@@ -11,6 +11,7 @@ import './app.css'
 import { Categories } from './pages/categories.tsx'
 import { Changelog } from './pages/changelog.tsx'
 import { Editor } from './pages/editor.tsx'
+import { Foods } from './pages/foods.tsx'
 import { Home } from './pages/home.tsx'
 import { Link } from './pages/link.tsx'
 import { Join, Login } from './pages/login.tsx'
@@ -47,6 +48,7 @@ const Nav = ({ me, say, reload }: Shared) => {
       <nav>
         {link('/app/', say('recipes'))}
         {link('/app/categories', say('categories'))}
+        {link('/app/foods', say('foods'))}
         {me.account?.role === 'admin' ? link('/app/people', say('people')) : null}
         {link('/app/settings', say('settings'))}
         {link('/app/changelog', say('changelog'), me.changelog_unread)}
@@ -120,6 +122,7 @@ const App = () => {
             component={({ id }: { id: string }) => <Editor {...shared} id={id} key={id} />}
           />
           <Route path="/app/categories" component={() => <Categories {...shared} />} />
+          <Route path="/app/foods" component={() => <Foods {...shared} />} />
           <Route path="/app/people" component={() => <People {...shared} />} />
           <Route path="/app/settings" component={() => <Settings {...shared} />} />
           <Route path="/app/changelog" component={() => <Changelog {...shared} />} />

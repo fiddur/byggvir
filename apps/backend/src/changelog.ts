@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 19,
+    date: '2026-12-22',
+    title: { sv: 'Ange vad 1 dl väger', en: 'Set what 1 dl weighs' },
+    text: {
+      sv: 'Under Mått ser du vad 1 dl av varje ingrediens väger och kan fylla i eller ändra det, till exempel 55 g för äpple. Värdet används i alla recept. Du hittar dit från ett recept också, med länken vid måtten.',
+      en: 'Under Measures you see what 1 dl of each ingredient weighs and can fill in or change it, such as 55 g for apple. The value is used in every recipe. You also get there from a recipe, with the link by the measures.',
+    },
+  },
+  {
     id: 18,
     date: '2026-12-22',
     title: { sv: 'Översikt i tabell', en: 'Overview as a table' },
