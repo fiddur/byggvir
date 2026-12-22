@@ -47,6 +47,39 @@ const scale = (control: HTMLElement): void => {
 
 for (const control of document.querySelectorAll<HTMLElement>('.servings')) scale(control)
 
+const shrinkOnScroll = (header: HTMLElement): void => {
+  const logo = header.querySelector<HTMLElement>('.logo')
+  const search = document.querySelector<HTMLElement>('.masthead .search')
+  let waiting = false
+
+  const update = (): void => {
+    waiting = false
+    const range = logo === null ? 0 : logo.offsetHeight - header.offsetHeight / 2
+    const progress = range <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / range))
+    header.style.setProperty('--shrink', progress.toFixed(3))
+    header.classList.toggle('stuck', window.scrollY > 0)
+    header.classList.toggle(
+      'searchable',
+      search !== null && search.getBoundingClientRect().bottom < header.offsetHeight,
+    )
+  }
+
+  const schedule = (): void => {
+    if (waiting) return
+
+    waiting = true
+    requestAnimationFrame(update)
+  }
+
+  header.classList.add('live')
+  update()
+  window.addEventListener('scroll', schedule, { passive: true })
+  window.addEventListener('resize', schedule)
+}
+
+const front = document.querySelector<HTMLElement>('.top.front')
+if (front !== null && !matchMedia('(prefers-reduced-motion: reduce)').matches) shrinkOnScroll(front)
+
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   void navigator.serviceWorker.register('/sw.js')
 }
