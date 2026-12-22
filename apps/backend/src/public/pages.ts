@@ -274,7 +274,7 @@ const ingredientRows = (lang: Lang, recipe: Recipe, subRecipes: Map<string, stri
     const name = row.food ?? (row.amount === null ? row.text : '')
 
     return html`<li>
-      ${quantity(lang, row)}${sub === undefined ? name : html`<a href="/r/${sub}">${name}</a>`}${row.note === null ? '' : html`<span class="note">, ${row.note}</span>`}
+      ${quantity(lang, row)}${sub === undefined ? name : html`<a href="/r/${sub}">${name}</a>`}${row.note === null ? '' : html`<span class="note" data-note="${row.note}" data-unit="${row.unit ?? ''}">, ${row.note}</span>`}
     </li>`
   })}`
 
