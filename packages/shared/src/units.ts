@@ -215,6 +215,17 @@ const asFraction = (value: number): string | undefined => {
   return whole === 0 ? near[1] : `${whole}${near[1]}`
 }
 
+export const formatFraction = (value: number): string | undefined => {
+  const whole = Math.floor(value + 1e-6)
+  const part = value - whole
+  if (Math.abs(part) < 1e-6) return String(whole)
+
+  const exact = shown.find(([size]) => Math.abs(size - part) < 1e-6)
+  if (exact === undefined) return undefined
+
+  return whole === 0 ? exact[1] : `${whole}${exact[1]}`
+}
+
 export const formatAmount = (value: number, unitId: string | null, lang: Lang): string => {
   const def = unitById(unitId)
   const fractions = def === undefined ? value < 20 : def.fractions

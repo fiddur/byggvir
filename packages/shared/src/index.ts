@@ -1,5 +1,6 @@
 export * from './i18n.ts'
 export * from './measures.ts'
+export * from './servings.ts'
 export * from './slug.ts'
 export * from './types.ts'
 export * from './units.ts'

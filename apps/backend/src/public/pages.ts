@@ -1,7 +1,15 @@
 import type { Category, Ingredient, Lang, MeasureChoice, Named, Recipe, RecipeSummary } from '@byggvir/shared'
 import type { SiteSettings } from '@byggvir/shared/schemas'
 
-import { formatMinutes, measureModes, measureText, showMeasures, t, unitById } from '@byggvir/shared'
+import {
+  formatMinutes,
+  formatServings,
+  measureModes,
+  measureText,
+  showMeasures,
+  t,
+  unitById,
+} from '@byggvir/shared'
 
 import type { Html } from './html.ts'
 
@@ -303,14 +311,17 @@ const servingsControl = (lang: Lang, recipe: Recipe): Html => {
   const label =
     recipe.servings === null ? t(lang, 'multiplier') : (recipe.servings_text ?? t(lang, 'servings'))
 
-  return html`<div
-    class="servings"
-    data-base="${base}"
-    data-multiplier="${recipe.servings === null ? '1' : ''}"
-    data-lang="${lang}"
-  >
+  return html`<div class="servings" data-base="${base}" data-lang="${lang}">
     <button type="button" data-step="-1" aria-label="${t(lang, 'fewer')}">−</button>
-    <output aria-live="polite">${recipe.servings === null ? '×1' : String(base)}</output>
+    <input
+      type="text"
+      inputmode="decimal"
+      enterkeyhint="done"
+      autocomplete="off"
+      value="${formatServings(base, lang)}"
+      aria-label="${t(lang, 'servings_amount')}, ${label}"
+    />
+    <output aria-live="polite"></output>
     <button type="button" data-step="1" aria-label="${t(lang, 'more')}">+</button>
     <span class="servings-label">${label}</span>
   </div>`
