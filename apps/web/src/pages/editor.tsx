@@ -11,7 +11,8 @@ import type { StepDraft } from './overview.tsx'
 import { api } from '../api.ts'
 import { shrunk } from '../image.ts'
 import { errorText } from '../strings.ts'
-import { blocksOf, followIngredients, followSteps, linesOf, OverviewEditor } from './overview.tsx'
+import { blankStep, blocksOf, followIngredients, followSteps, linesOf, OverviewEditor } from './overview.tsx'
+import { StepPictures } from './step-pictures.tsx'
 
 interface Draft {
   title: string
@@ -61,7 +62,7 @@ const stepDrafts = (recipe: Recipe): StepDraft[] => {
       from += 1
 
       return part > 0
-        ? { summary: '', ingredients: [], builds_on: [] }
+        ? blankStep
         : {
             loaded: index,
             summary: row.summary ?? '',
@@ -71,6 +72,7 @@ const stepDrafts = (recipe: Recipe): StepDraft[] => {
             builds_on: row.builds_on.flatMap(
               (number) => numbers.get(recipe.steps[number - 1]?.id ?? '') ?? [],
             ),
+            image_ids: row.image_ids,
           }
     }),
   )
@@ -136,6 +138,7 @@ const stepRows = (text: string, rows: StepDraft[], loaded: Step[]): StepInput[] 
       summary: textOrNull(row?.summary ?? ''),
       ingredient_numbers: (row?.ingredients ?? []).map((at) => at + 1),
       builds_on: (row?.builds_on ?? []).map((at) => at + 1),
+      image_ids: row?.image_ids ?? [],
     }
   })
 
@@ -339,6 +342,21 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
           <span class="help">{say('steps_help')}</span>
         </label>
       </div>
+      <StepPictures
+        say={say}
+        steps={draft.steps}
+        rows={draft.step_rows}
+        change={(index, edit) => {
+          setStatus('idle')
+          setDraft((current) => ({
+            ...current,
+            step_rows: current.step_rows.map((row, at) =>
+              at === index ? { ...row, image_ids: edit(row.image_ids) } : row,
+            ),
+          }))
+        }}
+        fail={setFailure}
+      />
       <OverviewEditor
         say={say}
         ingredients={draft.ingredients}

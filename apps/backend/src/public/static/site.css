@@ -825,6 +825,23 @@ main {
   }
 }
 
+.step-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.step-pictures a {
+  flex: 0 1 20rem;
+}
+
+.step-pictures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+}
+
 html:has(.overview) {
   scroll-behavior: smooth;
 }

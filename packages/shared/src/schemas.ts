@@ -71,6 +71,13 @@ export const stepInputSchema = z
       .describe(
         'Numbers of the earlier steps whose result goes into this step; the first step is 1. Leave it empty when the step starts something of its own',
       ),
+    image_ids: z
+      .array(id)
+      .max(20)
+      .optional()
+      .describe(
+        'Ids of stored pictures shown with this step, in order. Omit to keep the pictures of an existing step; an empty list removes them',
+      ),
     base_step_id: id.nullable().optional(),
   })
   .meta({ id: 'StepInput' })

@@ -52,6 +52,7 @@ export const recipeJsonLd = (
       position: index + 1,
       text: row.text,
       url: `${url}#steg-${index + 1}`,
+      image: row.image_ids.length === 0 ? undefined : row.image_ids.map((id) => `${base}/img/${id}.jpg`),
     })),
     aggregateRating:
       recipe.rating === null

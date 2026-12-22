@@ -16,6 +16,7 @@ import {
 
 const HELD = 'byggvir_timers'
 const RING_EVERY = 2000
+const ASK_AGAIN = 10_000
 const AWAKE_LIMIT = 3 * 60 * 60 * 1000
 
 const readHeld = (): Timer[] => {
@@ -92,11 +93,13 @@ const screenLight = () => {
       .request('screen')
       .then((lock) => {
         held = lock
+        asking = false
         if (!wanted) release()
       })
-      .catch(() => {})
-      .finally(() => {
-        asking = false
+      .catch(() => {
+        setTimeout(() => {
+          asking = false
+        }, ASK_AGAIN)
       })
   }
 

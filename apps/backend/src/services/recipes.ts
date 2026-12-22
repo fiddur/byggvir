@@ -10,6 +10,7 @@ import type { Database, Transaction } from '../db/client.ts'
 import {
   category,
   food,
+  image,
   ingredient,
   rating,
   recipe,
@@ -17,6 +18,7 @@ import {
   recipeSlug,
   recipeTag,
   step,
+  stepImage,
   stepIngredient,
   stepSource,
   tag,
@@ -203,6 +205,17 @@ const stepsOf = (db: Reader, recipeId: string): Step[] => {
       ),
     )
     .all()
+  const pictures = db
+    .select()
+    .from(stepImage)
+    .where(
+      inArray(
+        stepImage.step_id,
+        rows.map((row) => row.id),
+      ),
+    )
+    .orderBy(asc(stepImage.position))
+    .all()
 
   return rows.map((row, index) => ({
     id: row.id,
@@ -217,6 +230,7 @@ const stepsOf = (db: Reader, recipeId: string): Step[] => {
       .flatMap((earlier, at) =>
         sources.some((link) => link.step_id === row.id && link.source_step_id === earlier.id) ? [at + 1] : [],
       ),
+    image_ids: pictures.filter((link) => link.step_id === row.id).map((link) => link.image_id),
   }))
 }
 
@@ -459,6 +473,26 @@ const writeSources = (tx: Transaction, rows: StepInput[], ids: string[]): void =
   })
 }
 
+const writeStepImages = (tx: Transaction, stepId: string, imageIds: string[]): void => {
+  tx.delete(stepImage).where(eq(stepImage.step_id, stepId)).run()
+  if (imageIds.length === 0) return
+
+  const stored = new Set(
+    tx
+      .select({ id: image.id })
+      .from(image)
+      .where(inArray(image.id, imageIds))
+      .all()
+      .map((row) => row.id),
+  )
+  const wanted = [...new Set(imageIds)].filter((id) => stored.has(id))
+  if (wanted.length === 0) return
+
+  tx.insert(stepImage)
+    .values(wanted.map((image_id, position) => ({ step_id: stepId, image_id, position })))
+    .run()
+}
+
 const stepValues = (input: StepInput, position: number) => ({
   position,
   text: input.text,
@@ -500,6 +534,7 @@ const writeSteps = (tx: Transaction, recipeId: string, rows: StepInput[]): void 
     }
     kept.add(id)
     ids.push(id)
+    if (input.image_ids !== undefined) writeStepImages(tx, id, input.image_ids)
 
     const wanted =
       input.ingredient_numbers?.flatMap((number) => ingredientIds[number - 1] ?? []) ?? input.ingredient_ids
@@ -752,6 +787,7 @@ export const createVariation = (
         base_step_id: row.id,
         summary: row.summary,
         builds_on: row.builds_on,
+        image_ids: row.image_ids,
         ingredient_numbers: base.ingredients.flatMap((entry, index) =>
           row.ingredient_ids.includes(entry.id) ? [index + 1] : [],
         ),

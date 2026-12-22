@@ -220,6 +220,38 @@ textarea.tall {
   opacity: 0.25;
 }
 
+.step-pictures {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.step-pictures .help {
+  margin: 0 0 0.3rem;
+}
+
+.step-picture {
+  position: relative;
+}
+
+.step-picture img {
+  display: block;
+  width: 8rem;
+  border-radius: 0.6rem;
+}
+
+.step-picture button {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  line-height: 1;
+}
+
 .preview {
   max-width: 14rem;
   border-radius: 0.6rem;

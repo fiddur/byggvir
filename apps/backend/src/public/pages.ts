@@ -475,6 +475,23 @@ const stepText = (lang: Lang, recipe: Recipe, step: Step, number: number): Html 
   return html`${text}${extra}`
 }
 
+const stepPictures = (lang: Lang, step: Step, number: number): Html | '' =>
+  step.image_ids.length === 0
+    ? ''
+    : html`<div class="step-pictures">
+        ${step.image_ids.map(
+          (id) =>
+            html`<a href="/img/${id}.jpg"
+              ><img
+                src="/img/${id}-thumb.jpg"
+                alt="${t(lang, 'step_picture')} ${number}"
+                loading="lazy"
+                width="480"
+                height="360"
+            /></a>`,
+        )}
+      </div>`
+
 export interface RecipeView {
   sub_recipes: Map<string, string>
   query: string
@@ -554,7 +571,7 @@ export const recipePage = (
         <section class="steps">
           <h2>${t(lang, 'steps')}</h2>
           <ol>
-            ${recipe.steps.map((row, index) => html`<li id="steg-${index + 1}">${stepText(lang, recipe, row, index + 1)}</li>`)}
+            ${recipe.steps.map((row, index) => html`<li id="steg-${index + 1}">${stepText(lang, recipe, row, index + 1)}${stepPictures(lang, row, index + 1)}</li>`)}
           </ol>
         </section>
       </div>

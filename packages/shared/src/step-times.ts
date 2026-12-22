@@ -40,11 +40,12 @@ const SECOND = 'sekund(?:ers|er)?|sek|seconds?|secs?'
 const COUNT = `(?:${NUMBER}|(?:${Object.keys(words).join('|')})(?=\\s))`
 const END = String.raw`(?!\p{L}|\d)`
 
-const TIME = new RegExp(
-  String.raw`(?<![\p{L}\d.,:/])(${COUNT})(?:\s*(?:-|–|—|till|to|eller|or)\s*(${COUNT}))?\??\s*-?\s*(${HALF_HOUR}|${QUARTER}|${HOUR}|${MINUTE}|${SECOND})${END}` +
-    String.raw`(?:\s*(?:och\s+|and\s+)?(${COUNT})\s*(${QUARTER}|${MINUTE}|${SECOND})${END})?`,
-  'giu',
-)
+const timePattern = (): RegExp =>
+  new RegExp(
+    String.raw`(?<![\p{L}\d.,:/])(${COUNT})(?:\s*(?:-|–|—|till|to|eller|or)\s*(${COUNT}))?\??\s*-?\s*(${HALF_HOUR}|${QUARTER}|${HOUR}|${MINUTE}|${SECOND})${END}` +
+      String.raw`(?:\s*(?:och\s+|and\s+)?(${COUNT})\s*(${QUARTER}|${MINUTE}|${SECOND})${END})?`,
+    'giu',
+  )
 
 const unitPattern = (names: string): RegExp => new RegExp(`^(?:${names})$`, 'iu')
 const unitSeconds: readonly (readonly [RegExp, number])[] = [
@@ -71,7 +72,7 @@ export const splitTimes = (text: string): TextPart[] => {
   const parts: TextPart[] = []
   let from = 0
 
-  const pattern = new RegExp(TIME)
+  const pattern = timePattern()
 
   for (let match = pattern.exec(text); match !== null; match = pattern.exec(text)) {
     const [whole, first = '', second, unit = '', extra, extraUnit] = match
