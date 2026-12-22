@@ -81,6 +81,7 @@ Do this after Fredrik has created his account (imported recipes and ratings are 
 
    The URL can also be Tandoor's internal address if the two containers share a network. It must be
    reachable from inside the Byggvir container.
+
 3. The command prints one line per recipe and a summary: imported, skipped, failed, and recipes whose
    picture could not be copied. Exit code 0 means nothing failed.
 
