@@ -1,0 +1,116 @@
+# Byggvir
+
+A small, self-hosted recipe collection. Anyone can browse the public recipes; invited people sign in to add
+and edit. One shared collection, one container, one SQLite file.
+
+## The name
+
+Byggvir is a figure in Norse mythology: the servant of the god Frey, who appears in the poem _Lokasenna_ in
+the Poetic Edda together with his wife Beyla. His name comes from Old Norse _bygg_, "barley", so he is
+usually read as the spirit of the barley, the one who looks after the grain, the grinding and the brewing.
+In the poem Loki mocks him for being small and for chattering "under the millstone", and Byggvir answers
+that he is proud that gods and men drink ale together. A helper who looks after the grain and the table
+seemed a fitting name for a recipe keeper. The icon is an ear of barley.
+
+## What it does
+
+- Public pages rendered on the server, in Swedish or English after the visitor's browser language, light or
+  dark after the device. A front page with one row per category, search, category and tag pages.
+- Every recipe page carries schema.org `Recipe` structured data, and the same recipe is available as plain
+  JSON at `/r/<slug>.json`. There is a sitemap and an Atom feed at `/feed.xml`.
+- Portions can be scaled on the recipe page.
+- Recipes can be public or private, and can be drafts. Drafts are shared between everyone who can sign in.
+- Variations: a recipe can be a variation of another one (the same bread with wort, or baked another way).
+  A variation is a full recipe of its own that remembers which rows it took from its base.
+- Categories, tags, a picture per recipe (phone photos are scaled down and stripped of location data),
+  ratings by the people who sign in.
+- Ingredients are written as plain lines ("2 dl vetemjöl, siktat") and read into amount, unit, food and
+  note. What was written is kept as it was.
+- Import from a web address: the server fetches the page itself, reads the recipe from the page's
+  structured data when there is any, and always saves a draft together with a copy of the page text, so the
+  recipe survives if the source goes away. The source is credited and linked.
+- Sign in with a passkey or with Google. There are no passwords. New people are let in with invite links.
+- A REST API and an MCP server over the same functions, so an AI assistant can search, import and edit.
+- Installable as an app (PWA); pages that have been viewed work offline.
+
+Not built yet: nutrition from Livsmedelsverket, choosing how units are shown, sign-in for MCP without a
+token, shopping list and meal plan (planned as separate tools that read the structured data), comments and
+ratings from visitors.
+
+## Run it
+
+```sh
+cp .env.example .env      # set PUBLIC_URL
+docker compose up -d
+docker compose logs byggvir | grep join
+```
+
+The log shows a one-time link, `<PUBLIC_URL>/app/join?token=…`. Open it to create the first account, which
+becomes the administrator. After that the link is dead and new people come in through invites from the
+People page.
+
+Put a reverse proxy with HTTPS in front. Passkeys only work over HTTPS and are tied to the host name in
+`PUBLIC_URL`, so decide the address before creating accounts.
+
+| Variable                                    | Meaning                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| `PUBLIC_URL`                                | The address of the site, no trailing slash. Required in practice.               |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Turns on Google sign-in. Redirect URI: `<PUBLIC_URL>/api/auth/google/callback`. |
+| `SOURCE_URL`                                | Where the footer's source link points. Change it if you run a modified copy.    |
+| `PORT`                                      | Port inside the container, default 3000.                                        |
+| `DATA_DIR`                                  | Where everything is stored, `/data` in the image.                               |
+
+### Backup
+
+Everything is in the data directory: `byggvir.sqlite`, the `images` folder and two small secret files.
+Stop the container and copy the directory, or copy it while running after
+`sqlite3 data/byggvir.sqlite ".backup data/backup.sqlite"`.
+
+## API and MCP
+
+The MCP server is at `<PUBLIC_URL>/mcp` (streamable HTTP). Reading public recipes needs no sign-in. To let
+an assistant write, create an access token under Settings in the app and give it as a bearer token:
+`Authorization: Bearer byg_…`. The same token works for the REST API under `/api`.
+
+MCP tools: `search_recipes`, `get_recipe`, `list_categories`, `list_tags`, `create_recipe`,
+`update_recipe`, `delete_recipe`, `create_variation`, `rate_recipe`, `import_recipe_from_url`,
+`set_recipe_image_from_url`, `create_category`.
+
+`import_recipe_from_url` does the fetching and the first parse on the server, so it also works for sites
+that turn AI agents away. It saves a draft and hands back the draft, whether structured data was found,
+and the page text, so the assistant can tidy up with `update_recipe`.
+
+## Moving from Tandoor
+
+```sh
+docker compose exec byggvir node src/cli/import-tandoor.ts \
+  --url https://tandoor.example.org --token <Tandoor API token>
+```
+
+It copies recipes, pictures, times, portions and sources. The keyword `Public` decides which recipes are
+public, the keywords under `Categories` become categories, and other keywords become tags (change the two
+names with `--public-keyword` and `--category-keyword`). Recipes already copied are skipped, so it can be
+run again. Old Tandoor addresses of the form `/public/recipe/<id>-<name>/` redirect to the copied recipe.
+
+## Development
+
+Node 24 and pnpm. The backend runs TypeScript directly, there is no build step for it.
+
+```sh
+pnpm install
+pnpm build                              # builds the web app
+pnpm --filter byggvir-backend dev       # http://localhost:3000
+pnpm --filter byggvir-web dev           # the editor with hot reload
+pnpm check && pnpm test
+node tryouts/first-run.mjs              # a browser run through the whole first-use flow
+```
+
+- `packages/shared`: Zod schemas, types, unit table and ingredient line parser, shared by all parts.
+- `apps/backend`: Fastify, SQLite through `node:sqlite` and Drizzle, public pages, REST, MCP.
+- `apps/web`: the editor, Preact.
+
+A push to `main` runs the checks and publishes `ghcr.io/fiddur/byggvir:main`.
+
+## Licence
+
+AGPL-3.0-or-later. If you run a modified copy for others, point `SOURCE_URL` at your source.

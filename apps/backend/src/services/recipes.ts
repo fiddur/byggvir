@@ -1,0 +1,704 @@
+import type { Ingredient, Named, Recipe, RecipeRef, RecipeSummary, Step } from '@byggvir/shared'
+import type { IngredientInput, RecipeData, RecipePatch, StepInput } from '@byggvir/shared/schemas'
+import type { SQL } from 'drizzle-orm'
+
+import { parseIngredientLine, slugify } from '@byggvir/shared'
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+
+import type { Database, Transaction } from '../db/client.ts'
+
+import {
+  category,
+  food,
+  ingredient,
+  rating,
+  recipe,
+  recipeCategory,
+  recipeSlug,
+  recipeTag,
+  step,
+  stepIngredient,
+  tag,
+} from '../db/schema.ts'
+import { newId } from '../tokens.ts'
+
+type Reader = Database | Transaction
+
+export interface ListQuery {
+  editor: boolean
+  q?: string
+  category_slug?: string
+  tag_slug?: string
+  limit?: number
+  offset?: number
+}
+
+const visible = (editor: boolean): SQL | undefined =>
+  editor
+    ? isNull(recipe.deleted_at)
+    : and(isNull(recipe.deleted_at), eq(recipe.is_public, true), eq(recipe.is_draft, false))
+
+const grouped = <Row extends { recipe_id: string }>(rows: Row[]): Map<string, Row[]> => {
+  const map = new Map<string, Row[]>()
+  for (const row of rows) map.set(row.recipe_id, [...(map.get(row.recipe_id) ?? []), row])
+
+  return map
+}
+
+type RecipeRow = typeof recipe.$inferSelect
+
+const summaries = (db: Reader, rows: RecipeRow[]): RecipeSummary[] => {
+  if (rows.length === 0) return []
+
+  const ids = rows.map((row) => row.id)
+  const categories = grouped(
+    db
+      .select({
+        recipe_id: recipeCategory.recipe_id,
+        id: category.id,
+        name: category.name,
+        slug: category.slug,
+      })
+      .from(recipeCategory)
+      .innerJoin(category, eq(category.id, recipeCategory.category_id))
+      .where(inArray(recipeCategory.recipe_id, ids))
+      .orderBy(asc(category.position), asc(category.name))
+      .all(),
+  )
+  const tags = grouped(
+    db
+      .select({ recipe_id: recipeTag.recipe_id, id: tag.id, name: tag.name, slug: tag.slug })
+      .from(recipeTag)
+      .innerJoin(tag, eq(tag.id, recipeTag.tag_id))
+      .where(inArray(recipeTag.recipe_id, ids))
+      .orderBy(asc(tag.name))
+      .all(),
+  )
+  const ratings = new Map(
+    db
+      .select({
+        recipe_id: rating.recipe_id,
+        average: sql<number>`avg(${rating.score})`,
+        count: sql<number>`count(*)`,
+      })
+      .from(rating)
+      .where(inArray(rating.recipe_id, ids))
+      .groupBy(rating.recipe_id)
+      .all()
+      .map((row) => [row.recipe_id, row] as const),
+  )
+
+  const named = ({ id, name, slug }: Named): Named => ({ id, name, slug })
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    image_id: row.image_id,
+    is_public: row.is_public,
+    is_draft: row.is_draft,
+    variant_of: row.variant_of,
+    rating: ratings.get(row.id)?.average ?? null,
+    rating_count: ratings.get(row.id)?.count ?? 0,
+    categories: (categories.get(row.id) ?? []).map(named),
+    tags: (tags.get(row.id) ?? []).map(named),
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  }))
+}
+
+const matching = (q: string): SQL | undefined => {
+  const like = `%${q.toLowerCase().replaceAll(/[%_]/g, '')}%`
+
+  return or(
+    sql`lower(${recipe.title}) like ${like}`,
+    sql`lower(${recipe.description}) like ${like}`,
+    sql`exists (select 1 from ${ingredient} where ${ingredient.recipe_id} = ${recipe.id} and lower(${ingredient.original_text}) like ${like})`,
+    sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and lower(${tag.name}) like ${like})`,
+  )
+}
+
+export const listRecipes = (db: Reader, query: ListQuery): RecipeSummary[] => {
+  const conditions = [
+    visible(query.editor),
+    query.q === undefined || query.q.trim() === '' ? undefined : matching(query.q.trim()),
+    query.category_slug === undefined
+      ? undefined
+      : sql`exists (select 1 from ${recipeCategory} join ${category} on ${category.id} = ${recipeCategory.category_id} where ${recipeCategory.recipe_id} = ${recipe.id} and ${category.slug} = ${query.category_slug})`,
+    query.tag_slug === undefined
+      ? undefined
+      : sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and ${tag.slug} = ${query.tag_slug})`,
+  ]
+
+  const rows = db
+    .select()
+    .from(recipe)
+    .where(and(...conditions))
+    .orderBy(desc(recipe.created_at), asc(recipe.id))
+    .limit(Math.min(query.limit ?? 200, 500))
+    .offset(query.offset ?? 0)
+    .all()
+
+  return summaries(db, rows)
+}
+
+const refs = (db: Reader, condition: SQL | undefined): RecipeRef[] =>
+  db
+    .select({ id: recipe.id, slug: recipe.slug, title: recipe.title })
+    .from(recipe)
+    .where(condition)
+    .orderBy(asc(recipe.title))
+    .all()
+
+const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] =>
+  db
+    .select({
+      id: ingredient.id,
+      position: ingredient.position,
+      is_header: ingredient.is_header,
+      text: ingredient.original_text,
+      amount: ingredient.amount,
+      amount_max: ingredient.amount_max,
+      unit: ingredient.unit,
+      food: food.name,
+      note: ingredient.note,
+      base_ingredient_id: ingredient.base_ingredient_id,
+      sub_recipe_id: ingredient.sub_recipe_id,
+    })
+    .from(ingredient)
+    .leftJoin(food, eq(food.id, ingredient.food_id))
+    .where(eq(ingredient.recipe_id, recipeId))
+    .orderBy(asc(ingredient.position))
+    .all()
+
+const stepsOf = (db: Reader, recipeId: string): Step[] => {
+  const rows = db.select().from(step).where(eq(step.recipe_id, recipeId)).orderBy(asc(step.position)).all()
+  if (rows.length === 0) return []
+
+  const links = db
+    .select()
+    .from(stepIngredient)
+    .where(
+      inArray(
+        stepIngredient.step_id,
+        rows.map((row) => row.id),
+      ),
+    )
+    .all()
+
+  return rows.map((row) => ({
+    id: row.id,
+    position: row.position,
+    text: row.text,
+    minutes: row.minutes,
+    base_step_id: row.base_step_id,
+    ingredient_ids: links.filter((link) => link.step_id === row.id).map((link) => link.ingredient_id),
+  }))
+}
+
+export interface Lookup {
+  id?: string
+  slug?: string
+  editor: boolean
+  account_id?: string
+}
+
+export const getRecipe = (db: Reader, lookup: Lookup): Recipe | undefined => {
+  const by = lookup.id !== undefined ? eq(recipe.id, lookup.id) : eq(recipe.slug, lookup.slug ?? '')
+  const row = db
+    .select()
+    .from(recipe)
+    .where(and(by, visible(lookup.editor)))
+    .get()
+  if (row === undefined) return undefined
+
+  const [summary] = summaries(db, [row])
+  if (summary === undefined) return undefined
+
+  const base =
+    row.variant_of === null
+      ? undefined
+      : refs(db, and(eq(recipe.id, row.variant_of), visible(lookup.editor)))[0]
+  const mine =
+    lookup.account_id === undefined
+      ? undefined
+      : db
+          .select({ score: rating.score })
+          .from(rating)
+          .where(and(eq(rating.recipe_id, row.id), eq(rating.account_id, lookup.account_id)))
+          .get()
+
+  return {
+    ...summary,
+    servings: row.servings,
+    servings_text: row.servings_text,
+    prep_minutes: row.prep_minutes,
+    cook_minutes: row.cook_minutes,
+    source_url: row.source_url,
+    source_name: row.source_name,
+    ingredients: ingredientsOf(db, row.id),
+    steps: stepsOf(db, row.id),
+    base: base ?? null,
+    variations: refs(db, and(eq(recipe.variant_of, row.id), visible(lookup.editor))),
+    my_rating: mine?.score ?? null,
+  }
+}
+
+export const recipeIdForOldSlug = (db: Reader, slug: string): string | undefined =>
+  db.select({ recipe_id: recipeSlug.recipe_id }).from(recipeSlug).where(eq(recipeSlug.slug, slug)).get()
+    ?.recipe_id
+
+export const recipeIdForLegacyRef = (db: Reader, ref: string): string | undefined =>
+  db.select({ id: recipe.id }).from(recipe).where(eq(recipe.legacy_ref, ref)).get()?.id
+
+const freeSlug = (tx: Reader, wanted: string, ownId: string): string => {
+  const taken = (slug: string) =>
+    tx
+      .select({ id: recipe.id })
+      .from(recipe)
+      .where(and(eq(recipe.slug, slug), ne(recipe.id, ownId)))
+      .get() !== undefined ||
+    tx
+      .select({ recipe_id: recipeSlug.recipe_id })
+      .from(recipeSlug)
+      .where(and(eq(recipeSlug.slug, slug), ne(recipeSlug.recipe_id, ownId)))
+      .get() !== undefined
+
+  if (!taken(wanted)) return wanted
+
+  for (let count = 2; count < 1000; count += 1) {
+    if (!taken(`${wanted}-${count}`)) return `${wanted}-${count}`
+  }
+
+  return `${wanted}-${newId()}`
+}
+
+const freeNameSlug = (tx: Reader, table: typeof category | typeof tag, name: string): string => {
+  const wanted = slugify(name)
+  const taken = (slug: string) =>
+    tx.select({ id: table.id }).from(table).where(eq(table.slug, slug)).get() !== undefined
+  if (!taken(wanted)) return wanted
+
+  for (let count = 2; count < 1000; count += 1) {
+    if (!taken(`${wanted}-${count}`)) return `${wanted}-${count}`
+  }
+
+  return `${wanted}-${newId()}`
+}
+
+const foodIdFor = (tx: Reader, name: string | null): string | null => {
+  const trimmed = name?.trim() ?? ''
+  if (trimmed === '') return null
+
+  const found = tx
+    .select({ id: food.id })
+    .from(food)
+    .where(sql`lower(${food.name}) = ${trimmed.toLowerCase()}`)
+    .get()
+  if (found !== undefined) return found.id
+
+  const id = newId()
+  tx.insert(food).values({ id, name: trimmed }).run()
+
+  return id
+}
+
+export const categoryIdFor = (tx: Reader, name: string): string => {
+  const found = tx
+    .select({ id: category.id })
+    .from(category)
+    .where(sql`lower(${category.name}) = ${name.toLowerCase()}`)
+    .get()
+  if (found !== undefined) return found.id
+
+  const id = newId()
+  const last = tx
+    .select({ position: sql<number>`coalesce(max(${category.position}), 0)` })
+    .from(category)
+    .get()
+  tx.insert(category)
+    .values({ id, name, slug: freeNameSlug(tx, category, name), position: (last?.position ?? 0) + 1 })
+    .run()
+
+  return id
+}
+
+const tagIdFor = (tx: Reader, name: string): string => {
+  const found = tx
+    .select({ id: tag.id })
+    .from(tag)
+    .where(sql`lower(${tag.name}) = ${name.toLowerCase()}`)
+    .get()
+  if (found !== undefined) return found.id
+
+  const id = newId()
+  tx.insert(tag)
+    .values({ id, name, slug: freeNameSlug(tx, tag, name) })
+    .run()
+
+  return id
+}
+
+const resolved = (input: IngredientInput) => {
+  const parsed = parseIngredientLine(input.text)
+  const given = input.food !== undefined || input.amount !== undefined || input.unit !== undefined
+
+  return {
+    is_header: input.is_header ?? (given ? false : parsed.is_header),
+    amount: given ? (input.amount ?? null) : parsed.amount,
+    amount_max: given ? (input.amount_max ?? null) : parsed.amount_max,
+    unit: given ? (input.unit ?? null) : parsed.unit,
+    food: given ? (input.food ?? null) : parsed.food,
+    note: given ? (input.note ?? null) : parsed.note,
+  }
+}
+
+const writeIngredients = (
+  tx: Transaction,
+  recipeId: string,
+  rows: IngredientInput[],
+): Map<number, string> => {
+  const existing = new Set(
+    tx
+      .select({ id: ingredient.id })
+      .from(ingredient)
+      .where(eq(ingredient.recipe_id, recipeId))
+      .all()
+      .map((row) => row.id),
+  )
+  const kept = new Set<string>()
+  const ids = new Map<number, string>()
+
+  rows.forEach((input, position) => {
+    const parts = resolved(input)
+    const values = {
+      position,
+      is_header: parts.is_header,
+      original_text: input.text,
+      amount: parts.amount,
+      amount_max: parts.amount_max,
+      unit: parts.unit,
+      food_id: foodIdFor(tx, parts.food),
+      note: parts.note,
+      base_ingredient_id: input.base_ingredient_id ?? null,
+      sub_recipe_id: input.sub_recipe_id ?? null,
+    }
+
+    if (input.id !== undefined && existing.has(input.id) && !kept.has(input.id)) {
+      tx.update(ingredient).set(values).where(eq(ingredient.id, input.id)).run()
+      kept.add(input.id)
+      ids.set(position, input.id)
+    } else {
+      const id = newId()
+      tx.insert(ingredient)
+        .values({ id, recipe_id: recipeId, ...values })
+        .run()
+      kept.add(id)
+      ids.set(position, id)
+    }
+  })
+
+  const gone = [...existing].filter((id) => !kept.has(id))
+  if (gone.length > 0) tx.delete(ingredient).where(inArray(ingredient.id, gone)).run()
+
+  return ids
+}
+
+const writeSteps = (tx: Transaction, recipeId: string, rows: StepInput[]): void => {
+  const existing = new Set(
+    tx
+      .select({ id: step.id })
+      .from(step)
+      .where(eq(step.recipe_id, recipeId))
+      .all()
+      .map((row) => row.id),
+  )
+  const own = new Set(
+    tx
+      .select({ id: ingredient.id })
+      .from(ingredient)
+      .where(eq(ingredient.recipe_id, recipeId))
+      .all()
+      .map((row) => row.id),
+  )
+  const kept = new Set<string>()
+
+  rows.forEach((input, position) => {
+    const values = {
+      position,
+      text: input.text,
+      minutes: input.minutes ?? null,
+      base_step_id: input.base_step_id ?? null,
+    }
+    const reuse = input.id !== undefined && existing.has(input.id) && !kept.has(input.id)
+    const id = reuse && input.id !== undefined ? input.id : newId()
+
+    if (reuse) tx.update(step).set(values).where(eq(step.id, id)).run()
+    else {
+      tx.insert(step)
+        .values({ id, recipe_id: recipeId, ...values })
+        .run()
+    }
+    kept.add(id)
+
+    if (input.ingredient_ids !== undefined || !reuse) {
+      tx.delete(stepIngredient).where(eq(stepIngredient.step_id, id)).run()
+      const linked = [...new Set(input.ingredient_ids ?? [])].filter((ingredientId) => own.has(ingredientId))
+      if (linked.length > 0) {
+        tx.insert(stepIngredient)
+          .values(linked.map((ingredient_id) => ({ step_id: id, ingredient_id })))
+          .run()
+      }
+    }
+  })
+
+  const gone = [...existing].filter((id) => !kept.has(id))
+  if (gone.length > 0) tx.delete(step).where(inArray(step.id, gone)).run()
+}
+
+const writeLabels = (tx: Transaction, recipeId: string, patch: RecipePatch): void => {
+  if (patch.categories !== undefined) {
+    tx.delete(recipeCategory).where(eq(recipeCategory.recipe_id, recipeId)).run()
+    const ids = [...new Set(patch.categories.map((name) => categoryIdFor(tx, name)))]
+    if (ids.length > 0) {
+      tx.insert(recipeCategory)
+        .values(ids.map((category_id) => ({ recipe_id: recipeId, category_id })))
+        .run()
+    }
+  }
+
+  if (patch.tags !== undefined) {
+    tx.delete(recipeTag).where(eq(recipeTag.recipe_id, recipeId)).run()
+    const ids = [...new Set(patch.tags.map((name) => tagIdFor(tx, name)))]
+    if (ids.length > 0) {
+      tx.insert(recipeTag)
+        .values(ids.map((tag_id) => ({ recipe_id: recipeId, tag_id })))
+        .run()
+    }
+  }
+}
+
+export interface Writing {
+  db: Database
+  now: () => Date
+}
+
+export interface CreateExtras {
+  step_ingredient_positions?: number[][]
+  legacy_ref?: string
+  created_at?: string
+  image_id?: string
+}
+
+export const createRecipe = (
+  { db, now }: Writing,
+  input: RecipeData,
+  accountId: string | null,
+  extras: CreateExtras = {},
+): Recipe => {
+  const id = newId()
+  const at = now().toISOString()
+
+  db.transaction((tx) => {
+    tx.insert(recipe)
+      .values({
+        id,
+        slug: freeSlug(tx, slugify(input.title), id),
+        title: input.title,
+        description: input.description,
+        servings: input.servings,
+        servings_text: input.servings_text,
+        prep_minutes: input.prep_minutes,
+        cook_minutes: input.cook_minutes,
+        source_url: input.source_url,
+        source_name: input.source_name,
+        is_public: input.is_public,
+        is_draft: input.is_draft,
+        variant_of: input.variant_of,
+        image_id: extras.image_id ?? null,
+        legacy_ref: extras.legacy_ref ?? null,
+        created_by: accountId,
+        created_at: extras.created_at ?? at,
+        updated_at: at,
+      })
+      .run()
+
+    const rowIds = writeIngredients(tx, id, input.ingredients)
+    const positions = extras.step_ingredient_positions
+    writeSteps(
+      tx,
+      id,
+      positions === undefined
+        ? input.steps
+        : input.steps.map((row, index) => ({
+            ...row,
+            ingredient_ids: (positions[index] ?? []).flatMap((position) => rowIds.get(position) ?? []),
+          })),
+    )
+    writeLabels(tx, id, input)
+  })
+
+  const made = getRecipe(db, { id, editor: true, ...(accountId === null ? {} : { account_id: accountId }) })
+  if (made === undefined) throw new Error(`Recipe ${id} was written but cannot be read back`)
+
+  return made
+}
+
+const columns = (patch: RecipePatch) => {
+  const { title, description, servings, servings_text, prep_minutes, cook_minutes } = patch
+  const { source_url, source_name, is_public, is_draft, variant_of } = patch
+  const all = {
+    title,
+    description,
+    servings,
+    servings_text,
+    prep_minutes,
+    cook_minutes,
+    source_url,
+    source_name,
+    is_public,
+    is_draft,
+    variant_of,
+  }
+
+  return Object.fromEntries(Object.entries(all).filter(([, value]) => value !== undefined))
+}
+
+export const updateRecipe = (
+  { db, now }: Writing,
+  id: string,
+  patch: RecipePatch,
+  accountId?: string,
+): Recipe | undefined => {
+  const current = db
+    .select()
+    .from(recipe)
+    .where(and(eq(recipe.id, id), isNull(recipe.deleted_at)))
+    .get()
+  if (current === undefined) return undefined
+  if (patch.variant_of === id) return undefined
+
+  db.transaction((tx) => {
+    const slug =
+      patch.title === undefined || patch.title === current.title
+        ? current.slug
+        : freeSlug(tx, slugify(patch.title), id)
+
+    if (slug !== current.slug) {
+      tx.delete(recipeSlug).where(eq(recipeSlug.slug, slug)).run()
+      tx.insert(recipeSlug).values({ slug: current.slug, recipe_id: id }).onConflictDoNothing().run()
+    }
+
+    tx.update(recipe)
+      .set({ ...columns(patch), slug, updated_at: now().toISOString() })
+      .where(eq(recipe.id, id))
+      .run()
+
+    if (patch.ingredients !== undefined) writeIngredients(tx, id, patch.ingredients)
+    if (patch.steps !== undefined) writeSteps(tx, id, patch.steps)
+    writeLabels(tx, id, patch)
+  })
+
+  return getRecipe(db, { id, editor: true, ...(accountId === undefined ? {} : { account_id: accountId }) })
+}
+
+export const setRecipeImage = ({ db, now }: Writing, id: string, imageId: string | null): boolean =>
+  db
+    .update(recipe)
+    .set({ image_id: imageId, updated_at: now().toISOString() })
+    .where(and(eq(recipe.id, id), isNull(recipe.deleted_at)))
+    .run().changes > 0
+
+export const deleteRecipe = ({ db, now }: Writing, id: string): boolean =>
+  db
+    .update(recipe)
+    .set({ deleted_at: now().toISOString() })
+    .where(and(eq(recipe.id, id), isNull(recipe.deleted_at)))
+    .run().changes > 0
+
+export const restoreRecipe = ({ db }: Writing, id: string): boolean =>
+  db.update(recipe).set({ deleted_at: null }).where(eq(recipe.id, id)).run().changes > 0
+
+export const rateRecipe = (
+  { db, now }: Writing,
+  id: string,
+  accountId: string,
+  score: number | null,
+): boolean => {
+  const found = db
+    .select({ id: recipe.id })
+    .from(recipe)
+    .where(and(eq(recipe.id, id), isNull(recipe.deleted_at)))
+    .get()
+  if (found === undefined) return false
+
+  if (score === null) {
+    db.delete(rating)
+      .where(and(eq(rating.recipe_id, id), eq(rating.account_id, accountId)))
+      .run()
+  } else {
+    db.insert(rating)
+      .values({ recipe_id: id, account_id: accountId, score, created_at: now().toISOString() })
+      .onConflictDoUpdate({ target: [rating.recipe_id, rating.account_id], set: { score } })
+      .run()
+  }
+
+  return true
+}
+
+export const createVariation = (
+  writing: Writing,
+  baseId: string,
+  title: string,
+  accountId: string,
+): Recipe | undefined => {
+  const base = getRecipe(writing.db, { id: baseId, editor: true })
+  if (base === undefined) return undefined
+
+  const made = createRecipe(
+    writing,
+    {
+      title,
+      description: base.description,
+      servings: base.servings,
+      servings_text: base.servings_text,
+      prep_minutes: base.prep_minutes,
+      cook_minutes: base.cook_minutes,
+      source_url: base.source_url,
+      source_name: base.source_name,
+      is_public: false,
+      is_draft: true,
+      variant_of: base.variant_of ?? base.id,
+      categories: base.categories.map((entry) => entry.name),
+      tags: base.tags.map((entry) => entry.name),
+      ingredients: base.ingredients.map((row) => ({
+        text: row.text,
+        amount: row.amount,
+        amount_max: row.amount_max,
+        unit: row.unit,
+        food: row.food,
+        note: row.note,
+        is_header: row.is_header,
+        base_ingredient_id: row.id,
+        sub_recipe_id: row.sub_recipe_id,
+      })),
+      steps: base.steps.map((row) => ({ text: row.text, minutes: row.minutes, base_step_id: row.id })),
+    },
+    accountId,
+    base.image_id === null ? {} : { image_id: base.image_id },
+  )
+
+  return made
+}
+
+export const listTags = (db: Reader, editor: boolean): (Named & { count: number })[] =>
+  db
+    .select({ id: tag.id, name: tag.name, slug: tag.slug, count: sql<number>`count(${recipe.id})` })
+    .from(tag)
+    .leftJoin(recipeTag, eq(recipeTag.tag_id, tag.id))
+    .leftJoin(recipe, and(eq(recipe.id, recipeTag.recipe_id), visible(editor)))
+    .groupBy(tag.id)
+    .orderBy(asc(tag.name))
+    .all()
+    .filter((row) => editor || row.count > 0)

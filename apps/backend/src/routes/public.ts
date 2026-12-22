@@ -1,0 +1,303 @@
+import type { Lang, Recipe } from '@byggvir/shared'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+
+import { pickLang, t } from '@byggvir/shared'
+import { inArray } from 'drizzle-orm'
+import { createReadStream, existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import sharp from 'sharp'
+
+import type { Deps } from '../deps.ts'
+import type { PageContext } from '../public/pages.ts'
+
+import { recipe as recipeTable } from '../db/schema.ts'
+import { cookie, readCookie, viewerOf } from '../http.ts'
+import { escape } from '../public/html.ts'
+import { frontPage, listPage, notFoundPage, recipePage } from '../public/pages.ts'
+import { imagePath } from '../services/images.ts'
+import {
+  getRecipe,
+  listRecipes,
+  listTags,
+  recipeIdForLegacyRef,
+  recipeIdForOldSlug,
+} from '../services/recipes.ts'
+import { getSettings, listCategories } from '../services/site.ts'
+
+const staticDir = path.join(import.meta.dirname, '..', 'public', 'static')
+const LANG_COOKIE = 'byggvir_lang'
+const YEAR = 60 * 60 * 24 * 365
+
+export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => {
+  const { db, config } = deps
+  const css = readFileSync(path.join(staticDir, 'site.css'), 'utf8')
+  const icon = readFileSync(path.join(staticDir, 'icon.svg'))
+  const worker = readFileSync(path.join(staticDir, 'sw.js'), 'utf8')
+  const version = String(Date.now())
+  const pngs = new Map<number, Promise<Buffer>>()
+
+  const contextFor = (request: FastifyRequest): PageContext => {
+    const site = getSettings(db)
+    const chosen = readCookie(request.headers.cookie, LANG_COOKIE)
+    const lang: Lang =
+      chosen === 'sv' || chosen === 'en'
+        ? chosen
+        : pickLang(request.headers['accept-language'], site.default_lang)
+
+    return {
+      lang,
+      site,
+      base: config.public_url,
+      source_url: config.source_url,
+      signed_in: viewerOf(request, deps) !== undefined,
+      assets_version: version,
+    }
+  }
+
+  const page = (reply: FastifyReply, body: string, status = 200): FastifyReply =>
+    reply.code(status).header('cache-control', 'no-cache').type('text/html; charset=utf-8').send(body)
+
+  app.addHook('onRequest', (request, reply, done) => {
+    const query = request.query
+    const wanted = typeof query === 'object' && query !== null && 'lang' in query ? query.lang : undefined
+
+    if (
+      request.method === 'GET' &&
+      (wanted === 'sv' || wanted === 'en') &&
+      !request.url.startsWith('/api/')
+    ) {
+      void reply
+        .header('set-cookie', cookie(LANG_COOKIE, wanted, YEAR, config.secure_cookies))
+        .redirect(request.url.split('?')[0] ?? '/')
+
+      return
+    }
+
+    done()
+  })
+
+  app.get('/', (request, reply) => {
+    const context = contextFor(request)
+    const editor = context.signed_in
+    const rows = listCategories(db)
+      .filter((category) => category.show_on_front)
+      .map((category) => ({
+        category,
+        recipes: listRecipes(db, { editor, category_slug: category.slug, limit: 12 }),
+      }))
+      .filter((row) => row.recipes.length > 0)
+
+    return page(reply, frontPage(context, rows, listRecipes(db, { editor, limit: 12 }), listTags(db, editor)))
+  })
+
+  app.get('/recipes', (request, reply) => {
+    const context = contextFor(request)
+
+    return page(
+      reply,
+      listPage(context, {
+        title: t(context.lang, 'all_recipes'),
+        path: '/recipes',
+        recipes: listRecipes(db, { editor: context.signed_in }),
+      }),
+    )
+  })
+
+  app.get<{ Querystring: { q?: string } }>('/search', (request, reply) => {
+    const context = contextFor(request)
+    const query = (request.query.q ?? '').slice(0, 100)
+
+    return page(
+      reply,
+      listPage(context, {
+        title: t(context.lang, 'search'),
+        path: '/search',
+        query,
+        recipes: query.trim() === '' ? [] : listRecipes(db, { editor: context.signed_in, q: query }),
+      }),
+    )
+  })
+
+  app.get<{ Params: { slug: string } }>('/c/:slug', (request, reply) => {
+    const context = contextFor(request)
+    const found = listCategories(db).find((category) => category.slug === request.params.slug)
+    if (found === undefined) return page(reply, notFoundPage(context, request.url), 404)
+
+    return page(
+      reply,
+      listPage(context, {
+        title: found.name,
+        description: found.description,
+        path: `/c/${found.slug}`,
+        recipes: listRecipes(db, { editor: context.signed_in, category_slug: found.slug }),
+      }),
+    )
+  })
+
+  app.get<{ Params: { slug: string } }>('/t/:slug', (request, reply) => {
+    const context = contextFor(request)
+    const found = listTags(db, context.signed_in).find((tag) => tag.slug === request.params.slug)
+    if (found === undefined) return page(reply, notFoundPage(context, request.url), 404)
+
+    return page(
+      reply,
+      listPage(context, {
+        title: found.name,
+        path: `/t/${found.slug}`,
+        recipes: listRecipes(db, { editor: context.signed_in, tag_slug: found.slug }),
+      }),
+    )
+  })
+
+  const subRecipeSlugs = (found: Recipe): Map<string, string> => {
+    const ids = found.ingredients.flatMap((row) => (row.sub_recipe_id === null ? [] : [row.sub_recipe_id]))
+    if (ids.length === 0) return new Map()
+
+    return new Map(
+      db
+        .select({ id: recipeTable.id, slug: recipeTable.slug })
+        .from(recipeTable)
+        .where(inArray(recipeTable.id, ids))
+        .all()
+        .map((row) => [row.id, row.slug] as const),
+    )
+  }
+
+  app.get<{ Params: { slug: string } }>('/r/:slug', (request, reply) => {
+    const context = contextFor(request)
+    const json = request.params.slug.endsWith('.json')
+    const slug = json ? request.params.slug.slice(0, -5) : request.params.slug
+    const viewer = viewerOf(request, deps)
+    const found = getRecipe(db, {
+      slug,
+      editor: viewer !== undefined,
+      ...(viewer === undefined ? {} : { account_id: viewer.account.id }),
+    })
+
+    if (found === undefined) {
+      const moved = recipeIdForOldSlug(db, slug)
+      const target =
+        moved === undefined ? undefined : getRecipe(db, { id: moved, editor: viewer !== undefined })
+      if (target !== undefined) return reply.redirect(`/r/${target.slug}${json ? '.json' : ''}`, 301)
+
+      return json
+        ? reply.code(404).send({ error: 'not_found' })
+        : page(reply, notFoundPage(context, request.url), 404)
+    }
+
+    if (json) {
+      const { my_rating: _mine, ...shared } = found
+
+      return reply.header('access-control-allow-origin', '*').send(shared)
+    }
+
+    return page(reply, recipePage(context, found, subRecipeSlugs(found)))
+  })
+
+  app.get<{ Params: { ref: string } }>('/public/recipe/:ref', (request, reply) => {
+    const legacy = /^(\d+)/.exec(request.params.ref)?.[1]
+    const id = legacy === undefined ? undefined : recipeIdForLegacyRef(db, `tandoor:${legacy}`)
+    const found = id === undefined ? undefined : getRecipe(db, { id, editor: false })
+
+    return found === undefined
+      ? page(reply, notFoundPage(contextFor(request), request.url), 404)
+      : reply.redirect(`/r/${found.slug}`, 301)
+  })
+
+  app.get('/sitemap.xml', (_request, reply) => {
+    const urls = [
+      `<url><loc>${config.public_url}/</loc></url>`,
+      ...listRecipes(db, { editor: false, limit: 500 }).map(
+        (entry) =>
+          `<url><loc>${config.public_url}/r/${entry.slug}</loc><lastmod>${entry.updated_at.slice(0, 10)}</lastmod></url>`,
+      ),
+    ]
+
+    return reply
+      .type('application/xml; charset=utf-8')
+      .send(
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`,
+      )
+  })
+
+  app.get('/feed.xml', (_request, reply) => {
+    const site = getSettings(db)
+    const recipes = listRecipes(db, { editor: false, limit: 30 })
+    const entries = recipes.map(
+      (entry) =>
+        `<entry><id>${config.public_url}/r/${entry.slug}</id><title>${escape(entry.title)}</title><link href="${config.public_url}/r/${entry.slug}"/><published>${entry.created_at}</published><updated>${entry.updated_at}</updated><summary>${escape(entry.description)}</summary></entry>`,
+    )
+
+    return reply
+      .type('application/atom+xml; charset=utf-8')
+      .send(
+        `<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>${config.public_url}/</id><title>${escape(site.site_name)}</title><link href="${config.public_url}/"/><link rel="self" href="${config.public_url}/feed.xml"/><updated>${recipes[0]?.updated_at ?? new Date(0).toISOString()}</updated>${entries.join('')}</feed>`,
+      )
+  })
+
+  app.get('/robots.txt', (_request, reply) =>
+    reply
+      .type('text/plain')
+      .send(
+        `User-agent: *\nDisallow: /app/\nDisallow: /api/auth/\nSitemap: ${config.public_url}/sitemap.xml\n`,
+      ),
+  )
+
+  app.get('/manifest.webmanifest', (_request, reply) => {
+    const site = getSettings(db)
+
+    return reply.type('application/manifest+json').send({
+      name: site.site_name,
+      short_name: site.site_name,
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+      background_color: '#f7f3ea',
+      theme_color: '#9a5b13',
+      lang: site.default_lang,
+      icons: [
+        { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+      ],
+    })
+  })
+
+  app.get('/sw.js', (_request, reply) =>
+    reply.type('text/javascript').header('cache-control', 'no-cache').send(worker),
+  )
+
+  app.get('/site.css', (_request, reply) =>
+    reply.type('text/css; charset=utf-8').header('cache-control', 'public, max-age=3600').send(css),
+  )
+
+  app.get('/icon.svg', (_request, reply) =>
+    reply.type('image/svg+xml').header('cache-control', 'public, max-age=86400').send(icon),
+  )
+
+  app.get<{ Params: { size: string } }>('/icon-:size.png', async (request, reply) => {
+    const size = Number(request.params.size)
+    if (size !== 192 && size !== 512) return reply.code(404).send()
+
+    const made = pngs.get(size) ?? sharp(icon).resize(size, size).png().toBuffer()
+    pngs.set(size, made)
+
+    return reply
+      .type('image/png')
+      .header('cache-control', 'public, max-age=86400')
+      .send(await made)
+  })
+
+  app.get<{ Params: { file: string } }>('/img/:file', (request, reply) => {
+    const match = /^([a-z0-9]+)(-thumb)?\.jpg$/.exec(request.params.file)
+    const file =
+      match?.[1] === undefined ? undefined : imagePath(config.data_dir, match[1], match[2] ? 'thumb' : 'full')
+    if (file === undefined || !existsSync(file)) return reply.code(404).send()
+
+    return reply
+      .type('image/jpeg')
+      .header('cache-control', 'public, max-age=31536000, immutable')
+      .send(createReadStream(file))
+  })
+}

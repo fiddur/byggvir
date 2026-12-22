@@ -1,0 +1,114 @@
+import type { Lang } from './units.ts'
+
+export interface Ingredient {
+  id: string
+  position: number
+  is_header: boolean
+  text: string
+  amount: number | null
+  amount_max: number | null
+  unit: string | null
+  food: string | null
+  note: string | null
+  base_ingredient_id: string | null
+  sub_recipe_id: string | null
+}
+
+export interface Step {
+  id: string
+  position: number
+  text: string
+  minutes: number | null
+  ingredient_ids: string[]
+  base_step_id: string | null
+}
+
+export interface Named {
+  id: string
+  name: string
+  slug: string
+}
+
+export interface Category extends Named {
+  description: string
+  show_on_front: boolean
+  position: number
+}
+
+export interface RecipeRef {
+  id: string
+  slug: string
+  title: string
+}
+
+export interface RecipeSummary extends RecipeRef {
+  description: string
+  image_id: string | null
+  is_public: boolean
+  is_draft: boolean
+  variant_of: string | null
+  rating: number | null
+  rating_count: number
+  categories: Named[]
+  tags: Named[]
+  created_at: string
+  updated_at: string
+}
+
+export interface Recipe extends RecipeSummary {
+  servings: number | null
+  servings_text: string | null
+  prep_minutes: number | null
+  cook_minutes: number | null
+  source_url: string | null
+  source_name: string | null
+  ingredients: Ingredient[]
+  steps: Step[]
+  base: RecipeRef | null
+  variations: RecipeRef[]
+  my_rating: number | null
+}
+
+export interface Account {
+  id: string
+  name: string
+  email: string | null
+  role: 'admin' | 'editor'
+  created_at: string
+}
+
+export interface Me {
+  account: Account | null
+  needs_setup: boolean
+  google_enabled: boolean
+  site_name: string
+  default_lang: Lang
+}
+
+export interface PasskeyInfo {
+  id: string
+  name: string
+  created_at: string
+}
+
+export interface TokenInfo {
+  id: string
+  name: string
+  created_at: string
+  last_used_at: string | null
+}
+
+export interface InviteInfo {
+  id: string
+  role: 'admin' | 'editor'
+  note: string
+  created_at: string
+  expires_at: string
+  used_at: string | null
+}
+
+export interface Credentials {
+  passkeys: PasskeyInfo[]
+  google_linked: boolean
+  tokens: TokenInfo[]
+}

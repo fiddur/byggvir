@@ -1,0 +1,256 @@
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+
+import {
+  categoryInputSchema,
+  categoryPatchSchema,
+  importUrlSchema,
+  inviteInputSchema,
+  ratingInputSchema,
+  recipeInputSchema,
+  recipePatchSchema,
+  siteSettingsSchema,
+} from '@byggvir/shared/schemas'
+import { z } from 'zod'
+
+import type { Deps } from '../deps.ts'
+import type { Viewer } from '../http.ts'
+
+import { bodyOf, fail, viewerOf } from '../http.ts'
+import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } from '../services/accounts.ts'
+import { storeImage } from '../services/images.ts'
+import { importFromUrl } from '../services/import-url.ts'
+import {
+  createRecipe,
+  createVariation,
+  deleteRecipe,
+  getRecipe,
+  listRecipes,
+  listTags,
+  rateRecipe,
+  setRecipeImage,
+  updateRecipe,
+} from '../services/recipes.ts'
+import {
+  createCategory,
+  deleteCategory,
+  getSettings,
+  listCategories,
+  setSettings,
+  updateCategory,
+} from '../services/site.ts'
+
+interface ListQuerystring {
+  q?: string
+  category?: string
+  tag?: string
+  limit?: string
+  offset?: string
+}
+
+type Id = { Params: { id: string } }
+
+export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
+  const { db } = deps
+
+  const editor = (request: FastifyRequest, reply: FastifyReply): Viewer | undefined => {
+    const viewer = viewerOf(request, deps)
+    if (viewer === undefined) void fail(reply, 401, 'not_signed_in')
+
+    return viewer
+  }
+
+  const admin = (request: FastifyRequest, reply: FastifyReply): Viewer | undefined => {
+    const viewer = editor(request, reply)
+    if (viewer !== undefined && viewer.account.role !== 'admin') {
+      void fail(reply, 403, 'admin_only')
+
+      return undefined
+    }
+
+    return viewer
+  }
+
+  app.get<{ Querystring: ListQuerystring }>('/api/recipes', (request) => {
+    const { q, category, tag, limit, offset } = request.query
+
+    return {
+      recipes: listRecipes(db, {
+        editor: viewerOf(request, deps) !== undefined,
+        ...(q === undefined ? {} : { q }),
+        ...(category === undefined ? {} : { category_slug: category }),
+        ...(tag === undefined ? {} : { tag_slug: tag }),
+        ...(limit === undefined ? {} : { limit: Number(limit) || 200 }),
+        ...(offset === undefined ? {} : { offset: Number(offset) || 0 }),
+      }),
+    }
+  })
+
+  app.get<Id>('/api/recipes/:id', (request, reply) => {
+    const viewer = viewerOf(request, deps)
+    const found = getRecipe(db, {
+      id: request.params.id,
+      editor: viewer !== undefined,
+      ...(viewer === undefined ? {} : { account_id: viewer.account.id }),
+    })
+
+    return found ?? fail(reply, 404, 'not_found')
+  })
+
+  app.post('/api/recipes', (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    const body = bodyOf(recipeInputSchema, request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    return reply.code(201).send(createRecipe(deps, body, viewer.account.id))
+  })
+
+  app.patch<Id>('/api/recipes/:id', (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    const body = bodyOf(recipePatchSchema, request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    return updateRecipe(deps, request.params.id, body, viewer.account.id) ?? fail(reply, 404, 'not_found')
+  })
+
+  app.delete<Id>('/api/recipes/:id', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    return deleteRecipe(deps, request.params.id) ? { ok: true } : fail(reply, 404, 'not_found')
+  })
+
+  app.post<Id>('/api/recipes/:id/variations', (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    const body = bodyOf(z.object({ title: z.string().trim().min(1).max(200) }), request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    const made = createVariation(deps, request.params.id, body.title, viewer.account.id)
+
+    return made === undefined ? fail(reply, 404, 'not_found') : reply.code(201).send(made)
+  })
+
+  app.put<Id>('/api/recipes/:id/rating', (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    const body = bodyOf(ratingInputSchema, request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    return rateRecipe(deps, request.params.id, viewer.account.id, body.score)
+      ? { ok: true }
+      : fail(reply, 404, 'not_found')
+  })
+
+  app.put<Id>('/api/recipes/:id/image', async (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    const file = await request.file()
+    if (file === undefined) return fail(reply, 400, 'invalid')
+
+    const image_id = await storeImage(deps, await file.toBuffer(), viewer.account.id)
+    if (image_id === undefined) return fail(reply, 415, 'image_unreadable')
+
+    return setRecipeImage(deps, request.params.id, image_id) ? { image_id } : fail(reply, 404, 'not_found')
+  })
+
+  app.delete<Id>('/api/recipes/:id/image', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    return setRecipeImage(deps, request.params.id, null) ? { ok: true } : fail(reply, 404, 'not_found')
+  })
+
+  app.post('/api/import/url', async (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    const body = bodyOf(importUrlSchema, request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    const imported = await importFromUrl(deps, body.url, viewer.account.id)
+
+    return 'error' in imported
+      ? fail(reply, 422, imported.error)
+      : reply.code(201).send({ recipe: imported.recipe, structured: imported.structured })
+  })
+
+  app.get('/api/categories', () => ({ categories: listCategories(db) }))
+
+  app.post('/api/categories', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    const body = bodyOf(categoryInputSchema, request)
+
+    return body === undefined ? fail(reply, 400, 'invalid') : reply.code(201).send(createCategory(db, body))
+  })
+
+  app.patch<Id>('/api/categories/:id', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    const body = bodyOf(categoryPatchSchema, request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    return updateCategory(db, request.params.id, body) ?? fail(reply, 404, 'not_found')
+  })
+
+  app.delete<Id>('/api/categories/:id', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    return deleteCategory(db, request.params.id) ? { ok: true } : fail(reply, 404, 'not_found')
+  })
+
+  app.get('/api/tags', (request) => ({ tags: listTags(db, viewerOf(request, deps) !== undefined) }))
+
+  app.get('/api/settings', () => getSettings(db))
+
+  app.patch('/api/settings', (request, reply) => {
+    if (admin(request, reply) === undefined) return reply
+
+    const body = bodyOf(siteSettingsSchema.partial(), request)
+
+    return body === undefined ? fail(reply, 400, 'invalid') : setSettings(db, body)
+  })
+
+  app.get('/api/accounts', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    return { accounts: listAccounts(db) }
+  })
+
+  app.delete<Id>('/api/accounts/:id', (request, reply) => {
+    if (admin(request, reply) === undefined) return reply
+
+    return deleteAccount(db, request.params.id) ? { ok: true } : fail(reply, 409, 'cannot_delete')
+  })
+
+  app.get('/api/invites', (request, reply) => {
+    if (admin(request, reply) === undefined) return reply
+
+    return { invites: listInvites(db) }
+  })
+
+  app.post('/api/invites', (request, reply) => {
+    const viewer = admin(request, reply)
+    if (viewer === undefined) return reply
+
+    const body = bodyOf(inviteInputSchema, request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    const made = createInvite(deps, { ...body, created_by: viewer.account.id })
+
+    return reply
+      .code(201)
+      .send({ ...made.invite, url: `${deps.config.public_url}/app/join?token=${made.token}` })
+  })
+
+  app.delete<Id>('/api/invites/:id', (request, reply) => {
+    if (admin(request, reply) === undefined) return reply
+
+    return deleteInvite(db, request.params.id) ? { ok: true } : fail(reply, 404, 'not_found')
+  })
+}

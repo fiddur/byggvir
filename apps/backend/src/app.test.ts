@@ -1,0 +1,115 @@
+import { recipeInputSchema } from '@byggvir/shared/schemas'
+import { describe, expect, it } from 'vitest'
+
+import { buildApp } from './app.ts'
+import { account } from './db/schema.ts'
+import { createApiToken } from './services/accounts.ts'
+import { createRecipe } from './services/recipes.ts'
+import { testDeps } from './testing/harness.ts'
+
+const seeded = () => {
+  const deps = testDeps()
+  createRecipe(
+    deps,
+    recipeInputSchema.parse({
+      title: 'Kladdkaka',
+      is_public: true,
+      servings: 8,
+      ingredients: [{ text: '100 g smör' }],
+      steps: [{ text: 'Grädda.' }],
+    }),
+    null,
+  )
+  createRecipe(deps, recipeInputSchema.parse({ title: 'Hemlig', is_public: false }), null)
+
+  return buildApp(deps)
+}
+
+const rpc = (method: string, params: Record<string, unknown>) => ({
+  method: 'POST' as const,
+  url: '/mcp',
+  headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+  payload: { jsonrpc: '2.0', id: 1, method, params },
+})
+
+describe('app', () => {
+  it('serves a public recipe page with structured data', async () => {
+    const app = seeded()
+    const page = await app.inject({ url: '/r/kladdkaka', headers: { 'accept-language': 'sv' } })
+
+    expect(page.statusCode).toBe(200)
+    expect(page.body).toContain('application/ld+json')
+    expect(page.body).toContain('"@type":"Recipe"')
+    expect(page.body).toContain('100 g')
+
+    const json = await app.inject({ url: '/r/kladdkaka.json' })
+    expect(json.json().ingredients[0].food).toBe('smör')
+  })
+
+  it('does not show private recipes to visitors', async () => {
+    const app = seeded()
+
+    expect((await app.inject({ url: '/r/hemlig' })).statusCode).toBe(404)
+    expect((await app.inject({ url: '/' })).body).not.toContain('Hemlig')
+    expect((await app.inject({ url: '/sitemap.xml' })).body).not.toContain('hemlig')
+    expect((await app.inject({ url: '/api/recipes' })).body).not.toContain('Hemlig')
+  })
+
+  it('refuses writes without a sign-in', async () => {
+    const app = seeded()
+    const made = await app.inject({
+      method: 'POST',
+      url: '/api/recipes',
+      headers: { origin: 'http://localhost:3000' },
+      payload: { title: 'Ny' },
+    })
+
+    expect(made.statusCode).toBe(401)
+  })
+
+  it('answers MCP reads for anyone and refuses MCP writes without a token', async () => {
+    const app = seeded()
+
+    const found = await app.inject(rpc('tools/call', { name: 'search_recipes', arguments: { q: 'kladd' } }))
+    expect(found.statusCode).toBe(200)
+    expect(found.body).toContain('Kladdkaka')
+    expect(found.body).not.toContain('Hemlig')
+
+    const refused = await app.inject(rpc('tools/call', { name: 'create_recipe', arguments: { title: 'Ny' } }))
+    expect(refused.body).not.toContain('"slug"')
+    expect((await app.inject({ url: '/api/recipes' })).json().recipes).toHaveLength(1)
+  })
+
+  it('lets a token holder create and change a recipe over MCP', async () => {
+    const deps = testDeps()
+    deps.db
+      .insert(account)
+      .values({
+        id: 'a1',
+        name: 'Agent owner',
+        email: null,
+        role: 'editor',
+        created_at: deps.now().toISOString(),
+      })
+      .run()
+    const token = createApiToken(deps, 'a1', 'assistant')
+    const app = buildApp(deps)
+    const call = (name: string, args: Record<string, unknown>) => {
+      const request = rpc('tools/call', { name, arguments: args })
+
+      return app.inject({ ...request, headers: { ...request.headers, authorization: `Bearer ${token}` } })
+    }
+
+    const made = await call('create_recipe', { title: 'Pannkakor', ingredients: [{ text: '3 ägg' }] })
+    expect(made.body).toContain('pannkakor')
+
+    const listed = await app.inject({ url: '/api/recipes', headers: { authorization: `Bearer ${token}` } })
+    const [first] = listed.json().recipes
+    expect(first.title).toBe('Pannkakor')
+
+    await call('update_recipe', { id: first.id, is_public: true, is_draft: false })
+    const page = await app.inject({ url: '/r/pannkakor.json' })
+    expect(page.statusCode).toBe(200)
+    expect(page.json().ingredients[0]).toMatchObject({ amount: 3, food: 'ägg' })
+  })
+})

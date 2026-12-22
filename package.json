@@ -1,0 +1,34 @@
+{
+  "name": "byggvir",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A self-hosted recipe collection with a public site, an API and MCP tools",
+  "keywords": [
+    "mcp",
+    "recipes",
+    "schema.org",
+    "self-hosted"
+  ],
+  "license": "AGPL-3.0-or-later",
+  "author": "Fredrik Liljegren <fredrik@liljegren.org>",
+  "type": "module",
+  "scripts": {
+    "dev:backend": "pnpm --filter byggvir-backend dev",
+    "dev:web": "pnpm --filter byggvir-web dev",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "check": "oxfmt --check . && pnpm -r --if-present check",
+    "fix": "oxfmt . && oxlint -c .oxlintrc.json --fix"
+  },
+  "devDependencies": {
+    "@tsconfig/node24": "^24.0.5",
+    "oxfmt": "^0",
+    "oxlint": "^1",
+    "oxlint-tsgolint": "^7.0.2001",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

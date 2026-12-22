@@ -1,0 +1,198 @@
+import type { Credentials } from '@byggvir/shared'
+import type { SiteSettings } from '@byggvir/shared/schemas'
+
+import { startRegistration } from '@simplewebauthn/browser'
+import { useEffect, useState } from 'preact/hooks'
+
+import type { Shared } from '../main.tsx'
+
+import { api } from '../api.ts'
+import { errorText } from '../strings.ts'
+
+type RegistrationOptions = Parameters<typeof startRegistration>[0]['optionsJSON']
+
+export const Settings = ({ me, say, reload }: Shared) => {
+  const [site, setSite] = useState<SiteSettings>()
+  const [held, setHeld] = useState<Credentials>()
+  const [tokenName, setTokenName] = useState('')
+  const [token, setToken] = useState<string>()
+  const [saved, setSaved] = useState(false)
+  const [failure, setFailure] = useState<unknown>()
+  const admin = me.account?.role === 'admin'
+
+  const load = async () => {
+    setSite(await api.get<SiteSettings>('/api/settings'))
+    setHeld(await api.get<Credentials>('/api/credentials'))
+  }
+
+  useEffect(() => {
+    void load()
+  }, [])
+
+  const acting = (action: () => Promise<unknown>) => () => {
+    setFailure(undefined)
+    void action()
+      .then(load)
+      .catch((caught: unknown) => setFailure(caught instanceof Error ? { error: 'error' } : caught))
+  }
+
+  const addPasskey = async () => {
+    const { options } = await api.post<{ options: RegistrationOptions }>('/api/auth/passkey/add/options')
+    const response = await startRegistration({ optionsJSON: options })
+    await api.post('/api/auth/passkey/register', { response })
+  }
+
+  if (site === undefined || held === undefined) return null
+
+  return (
+    <div class="stack">
+      {admin ? (
+        <form
+          class="panel stack"
+          onSubmit={(event) => {
+            event.preventDefault()
+            acting(async () => {
+              await api.patch('/api/settings', site)
+              await reload()
+              setSaved(true)
+            })()
+          }}
+        >
+          <strong>{say('site')}</strong>
+          <label>
+            {say('site_name')}
+            <input
+              type="text"
+              value={site.site_name}
+              onInput={(event) => {
+                setSaved(false)
+                setSite({ ...site, site_name: event.currentTarget.value })
+              }}
+            />
+          </label>
+          <label>
+            {say('intro')}
+            <textarea
+              value={site.intro}
+              onInput={(event) => {
+                setSaved(false)
+                setSite({ ...site, intro: event.currentTarget.value })
+              }}
+            />
+          </label>
+          <label>
+            {say('default_lang')}
+            <select
+              value={site.default_lang}
+              onChange={(event) => {
+                setSaved(false)
+                setSite({ ...site, default_lang: event.currentTarget.value === 'en' ? 'en' : 'sv' })
+              }}
+            >
+              <option value="sv">Svenska</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <div class="bar">
+            <button type="submit" class="primary">
+              {say('save')}
+            </button>
+            {saved ? <span class="ok">{say('saved')}</span> : null}
+          </div>
+        </form>
+      ) : null}
+      <div class="panel stack">
+        <strong>{say('sign_in_ways')}</strong>
+        <ul class="list">
+          {held.passkeys.map((passkey) => (
+            <li key={passkey.id}>
+              <span class="grow">{passkey.name}</span>
+              <button
+                type="button"
+                class="danger"
+                onClick={acting(() => api.delete(`/api/credentials/passkeys/${passkey.id}`))}
+              >
+                {say('delete')}
+              </button>
+            </li>
+          ))}
+          {held.google_linked ? (
+            <li>
+              <span class="grow">{say('google_linked')}</span>
+              <button
+                type="button"
+                class="danger"
+                onClick={acting(() => api.delete('/api/credentials/google'))}
+              >
+                {say('google_unlink')}
+              </button>
+            </li>
+          ) : null}
+        </ul>
+        <div class="bar">
+          <button type="button" onClick={acting(addPasskey)}>
+            {say('add_passkey')}
+          </button>
+          {me.google_enabled && !held.google_linked ? (
+            <a class="button" href="/api/auth/google/link">
+              {say('google_link')}
+            </a>
+          ) : null}
+        </div>
+      </div>
+      <div class="panel stack">
+        <strong>{say('tokens')}</strong>
+        <p class="help">
+          {say('tokens_help')} <code>{`${location.origin}/mcp`}</code>
+        </p>
+        <ul class="list">
+          {held.tokens.map((entry) => (
+            <li key={entry.id}>
+              <span class="grow">
+                {entry.name}
+                <div class="tagline">{entry.last_used_at?.slice(0, 10) ?? entry.created_at.slice(0, 10)}</div>
+              </span>
+              <button
+                type="button"
+                class="danger"
+                onClick={acting(() => api.delete(`/api/credentials/tokens/${entry.id}`))}
+              >
+                {say('delete')}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <form
+          class="bar"
+          onSubmit={(event) => {
+            event.preventDefault()
+            acting(async () => {
+              const made = await api.post<{ token: string }>('/api/credentials/tokens', { name: tokenName })
+              setToken(made.token)
+              setTokenName('')
+            })()
+          }}
+        >
+          <input
+            type="text"
+            style="width: 14rem"
+            placeholder={say('token_name')}
+            aria-label={say('token_name')}
+            value={tokenName}
+            onInput={(event) => setTokenName(event.currentTarget.value)}
+          />
+          <button type="submit" disabled={tokenName.trim() === ''}>
+            {say('create')}
+          </button>
+        </form>
+        {token === undefined ? null : (
+          <div class="stack">
+            <p class="help">{say('token_once')}</p>
+            <code class="copy">{token}</code>
+          </div>
+        )}
+      </div>
+      {failure === undefined ? null : <p class="error">{errorText(say, failure)}</p>}
+    </div>
+  )
+}

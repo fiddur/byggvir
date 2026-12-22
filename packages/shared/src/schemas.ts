@@ -1,0 +1,130 @@
+import { z } from 'zod'
+
+const id = z.string().min(1).max(40)
+const shortText = z.string().trim().max(300)
+const longText = z.string().max(20_000)
+const minutes = z.number().int().min(0).max(100_000).nullable()
+
+export const roleSchema = z.enum(['admin', 'editor'])
+
+export const ingredientInputSchema = z
+  .object({
+    id: id.optional().describe('Id of an existing row to keep; omit for a new row'),
+    text: z
+      .string()
+      .trim()
+      .min(1)
+      .max(500)
+      .describe('The ingredient line as written, e.g. "2 dl vetemjöl, siktat"'),
+    amount: z.number().min(0).nullable().optional(),
+    amount_max: z.number().min(0).nullable().optional(),
+    unit: z
+      .string()
+      .max(20)
+      .nullable()
+      .optional()
+      .describe('Unit id such as dl, msk, g; parsed from text when omitted'),
+    food: shortText.nullable().optional().describe('Food name; parsed from text when omitted'),
+    note: shortText.nullable().optional(),
+    is_header: z.boolean().optional().describe('A section heading, not an ingredient'),
+    base_ingredient_id: id.nullable().optional(),
+    sub_recipe_id: id.nullable().optional(),
+  })
+  .meta({ id: 'IngredientInput' })
+
+export const stepInputSchema = z
+  .object({
+    id: id.optional(),
+    text: longText.min(1),
+    minutes: minutes.optional(),
+    ingredient_ids: z.array(id).max(200).optional(),
+    base_step_id: id.nullable().optional(),
+  })
+  .meta({ id: 'StepInput' })
+
+const recipeFields = {
+  title: z.string().trim().min(1).max(200),
+  description: longText,
+  servings: z.number().min(0).max(10_000).nullable(),
+  servings_text: shortText.nullable().describe('What a serving is, e.g. "bröd" or "bitar"'),
+  prep_minutes: minutes,
+  cook_minutes: minutes,
+  source_url: z.string().trim().max(2000).nullable(),
+  source_name: shortText.nullable(),
+  is_public: z.boolean(),
+  is_draft: z.boolean(),
+  variant_of: id.nullable().describe('Id of the base recipe this is a variation of'),
+  categories: z.array(z.string().trim().min(1).max(100)).max(50).describe('Category names'),
+  tags: z.array(z.string().trim().min(1).max(100)).max(100).describe('Tag names'),
+  ingredients: z.array(ingredientInputSchema).max(300),
+  steps: z.array(stepInputSchema).max(200),
+}
+
+export const recipeInputSchema = z
+  .object({
+    title: recipeFields.title,
+    description: recipeFields.description.default(''),
+    servings: recipeFields.servings.default(null),
+    servings_text: recipeFields.servings_text.default(null),
+    prep_minutes: recipeFields.prep_minutes.default(null),
+    cook_minutes: recipeFields.cook_minutes.default(null),
+    source_url: recipeFields.source_url.default(null),
+    source_name: recipeFields.source_name.default(null),
+    is_public: recipeFields.is_public.default(false),
+    is_draft: recipeFields.is_draft.default(false),
+    variant_of: recipeFields.variant_of.default(null),
+    categories: recipeFields.categories.default([]),
+    tags: recipeFields.tags.default([]),
+    ingredients: recipeFields.ingredients.default([]),
+    steps: recipeFields.steps.default([]),
+  })
+  .meta({ id: 'RecipeInput' })
+
+export const recipePatchSchema = z.object(recipeFields).partial().meta({ id: 'RecipePatch' })
+
+const categoryFields = {
+  name: z.string().trim().min(1).max(100),
+  description: longText,
+  show_on_front: z.boolean(),
+  position: z.number().int().min(0).max(10_000),
+}
+
+export const categoryInputSchema = z.object({
+  name: categoryFields.name,
+  description: categoryFields.description.default(''),
+  show_on_front: categoryFields.show_on_front.default(true),
+  position: categoryFields.position.default(0),
+})
+
+export const categoryPatchSchema = z.object(categoryFields).partial()
+
+export const ratingInputSchema = z.object({ score: z.number().int().min(1).max(5).nullable() })
+
+export const inviteInputSchema = z.object({
+  role: roleSchema.default('editor'),
+  note: shortText.default(''),
+})
+
+export const joinSchema = z.object({
+  invite_token: z.string().min(10).max(200),
+  name: z.string().trim().min(1).max(100),
+})
+
+export const siteSettingsSchema = z.object({
+  site_name: z.string().trim().min(1).max(100),
+  intro: longText,
+  default_lang: z.enum(['sv', 'en']),
+})
+
+export const tokenInputSchema = z.object({ name: z.string().trim().min(1).max(100) })
+
+export const importUrlSchema = z.object({ url: z.url().max(2000) })
+
+export type Role = z.infer<typeof roleSchema>
+export type IngredientInput = z.input<typeof ingredientInputSchema>
+export type StepInput = z.input<typeof stepInputSchema>
+export type RecipeInput = z.input<typeof recipeInputSchema>
+export type RecipeData = z.output<typeof recipeInputSchema>
+export type RecipePatch = z.input<typeof recipePatchSchema>
+export type CategoryInput = z.input<typeof categoryInputSchema>
+export type SiteSettings = z.infer<typeof siteSettingsSchema>
