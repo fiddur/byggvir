@@ -12,7 +12,7 @@ import type { PageContext } from '../public/pages.ts'
 import { cookie, readCookie, viewerOf } from '../http.ts'
 import { escape } from '../public/html.ts'
 import { frontPage, listPage, notFoundPage, recipePage } from '../public/pages.ts'
-import { iconPath, imagePath, logoPath } from '../services/images.ts'
+import { iconPath, iconWithMargin, imagePath, logoPath } from '../services/images.ts'
 import {
   getRecipe,
   listRecipes,
@@ -28,6 +28,17 @@ const staticDir = path.join(import.meta.dirname, '..', 'public', 'static')
 const LANG_COOKIE = 'byggvir_lang'
 const YEAR = 60 * 60 * 24 * 365
 const FRONT_LIMIT = 12
+const BUILT_IN_BACKGROUND = '#9a5b13'
+
+type IconShape = { size: number; mask?: 'circle' | 'rounded' }
+
+const iconShapes = new Map<string, IconShape>([
+  ['192', { size: 192 }],
+  ['512', { size: 512 }],
+  ['maskable-192', { size: 192, mask: 'circle' }],
+  ['maskable-512', { size: 512, mask: 'circle' }],
+  ['apple-180', { size: 180, mask: 'rounded' }],
+])
 
 export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => {
   const { db, config } = deps
@@ -35,7 +46,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
   const icon = readFileSync(path.join(staticDir, 'icon.svg'))
   const worker = readFileSync(path.join(staticDir, 'sw.js'), 'utf8')
   const version = String(Date.now())
-  const pngs = new Map<number, Promise<Buffer>>()
+  const pngs = new Map<string, Promise<Buffer>>()
 
   const contextFor = (request: FastifyRequest): PageContext => {
     const site = getSettings(db)
@@ -263,6 +274,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
 
   app.get('/manifest.webmanifest', (_request, reply) => {
     const site = getSettings(db)
+    const icons = iconVersion(db) ?? '0'
 
     return reply.type('application/manifest+json').send({
       name: site.site_name,
@@ -274,10 +286,21 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       theme_color: '#9a5b13',
       lang: site.default_lang,
       icons: [
-        { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-        { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-        { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' },
+        { src: `/icon-192.png?v=${icons}`, sizes: '192x192', type: 'image/png' },
+        { src: `/icon-512.png?v=${icons}`, sizes: '512x512', type: 'image/png' },
+        {
+          src: `/icon-maskable-192.png?v=${icons}`,
+          sizes: '192x192',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+        {
+          src: `/icon-maskable-512.png?v=${icons}`,
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'maskable',
+        },
+        { src: `/icon.svg?v=${icons}`, sizes: 'any', type: 'image/svg+xml' },
       ],
     })
   })
@@ -290,24 +313,38 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     reply.type('text/css; charset=utf-8').header('cache-control', 'public, max-age=3600').send(css),
   )
 
-  const own = { version: '', sizes: new Map<number, Promise<Buffer>>() }
-  const ownIcon = (size: number): Promise<Buffer> | undefined => {
+  const own = { version: '', made: new Map<string, Promise<Buffer>>() }
+  const ownIcon = (name: string, { size, mask }: IconShape): Promise<Buffer> | undefined => {
     const current = iconVersion(db)
     const file = iconPath(config.data_dir)
     if (current === null || !existsSync(file)) return undefined
     if (own.version !== current) {
       own.version = current
-      own.sizes.clear()
+      own.made.clear()
     }
 
-    const made = own.sizes.get(size) ?? sharp(file).resize(size, size).png().toBuffer()
-    own.sizes.set(size, made)
+    const made =
+      own.made.get(name) ??
+      (mask === undefined
+        ? sharp(file).resize(size, size).png().toBuffer()
+        : iconWithMargin(readFileSync(file), size, mask))
+    own.made.set(name, made)
+
+    return made
+  }
+
+  const builtInIcon = (name: string, { size, mask }: IconShape): Promise<Buffer> => {
+    const drawn = sharp(icon).resize(size, size)
+    const made =
+      pngs.get(name) ??
+      (mask === undefined ? drawn : drawn.flatten({ background: BUILT_IN_BACKGROUND })).png().toBuffer()
+    pngs.set(name, made)
 
     return made
   }
 
   app.get('/icon.svg', async (_request, reply) => {
-    const custom = await ownIcon(192)
+    const custom = await ownIcon('192', { size: 192 })
     const body =
       custom === undefined
         ? icon
@@ -316,18 +353,15 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     return reply.type('image/svg+xml').header('cache-control', 'public, max-age=300').send(body)
   })
 
-  app.get<{ Params: { size: string } }>('/icon-:size.png', async (request, reply) => {
-    const size = Number(request.params.size)
-    if (size !== 192 && size !== 512) return reply.code(404).send()
-
-    const custom = ownIcon(size)
-    const made = pngs.get(size) ?? sharp(icon).resize(size, size).png().toBuffer()
-    pngs.set(size, made)
+  app.get<{ Params: { name: string } }>('/icon-:name.png', async (request, reply) => {
+    const { name } = request.params
+    const shape = iconShapes.get(name)
+    if (shape === undefined) return reply.code(404).send()
 
     return reply
       .type('image/png')
       .header('cache-control', 'public, max-age=300')
-      .send(await (custom ?? made))
+      .send(await (ownIcon(name, shape) ?? builtInIcon(name, shape)))
   })
 
   app.get('/logo.png', (_request, reply) => {
