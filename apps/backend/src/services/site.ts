@@ -28,6 +28,19 @@ export const getSettings = (db: Database): SiteSettings => {
   }
 }
 
+export const logoUrl = (db: Database): string | null => {
+  const version = db.select().from(setting).where(eq(setting.key, 'logo_version')).get()?.value
+
+  return version === undefined || version === '' ? null : `/logo.png?v=${version}`
+}
+
+export const setLogoVersion = (db: Database, value: string): void => {
+  db.insert(setting)
+    .values({ key: 'logo_version', value })
+    .onConflictDoUpdate({ target: setting.key, set: { value } })
+    .run()
+}
+
 export const setSettings = (db: Database, values: Partial<SiteSettings>): SiteSettings => {
   for (const [key, value] of Object.entries(values)) {
     if (value === undefined) continue

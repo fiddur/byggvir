@@ -14,7 +14,7 @@ import { recipe as recipeTable } from '../db/schema.ts'
 import { cookie, readCookie, viewerOf } from '../http.ts'
 import { escape } from '../public/html.ts'
 import { frontPage, listPage, notFoundPage, recipePage } from '../public/pages.ts'
-import { imagePath } from '../services/images.ts'
+import { imagePath, logoPath } from '../services/images.ts'
 import {
   getRecipe,
   listRecipes,
@@ -22,7 +22,7 @@ import {
   recipeIdForLegacyRef,
   recipeIdForOldSlug,
 } from '../services/recipes.ts'
-import { getSettings, listCategories } from '../services/site.ts'
+import { getSettings, listCategories, logoUrl } from '../services/site.ts'
 
 const staticDir = path.join(import.meta.dirname, '..', 'public', 'static')
 const LANG_COOKIE = 'byggvir_lang'
@@ -47,6 +47,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     return {
       lang,
       site,
+      logo_url: logoUrl(db),
       base: config.public_url,
       source_url: config.source_url,
       signed_in: viewerOf(request, deps) !== undefined,
@@ -287,6 +288,16 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       .type('image/png')
       .header('cache-control', 'public, max-age=86400')
       .send(await made)
+  })
+
+  app.get('/logo.png', (_request, reply) => {
+    const file = logoPath(config.data_dir)
+    if (!existsSync(file)) return reply.code(404).send()
+
+    return reply
+      .type('image/png')
+      .header('cache-control', 'public, max-age=31536000, immutable')
+      .send(createReadStream(file))
   })
 
   app.get<{ Params: { file: string } }>('/img/:file', (request, reply) => {

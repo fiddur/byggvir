@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { mkdirSync } from 'node:fs'
-import { unlink } from 'node:fs/promises'
+import { unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 
@@ -61,3 +61,26 @@ export const storeImage = async (
 
 export const imageSize = (db: Deps['db'], id: string): { width: number; height: number } | undefined =>
   db.select({ width: image.width, height: image.height }).from(image).where(eq(image.id, id)).get()
+
+export const logoPath = (dataDir: string): string => path.join(dataDir, 'logo.png')
+
+export const storeLogo = async ({ config }: Pick<Deps, 'config'>, bytes: Buffer): Promise<boolean> => {
+  mkdirSync(config.data_dir, { recursive: true })
+
+  try {
+    const made = await sharp(bytes, { failOn: 'error' })
+      .rotate()
+      .resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true })
+      .png({ compressionLevel: 9, palette: false })
+      .toBuffer()
+    await writeFile(logoPath(config.data_dir), made)
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+export const removeLogo = async ({ config }: Pick<Deps, 'config'>): Promise<void> => {
+  await unlink(logoPath(config.data_dir)).catch(() => undefined)
+}

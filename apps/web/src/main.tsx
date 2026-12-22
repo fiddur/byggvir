@@ -56,6 +56,8 @@ const Nav = ({ me, say, reload }: Shared) => {
   )
 }
 
+const NEXT = 'byggvir_next'
+
 const App = () => {
   const [me, setMe] = useState<Me>()
   const reload = async () => setMe(await api.get<Me>('/api/me'))
@@ -65,6 +67,17 @@ const App = () => {
   }, [])
 
   if (me === undefined) return null
+
+  const asked = new URLSearchParams(location.search).get('next')
+  if (asked?.startsWith('/oauth/authorize?') === true) sessionStorage.setItem(NEXT, asked)
+
+  const next = sessionStorage.getItem(NEXT)
+  if (me.account !== null && next?.startsWith('/oauth/authorize?') === true) {
+    sessionStorage.removeItem(NEXT)
+    location.replace(next)
+
+    return null
+  }
 
   const lang: Lang = navigator.language.startsWith('en')
     ? 'en'

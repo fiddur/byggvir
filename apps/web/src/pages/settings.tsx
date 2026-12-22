@@ -12,7 +12,7 @@ import { errorText } from '../strings.ts'
 type RegistrationOptions = Parameters<typeof startRegistration>[0]['optionsJSON']
 
 export const Settings = ({ me, say, reload }: Shared) => {
-  const [site, setSite] = useState<SiteSettings>()
+  const [site, setSite] = useState<SiteSettings & { logo_url: string | null }>()
   const [held, setHeld] = useState<Credentials>()
   const [tokenName, setTokenName] = useState('')
   const [token, setToken] = useState<string>()
@@ -21,7 +21,7 @@ export const Settings = ({ me, say, reload }: Shared) => {
   const admin = me.account?.role === 'admin'
 
   const load = async () => {
-    setSite(await api.get<SiteSettings>('/api/settings'))
+    setSite(await api.get<SiteSettings & { logo_url: string | null }>('/api/settings'))
     setHeld(await api.get<Credentials>('/api/credentials'))
   }
 
@@ -93,6 +93,39 @@ export const Settings = ({ me, say, reload }: Shared) => {
               <option value="en">English</option>
             </select>
           </label>
+          <div>
+            {say('logo')}
+            <p class="help">{say('logo_help')}</p>
+            {site.logo_url === null ? null : (
+              <img
+                src={site.logo_url}
+                alt=""
+                style="display:block; width: 10rem; height: auto; margin: 0.5rem 0"
+              />
+            )}
+            <div class="bar">
+              <label class="button">
+                {say('choose_logo')}
+                <input
+                  type="file"
+                  accept="image/png,image/webp,image/svg+xml,image/jpeg"
+                  hidden
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0]
+                    if (file === undefined) return
+                    const form = new FormData()
+                    form.append('file', file, file.name)
+                    acting(() => api.put('/api/settings/logo', form))()
+                  }}
+                />
+              </label>
+              {site.logo_url === null ? null : (
+                <button type="button" onClick={acting(() => api.delete('/api/settings/logo'))}>
+                  {say('remove_logo')}
+                </button>
+              )}
+            </div>
+          </div>
           <div class="bar">
             <button type="submit" class="primary">
               {say('save')}
@@ -141,10 +174,31 @@ export const Settings = ({ me, say, reload }: Shared) => {
         </div>
       </div>
       <div class="panel stack">
-        <strong>{say('tokens')}</strong>
+        <strong>{say('apps')}</strong>
         <p class="help">
-          {say('tokens_help')} <code>{`${location.origin}/mcp`}</code>
+          {say('apps_help')} <code>{`${location.origin}/mcp`}</code>
         </p>
+        <ul class="list">
+          {held.apps.map((entry) => (
+            <li key={entry.id}>
+              <span class="grow">
+                {entry.name}
+                <div class="tagline">{entry.last_used_at?.slice(0, 10) ?? entry.created_at.slice(0, 10)}</div>
+              </span>
+              <button
+                type="button"
+                class="danger"
+                onClick={acting(() => api.delete(`/api/credentials/apps/${entry.id}`))}
+              >
+                {say('delete')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="panel stack">
+        <strong>{say('tokens')}</strong>
+        <p class="help">{say('tokens_help')}</p>
         <ul class="list">
           {held.tokens.map((entry) => (
             <li key={entry.id}>

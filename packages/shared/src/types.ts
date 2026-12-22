@@ -107,8 +107,11 @@ export interface InviteInfo {
   used_at: string | null
 }
 
+export type AppInfo = TokenInfo
+
 export interface Credentials {
   passkeys: PasskeyInfo[]
   google_linked: boolean
   tokens: TokenInfo[]
+  apps: AppInfo[]
 }

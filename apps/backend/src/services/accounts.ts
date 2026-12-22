@@ -128,7 +128,7 @@ export const deleteAccount = (db: Database, id: string): boolean => {
   return db.delete(account).where(eq(account.id, id)).run().changes > 0
 }
 
-export const credentialsOf = (db: Database, accountId: string): Credentials => ({
+export const credentialsOf = (db: Database, accountId: string): Omit<Credentials, 'apps'> => ({
   passkeys: db
     .select({ id: passkey.id, name: passkey.name, created_at: passkey.created_at })
     .from(passkey)

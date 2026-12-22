@@ -185,7 +185,7 @@ export const publicUrl = async (raw: string): Promise<URL | undefined> => {
   }
 }
 
-type Check = (raw: string) => Promise<URL | undefined>
+export type Check = (raw: string) => Promise<URL | undefined>
 
 const download = async (
   deps: Pick<Deps, 'fetch'>,
@@ -215,6 +215,17 @@ const download = async (
   } catch {
     return undefined
   }
+}
+
+export const fetchPublic = async (
+  deps: Pick<Deps, 'fetch'>,
+  raw: string,
+  limit: number,
+  check: Check = publicUrl,
+): Promise<Buffer | undefined> => {
+  const url = await check(raw)
+
+  return url === undefined ? undefined : download(deps, url, limit, check)
 }
 
 export const pageText = (html: string): string =>

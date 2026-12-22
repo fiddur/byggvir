@@ -25,9 +25,9 @@ const seeded = () => {
   return buildApp(deps)
 }
 
-const rpc = (method: string, params: Record<string, unknown>) => ({
+const rpc = (method: string, params: Record<string, unknown>, url = '/mcp') => ({
   method: 'POST' as const,
-  url: '/mcp',
+  url,
   headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
   payload: { jsonrpc: '2.0', id: 1, method, params },
 })
@@ -70,13 +70,23 @@ describe('app', () => {
   it('answers MCP reads for anyone and refuses MCP writes without a token', async () => {
     const app = seeded()
 
-    const found = await app.inject(rpc('tools/call', { name: 'search_recipes', arguments: { q: 'kladd' } }))
+    const found = await app.inject(
+      rpc('tools/call', { name: 'search_recipes', arguments: { q: 'kladd' } }, '/mcp/public'),
+    )
     expect(found.statusCode).toBe(200)
     expect(found.body).toContain('Kladdkaka')
     expect(found.body).not.toContain('Hemlig')
 
-    const refused = await app.inject(rpc('tools/call', { name: 'create_recipe', arguments: { title: 'Ny' } }))
+    const refused = await app.inject(
+      rpc('tools/call', { name: 'create_recipe', arguments: { title: 'Ny' } }, '/mcp/public'),
+    )
     expect(refused.body).not.toContain('"slug"')
+
+    const challenged = await app.inject(rpc('tools/list', {}))
+    expect(challenged.statusCode).toBe(401)
+    expect(challenged.headers['www-authenticate']).toContain(
+      'resource_metadata="http://localhost:3000/.well-known/oauth-protected-resource"',
+    )
     expect((await app.inject({ url: '/api/recipes' })).json().recipes).toHaveLength(1)
   })
 
