@@ -27,6 +27,7 @@ import { getSettings, iconVersion, listCategories, logoUrl } from '../services/s
 const staticDir = path.join(import.meta.dirname, '..', 'public', 'static')
 const LANG_COOKIE = 'byggvir_lang'
 const YEAR = 60 * 60 * 24 * 365
+const FRONT_LIMIT = 12
 
 export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => {
   const { db, config } = deps
@@ -85,11 +86,21 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       .filter((category) => category.show_on_front)
       .map((category) => ({
         category,
-        recipes: listRecipes(db, { editor, category_slug: category.slug, limit: 12 }),
+        recipes: listRecipes(db, { editor, category_slug: category.slug, limit: FRONT_LIMIT }),
       }))
       .filter((row) => row.recipes.length > 0)
 
-    return page(reply, frontPage(context, rows, listRecipes(db, { editor, limit: 12 }), listTags(db, editor)))
+    const newest = listRecipes(db, { editor, limit: FRONT_LIMIT + 1 })
+
+    return page(
+      reply,
+      frontPage(context, {
+        rows,
+        latest: newest.slice(0, FRONT_LIMIT),
+        shows_all: newest.length <= FRONT_LIMIT,
+        tags: listTags(db, editor),
+      }),
+    )
   })
 
   app.get('/recipes', (request, reply) => {

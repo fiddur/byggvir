@@ -123,16 +123,104 @@ main,
   white-space: nowrap;
 }
 
+.top.front {
+  --logo-size: 11rem;
+  --icon-size: 1.75rem;
+  --bar: 3.6rem;
+  --shrink: 0;
+  position: relative;
+  z-index: 2;
+  max-width: none;
+  height: var(--bar);
+  padding: 0 max(1rem, calc((100% - 66rem) / 2));
+  background: var(--bg);
+}
+
+.top.front.live {
+  position: sticky;
+  top: 0;
+}
+
+.top.front.stuck {
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.front .search {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+}
+
+.front.searchable .search {
+  visibility: visible;
+  opacity: 1;
+}
+
+.brand.with-logo {
+  position: relative;
+}
+
+.with-logo .icon,
+.with-logo .brand-name {
+  opacity: calc((var(--shrink) - 0.8) * 5);
+}
+
+.with-logo .logo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  max-width: none;
+  object-fit: contain;
+  transform-origin: 0 0;
+  transform: scale(calc(1 - (1 - var(--icon-size) / var(--logo-size)) * var(--shrink)));
+  opacity: calc((1 - var(--shrink)) * 5);
+}
+
 main {
   padding-bottom: 3rem;
   min-height: 60vh;
 }
 
-.logo {
-  display: block;
-  width: min(20rem, 70vw);
-  height: auto;
-  margin: 0.5rem auto 1.5rem;
+.masthead {
+  --logo-size: 11rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0 1rem;
+}
+
+.masthead.with-logo {
+  min-height: calc(var(--logo-size) - 1rem);
+  padding-left: calc(var(--logo-size) + 2rem);
+}
+
+.masthead h1 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.masthead .intro p {
+  margin: 0.4rem 0 0;
+}
+
+.masthead .search.wide {
+  flex: none;
+  margin: 0;
+}
+
+.masthead .search input {
+  width: min(100%, 32rem);
+  padding: 0.7rem 1.1rem;
+}
+
+.masthead .chip {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.95rem;
 }
 
 .intro {
@@ -142,6 +230,13 @@ main {
 
 .row {
   margin: 1.8rem 0;
+}
+
+.row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .strip {
@@ -158,6 +253,36 @@ main {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: 1rem;
+}
+
+.grid.roomy {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 46rem) {
+  .grid.roomy {
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 1rem;
+  }
+
+  .top.front,
+  .masthead {
+    --logo-size: 8.5rem;
+  }
+
+  .masthead.with-logo {
+    min-height: 0;
+    padding-left: 0;
+  }
+
+  .masthead.with-logo .welcome {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(var(--logo-size) - 2.2rem);
+    padding-left: calc(var(--logo-size) + 1rem);
+  }
 }
 
 .card {
@@ -184,6 +309,24 @@ main {
   background:
     radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 60%),
     var(--line);
+  display: grid;
+  place-items: center;
+}
+
+.thumb.empty img {
+  width: 35%;
+  height: auto;
+  opacity: 0.45;
+}
+
+.card-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--quiet);
+  font-size: 0.92rem;
 }
 
 .card-title {
@@ -406,6 +549,7 @@ main {
 @media print {
   .top,
   .foot,
+  .masthead .search,
   .servings button,
   .chip.edit {
     display: none;

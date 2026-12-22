@@ -25,10 +25,12 @@ interface Head {
   path: string
   image?: string
   extra?: Html
+  front?: boolean
 }
 
 const layout = (context: PageContext, head: Head, body: Html): string => {
   const { lang, site, base } = context
+  const withLogo = head.front === true && context.logo_url !== null
   const title = head.title === site.site_name ? head.title : `${head.title} · ${site.site_name}`
 
   return html`<!doctype html>
@@ -54,14 +56,15 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
         ${head.extra}
       </head>
       <body>
-        <header class="top">
-          <a class="brand" href="/"
-            ><img
+        <header class="${head.front === true ? 'top front' : 'top'}">
+          <a class="${withLogo ? 'brand with-logo' : 'brand'}" href="/"
+            >${withLogo ? html`<img class="logo" src="${context.logo_url}" alt="" width="176" height="176" />` : ''}<img
+              class="icon"
               src="/icon.svg?v=${context.icon_version ?? '0'}"
               alt=""
               width="28"
               height="28"
-            />${site.site_name}</a
+            /><span class="brand-name">${site.site_name}</span></a
           >
           <form class="search" action="/search" role="search">
             <input
@@ -99,11 +102,13 @@ const stars = (lang: Lang, rating: number | null, count: number): Html | '' =>
         >${'★'.repeat(Math.round(rating))}<span class="dim">${'★'.repeat(5 - Math.round(rating))}</span></span
       >`
 
-const card = (lang: Lang, recipe: RecipeSummary): Html =>
+const card = ({ lang, icon_version }: PageContext, recipe: RecipeSummary, detailed = false): Html =>
   html`<a class="card" href="/r/${recipe.slug}">
     ${
       recipe.image_id === null
-        ? html`<div class="thumb empty" aria-hidden="true"></div>`
+        ? html`<div class="thumb empty">
+            <img src="/icon.svg?v=${icon_version ?? '0'}" alt="" loading="lazy" width="96" height="96" />
+          </div>`
         : html`<img
             class="thumb"
             src="/img/${recipe.image_id}-thumb.jpg"
@@ -114,6 +119,7 @@ const card = (lang: Lang, recipe: RecipeSummary): Html =>
           />`
     }
     <span class="card-title">${recipe.title}</span>
+    ${detailed && recipe.description !== '' ? html`<span class="card-text">${recipe.description}</span>` : ''}
     ${stars(lang, recipe.rating, recipe.rating_count)}
     ${recipe.is_public && !recipe.is_draft ? '' : html`<span class="badge">${recipe.is_draft ? t(lang, 'draft') : '🔒'}</span>`}
   </a>`
@@ -130,13 +136,42 @@ export interface FrontRow {
   recipes: RecipeSummary[]
 }
 
-export const frontPage = (
-  context: PageContext,
-  rows: FrontRow[],
-  latest: RecipeSummary[],
-  tags: Named[],
-): string => {
+const searchForm = (lang: Lang, query = ''): Html =>
+  html`<form class="search wide" action="/search" role="search">
+    <input
+      type="search"
+      name="q"
+      value="${query}"
+      placeholder="${t(lang, 'search_placeholder')}"
+      aria-label="${t(lang, 'search')}"
+    />
+  </form>`
+
+const latestSection = (context: PageContext, latest: RecipeSummary[], showsAll: boolean): Html =>
+  showsAll
+    ? html`<section class="row">
+        <h2>${t(context.lang, 'recipes')}</h2>
+        <div class="grid roomy">${latest.map((recipe) => card(context, recipe, true))}</div>
+      </section>`
+    : html`<section class="row">
+        <div class="row-head">
+          <h2>${t(context.lang, 'latest')}</h2>
+          <a class="quiet" href="/recipes">${t(context.lang, 'all_recipes')}</a>
+        </div>
+        <div class="strip">${latest.map((recipe) => card(context, recipe))}</div>
+      </section>`
+
+export interface FrontContent {
+  rows: FrontRow[]
+  latest: RecipeSummary[]
+  shows_all: boolean
+  tags: Named[]
+}
+
+export const frontPage = (context: PageContext, content: FrontContent): string => {
   const { lang, site } = context
+  const { rows, latest, shows_all, tags } = content
+  const empty = latest.length === 0
 
   return layout(
     context,
@@ -144,34 +179,54 @@ export const frontPage = (
       title: site.site_name,
       description: site.intro,
       path: '/',
+      front: true,
       ...(context.logo_url === null ? {} : { image: `${context.base}${context.logo_url}` }),
     },
-    html`${context.logo_url === null ? '' : html`<img class="logo" src="${context.logo_url}" alt="${site.site_name}" width="320" height="320" />`}
-    ${site.intro.trim() === '' ? '' : html`<section class="intro">${paragraphs(site.intro)}</section>`}
-    ${latest.length === 0 ? html`<p class="empty-note">${t(lang, 'empty_site')}</p>` : ''}
-    ${rows.map(
-      (row) =>
-        html`<section class="row">
-          <h2><a href="/c/${row.category.slug}">${row.category.name}</a></h2>
-          <div class="strip">${row.recipes.map((recipe) => card(lang, recipe))}</div>
-        </section>`,
-    )}
-    ${
-      latest.length === 0
-        ? ''
-        : html`<section class="row">
-            <h2><a href="/recipes">${t(lang, 'latest')}</a></h2>
-            <div class="strip">${latest.map((recipe) => card(lang, recipe))}</div>
-          </section>`
-    }
-    ${
-      tags.length === 0
-        ? ''
-        : html`<section class="row">
-            <h2>${t(lang, 'tags')}</h2>
-            ${chips('/t/', tags)}
-          </section>`
-    }`,
+    html`<section class="${context.logo_url === null ? 'masthead' : 'masthead with-logo'}">
+        <div class="welcome">
+          <h1>${empty ? site.site_name : t(lang, 'welcome')}</h1>
+          ${site.intro.trim() === '' ? '' : html`<div class="intro">${paragraphs(site.intro)}</div>`}
+        </div>
+        ${empty ? html`<p class="empty-note">${t(lang, 'empty_site')}</p>` : searchForm(lang)}
+        ${
+          rows.length === 0
+            ? ''
+            : html`<nav aria-label="${t(lang, 'categories')}">
+                ${chips(
+                  '/c/',
+                  rows.map((row) => row.category),
+                )}
+              </nav>`
+        }
+      </section>
+      ${empty ? '' : latestSection(context, latest, shows_all)}
+      ${
+        shows_all
+          ? ''
+          : rows.map(
+              (row) =>
+                html`<section class="row">
+                  <div class="row-head">
+                    <h2><a href="/c/${row.category.slug}">${row.category.name}</a></h2>
+                    <a
+                      class="quiet"
+                      href="/c/${row.category.slug}"
+                      aria-label="${t(lang, 'show_all')}: ${row.category.name}"
+                      >${t(lang, 'show_all')}</a
+                    >
+                  </div>
+                  <div class="strip">${row.recipes.map((recipe) => card(context, recipe))}</div>
+                </section>`,
+            )
+      }
+      ${
+        tags.length === 0
+          ? ''
+          : html`<section class="row">
+              <h2>${t(lang, 'tags')}</h2>
+              ${chips('/t/', tags)}
+            </section>`
+      }`,
   )
 }
 
@@ -190,23 +245,11 @@ export const listPage = (
     { title, path, ...(description === undefined ? {} : { description }) },
     html`<h1>${title}</h1>
       ${description === undefined || description === '' ? '' : html`<section class="intro">${paragraphs(description)}</section>`}
-      ${
-        query === undefined
-          ? ''
-          : html`<form class="search wide" action="/search" role="search">
-              <input
-                type="search"
-                name="q"
-                value="${query}"
-                placeholder="${t(context.lang, 'search_placeholder')}"
-                aria-label="${t(context.lang, 'search')}"
-              />
-            </form>`
-      }
+      ${query === undefined ? '' : searchForm(context.lang, query)}
       ${
         recipes.length === 0
           ? html`<p class="empty-note">${t(context.lang, 'no_results')}</p>`
-          : html`<div class="grid">${recipes.map((recipe) => card(context.lang, recipe))}</div>`
+          : html`<div class="grid">${recipes.map((recipe) => card(context, recipe))}</div>`
       }`,
   )
 

@@ -129,8 +129,8 @@ try {
   await page.goto(`${base}/`)
   await page.screenshot({ path: path.join(shots, 'front.png'), fullPage: true })
   expect(
-    (await page.locator('.row h2').first().textContent()) === 'Bröd',
-    'the front page has a row for the category',
+    (await page.locator('.masthead .chip').first().textContent()) === 'Bröd',
+    'the welcome page links to the category',
   )
 
   await context.clearCookies()
@@ -167,6 +167,17 @@ try {
     await page.goto(`${base}/`)
     await page.locator('img.logo').waitFor()
     expect(true, 'an uploaded logo is shown on the front page')
+    await page.setViewportSize({ width: 390, height: 500 })
+    const logoWidth = () => page.locator('img.logo').evaluate((node) => node.getBoundingClientRect().width)
+    const before = await logoWidth()
+    await page.evaluate(() => window.scrollTo(0, 5000))
+    await page.locator('.top.searchable').waitFor()
+    expect(
+      before > 100 && (await logoWidth()) < 40,
+      'scrolling shrinks the logo into the header and brings up the search field',
+    )
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.setViewportSize({ width: 1100, height: 900 })
     await page.screenshot({ path: path.join(shots, 'front-logo.png'), fullPage: true })
     await page.emulateMedia({ colorScheme: 'dark' })
     await page.screenshot({ path: path.join(shots, 'front-logo-dark.png'), fullPage: true })

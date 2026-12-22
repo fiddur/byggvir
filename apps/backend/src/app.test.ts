@@ -55,6 +55,25 @@ describe('app', () => {
     expect((await app.inject({ url: '/api/recipes' })).body).not.toContain('Hemlig')
   })
 
+  it('repeats recipes per category only when the front page cannot hold them all', async () => {
+    const deps = testDeps()
+    const add = (title: string) =>
+      createRecipe(deps, recipeInputSchema.parse({ title, is_public: true, categories: ['Bröd'] }), null)
+    const app = buildApp(deps)
+    const front = async () => (await app.inject({ url: '/', headers: { 'accept-language': 'sv' } })).body
+    const cards = (body: string) => body.split('class="card"').length - 1
+
+    for (let count = 1; count <= 12; count += 1) add(`Limpa ${count}`)
+    const small = await front()
+    expect(cards(small)).toBe(12)
+    expect(small).toContain('class="chip" href="/c/brod"')
+
+    add('Limpa 13')
+    const large = await front()
+    expect(cards(large)).toBe(24)
+    expect(large).toContain('href="/recipes"')
+  })
+
   it('refuses writes without a sign-in', async () => {
     const app = seeded()
     const made = await app.inject({

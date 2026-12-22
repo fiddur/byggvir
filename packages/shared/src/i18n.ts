@@ -1,6 +1,7 @@
 import type { Lang } from './units.ts'
 
 const sv = {
+  welcome: 'Vad är du sugen på?',
   recipes: 'Recept',
   categories: 'Kategorier',
   tags: 'Taggar',
@@ -41,6 +42,7 @@ const sv = {
 export type TextKey = keyof typeof sv
 
 const en: Record<TextKey, string> = {
+  welcome: 'What are you hungry for?',
   recipes: 'Recipes',
   categories: 'Categories',
   tags: 'Tags',
