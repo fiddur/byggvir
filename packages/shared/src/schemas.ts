@@ -118,6 +118,15 @@ export const siteSettingsSchema = z.object({
   default_lang: z.enum(['sv', 'en']),
 })
 
+export const googleSettingsSchema = z.object({
+  client_id: z
+    .string()
+    .trim()
+    .max(300)
+    .regex(/^[\w-]+\.apps\.googleusercontent\.com$/),
+  client_secret: z.string().trim().min(1).max(300).optional(),
+})
+
 export const tokenInputSchema = z.object({ name: z.string().trim().min(1).max(100) })
 
 export const importUrlSchema = z.object({ url: z.url().max(2000) })
@@ -130,3 +139,4 @@ export type RecipeData = z.output<typeof recipeInputSchema>
 export type RecipePatch = z.input<typeof recipePatchSchema>
 export type CategoryInput = z.input<typeof categoryInputSchema>
 export type SiteSettings = z.infer<typeof siteSettingsSchema>
+export type GoogleSettingsInput = z.output<typeof googleSettingsSchema>

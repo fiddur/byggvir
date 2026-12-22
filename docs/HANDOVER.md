@@ -26,9 +26,6 @@ services:
 ```sh
 # .env
 PUBLIC_URL=https://<the new byggvir domain>
-# Optional, see step 3:
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
 ```
 
 - The container runs as the user `node` (uid 1000). The `data` directory must be writable by uid 1000:
@@ -61,9 +58,8 @@ While there are no accounts, the log shows a one-time link:
 passkey, and becomes the administrator. The same token is in `data/setup-token`. It stops working once the
 first account exists. Sara and others are invited from the People page in the app.
 
-Google sign-in is optional. To turn it on, Fredrik creates an OAuth client (type "Web application") in
-Google Cloud Console with the redirect URI `https://<domain>/api/auth/google/callback`, and the client id
-and secret go into `.env`. Google sign-in only lets in people who already have an account or an invite; it
+Google sign-in is optional and needs nothing in `.env`. Fredrik turns it on in the app under Settings, which
+shows the redirect address to register in Google Cloud Console and takes the client id and secret. Google sign-in only lets in people who already have an account or an invite; it
 does not open the site to anyone with a Google account.
 
 ## 4. Copy the recipes from Tandoor

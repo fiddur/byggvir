@@ -8,6 +8,7 @@ import type { Deps } from '../deps.ts'
 
 import { account, apiToken, identity, invite, passkey } from '../db/schema.ts'
 import { digestOf, mintToken, newId } from '../tokens.ts'
+import { googleClient } from './google.ts'
 
 const INVITE_DAYS = 14
 
@@ -154,14 +155,11 @@ export const credentialsOf = (db: Database, accountId: string): Omit<Credentials
     .all(),
 })
 
-const waysIn = (db: Database, accountId: string): number => {
+export const deletePasskey = (deps: Pick<Deps, 'db' | 'config'>, accountId: string, id: string): boolean => {
+  const { db } = deps
   const held = credentialsOf(db, accountId)
-
-  return held.passkeys.length + (held.google_linked ? 1 : 0)
-}
-
-export const deletePasskey = (db: Database, accountId: string, id: string): boolean => {
-  if (waysIn(db, accountId) <= 1) return false
+  const google_works = held.google_linked && googleClient(deps) !== undefined
+  if (held.passkeys.length <= 1 && !google_works) return false
 
   return (
     db
@@ -172,7 +170,7 @@ export const deletePasskey = (db: Database, accountId: string, id: string): bool
 }
 
 export const unlinkGoogle = (db: Database, accountId: string): boolean => {
-  if (waysIn(db, accountId) <= 1) return false
+  if (credentialsOf(db, accountId).passkeys.length === 0) return false
 
   return (
     db
