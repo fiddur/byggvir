@@ -187,10 +187,23 @@ try {
   await page.getByRole('link', { name: 'Nytt recept' }).waitFor()
   expect(true, 'signing in again with the passkey works')
   await page.screenshot({ path: path.join(shots, 'app.png'), fullPage: true })
-  await page.goto(
-    `${base}/app/r/${(await fetch(`${base}/api/recipes`).then((r) => r.json())).recipes.at(-1).id}`,
-  )
+  await page
+    .locator('.list')
+    .getByRole('link', { name: /^Surdegsbröd med råg/ })
+    .click()
+  await page.waitForURL(`${base}/r/surdegsbrod-med-rag`)
+  await page.getByRole('heading', { name: 'Surdegsbröd med råg' }).waitFor()
+  expect((await page.locator('textarea').count()) === 0, 'a recipe in the app list opens for reading')
+  await page.screenshot({ path: path.join(shots, 'read.png') })
+  await page.getByRole('link', { name: 'Redigera', exact: true }).click()
   await page.getByLabel('Titel').waitFor()
+  await page.getByRole('link', { name: 'Visa', exact: true }).click()
+  await page.waitForURL(`${base}/r/surdegsbrod-med-rag`)
+  expect(true, 'the editor is one click away, and leads back to the reading page')
+  await page.goto(`${base}/app/`)
+  await page.getByRole('link', { name: 'Redigera Surdegsbröd med råg', exact: true }).click()
+  await page.getByLabel('Titel').waitFor()
+  expect(true, 'the list also has a direct edit button')
   await page.waitForTimeout(300)
   await page.screenshot({ path: path.join(shots, 'editor.png'), fullPage: true })
 
