@@ -12,7 +12,8 @@ export const People = ({ me, say }: Shared) => {
   const [invites, setInvites] = useState<InviteInfo[]>([])
   const [note, setNote] = useState('')
   const [role, setRole] = useState<'editor' | 'admin'>('editor')
-  const [link, setLink] = useState<string>()
+  const [multiUse, setMultiUse] = useState(true)
+  const [made, setMade] = useState<InviteInfo & { url: string }>()
   const [failure, setFailure] = useState<unknown>()
 
   const load = async () => {
@@ -64,8 +65,13 @@ export const People = ({ me, say }: Shared) => {
         onSubmit={(event) => {
           event.preventDefault()
           acting(async () => {
-            const made = await api.post<{ url: string }>('/api/invites', { note, role })
-            setLink(made.url)
+            setMade(
+              await api.post<InviteInfo & { url: string }>('/api/invites', {
+                note,
+                role,
+                multi_use: multiUse,
+              }),
+            )
             setNote('')
           })()
         }}
@@ -81,17 +87,29 @@ export const People = ({ me, say }: Shared) => {
         <select
           style="width: auto"
           value={role}
-          onChange={(event) => setRole(event.currentTarget.value === 'admin' ? 'admin' : 'editor')}
+          onChange={(event) => {
+            const chosen = event.currentTarget.value === 'admin' ? 'admin' : 'editor'
+            setRole(chosen)
+            setMultiUse(chosen === 'editor')
+          }}
         >
           <option value="editor">{say('role_editor')}</option>
           <option value="admin">{say('role_admin')}</option>
         </select>
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={multiUse}
+            onChange={(event) => setMultiUse(event.currentTarget.checked)}
+          />
+          {say('invite_multi_use')}
+        </label>
         <button type="submit">{say('invite')}</button>
       </form>
-      {link === undefined ? null : (
+      {made === undefined ? null : (
         <div class="panel stack">
-          <p class="help">{say('invite_link')}</p>
-          <code class="copy">{link}</code>
+          <p class="help">{say(made.multi_use ? 'invite_link_multi' : 'invite_link_once')}</p>
+          <code class="copy">{made.url}</code>
         </div>
       )}
       <ul class="list">
@@ -99,14 +117,25 @@ export const People = ({ me, say }: Shared) => {
           <li key={invite.id}>
             <span class="grow">
               {invite.note === '' ? '—' : invite.note}
-              <div class="tagline">{invite.created_at.slice(0, 10)}</div>
+              <div class="tagline">
+                {invite.created_at.slice(0, 10)} · {say('valid_until')} {invite.expires_at.slice(0, 10)}
+              </div>
             </span>
             <span class="pill">{roleName(invite.role)}</span>
-            {invite.used_at === null ? null : <span class="pill">{say('used')}</span>}
+            <span class="pill">{invite.multi_use ? say('several_people') : say('one_person')}</span>
+            {invite.use_count === 0 ? null : (
+              <span class="pill">
+                {say('used')}
+                {invite.multi_use ? ` ${invite.use_count}×` : ''}
+              </span>
+            )}
             <button
               type="button"
               class="danger"
-              onClick={acting(() => api.delete(`/api/invites/${invite.id}`))}
+              onClick={acting(async () => {
+                await api.delete(`/api/invites/${invite.id}`)
+                if (made?.id === invite.id) setMade(undefined)
+              })}
             >
               {say('delete')}
             </button>

@@ -1,7 +1,7 @@
 import type { Account, Credentials, InviteInfo } from '@byggvir/shared'
 import type { Role } from '@byggvir/shared/schemas'
 
-import { and, asc, desc, eq, gt, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, isNull, or, sql } from 'drizzle-orm'
 
 import type { Database, Transaction } from '../db/client.ts'
 import type { Deps } from '../deps.ts'
@@ -12,6 +12,8 @@ import { digestOf, mintToken, newId } from '../tokens.ts'
 import { googleClient } from './google.ts'
 
 const INVITE_DAYS = 14
+
+const stillOpen = or(eq(invite.multi_use, true), isNull(invite.used_at))
 
 export const accountCount = (db: Database | Transaction): number =>
   db
@@ -47,13 +49,7 @@ export const openingByHash = (
   return db
     .select({ role: invite.role, token_hash: invite.token_hash })
     .from(invite)
-    .where(
-      and(
-        eq(invite.token_hash, tokenHash),
-        isNull(invite.used_at),
-        gt(invite.expires_at, now().toISOString()),
-      ),
-    )
+    .where(and(eq(invite.token_hash, tokenHash), stillOpen, gt(invite.expires_at, now().toISOString())))
     .get()
 }
 
@@ -79,8 +75,8 @@ export const createAccount = (
   if (opening.token_hash !== null) {
     const spent = tx
       .update(invite)
-      .set({ used_at: at, used_by: id })
-      .where(and(eq(invite.token_hash, opening.token_hash), isNull(invite.used_at)))
+      .set({ used_at: at, used_by: id, use_count: sql`${invite.use_count} + 1` })
+      .where(and(eq(invite.token_hash, opening.token_hash), stillOpen))
       .run()
     if (spent.changes === 0) throw new Error('Invite was used while the account was being created')
   }
@@ -90,7 +86,12 @@ export const createAccount = (
 
 export const createInvite = (
   { db, now }: Pick<Deps, 'db' | 'now'>,
-  { role, note, created_by }: { role: Role; note: string; created_by: string },
+  {
+    role,
+    note,
+    multi_use = role === 'editor',
+    created_by,
+  }: { role: Role; note: string; multi_use?: boolean | undefined; created_by: string },
 ): { token: string; invite: InviteInfo } => {
   const { token, token_hash } = mintToken()
   const at = now()
@@ -101,6 +102,8 @@ export const createInvite = (
     created_at: at.toISOString(),
     expires_at: new Date(at.getTime() + INVITE_DAYS * 86_400_000).toISOString(),
     used_at: null,
+    multi_use,
+    use_count: 0,
   }
   db.insert(invite)
     .values({ ...row, token_hash, created_by })
@@ -118,6 +121,8 @@ export const listInvites = (db: Database): InviteInfo[] =>
       created_at: invite.created_at,
       expires_at: invite.expires_at,
       used_at: invite.used_at,
+      multi_use: invite.multi_use,
+      use_count: invite.use_count,
     })
     .from(invite)
     .orderBy(desc(invite.created_at))

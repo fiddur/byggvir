@@ -1,10 +1,10 @@
-import { mkdtempSync } from 'node:fs'
+import { cpSync, mkdtempSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { createDb } from './client.ts'
-import { runMigrations } from './migrate.ts'
+import { migrationsFolder, runMigrations } from './migrate.ts'
 
 describe('migrations', () => {
   it('gives old foods a key and merges those that only differ in the case of Ä', () => {
@@ -31,6 +31,29 @@ describe('migrations', () => {
       { id: 'f3', name_key: 'mjöl' },
     ])
     expect(client.prepare("select food_id from ingredient where id = 'i1'").get()).toEqual({ food_id: 'f1' })
+    handle.close()
+  })
+
+  it('opens the latest editor invite for several people and leaves the others', () => {
+    const before = mkdtempSync(path.join(tmpdir(), 'byggvir-migrations-'))
+    for (const name of readdirSync(migrationsFolder).filter((folder) => folder < '20261222144338')) {
+      cpSync(path.join(migrationsFolder, name), path.join(before, name), { recursive: true })
+    }
+    const handle = createDb({ url: ':memory:' })
+    runMigrations(handle, before)
+
+    const { client } = handle
+    client.exec(`insert into invite (id, token_hash, role, created_at, expires_at, used_at) values
+      ('i1', 'h1', 'editor', '2026-12-22T12:00', '2027', '2026-12-22T12:30'),
+      ('i2', 'h2', 'editor', '2026-12-22T14:00', '2027', '2026-12-22T14:30'),
+      ('i3', 'h3', 'admin', '2026-12-22T15:00', '2027', null)`)
+    runMigrations(handle)
+
+    expect(client.prepare('select id, multi_use, use_count from invite order by id').all()).toEqual([
+      { id: 'i1', multi_use: 0, use_count: 1 },
+      { id: 'i2', multi_use: 1, use_count: 1 },
+      { id: 'i3', multi_use: 0, use_count: 0 },
+    ])
     handle.close()
   })
 })

@@ -107,6 +107,7 @@ export const changelogSeenSchema = z.object({
 export const inviteInputSchema = z.object({
   role: roleSchema.default('editor'),
   note: shortText.default(''),
+  multi_use: z.boolean().optional(),
 })
 
 export const joinSchema = z.object({

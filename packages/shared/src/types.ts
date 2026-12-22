@@ -124,6 +124,8 @@ export interface InviteInfo {
   created_at: string
   expires_at: string
   used_at: string | null
+  multi_use: boolean
+  use_count: number
 }
 
 export interface DeviceLink {

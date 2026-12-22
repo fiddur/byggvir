@@ -32,7 +32,8 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Import from a web address: the server fetches the page itself, reads the recipe from the page's
   structured data when there is any, and always saves a draft together with a copy of the page text, so the
   recipe survives if the source goes away. The source is credited and linked.
-- Sign in with a passkey or with Google. There are no passwords. New people are let in with invite links.
+- Sign in with a passkey or with Google. There are no passwords. New people are let in with invite links,
+  which work for several people unless you limit them to one.
 - An administrator turns on Google sign-in under Settings, which shows the redirect address to register and
   takes the client ID and secret. The secret cannot be read back, and API tokens and MCP cannot reach these
   settings.
