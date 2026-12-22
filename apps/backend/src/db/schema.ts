@@ -64,6 +64,14 @@ export const challenge = sqliteTable('challenge', {
   expires_at: text('expires_at').notNull(),
 })
 
+export const deviceLink = sqliteTable('device_link', {
+  account_id: text('account_id')
+    .primaryKey()
+    .references(() => account.id, { onDelete: 'cascade' }),
+  token_hash: text('token_hash').notNull().unique(),
+  expires_at: text('expires_at').notNull(),
+})
+
 export const invite = sqliteTable('invite', {
   id: text('id').primaryKey(),
   token_hash: text('token_hash').notNull().unique(),

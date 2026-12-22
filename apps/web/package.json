@@ -14,7 +14,8 @@
     "@byggvir/shared": "workspace:*",
     "@simplewebauthn/browser": "^14.0.0",
     "preact": "^10.29.8",
-    "preact-iso": "^2.12.2"
+    "preact-iso": "^2.12.2",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

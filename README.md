@@ -33,6 +33,8 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   structured data when there is any, and always saves a draft together with a copy of the page text, so the
   recipe survives if the source goes away. The source is credited and linked.
 - Sign in with a passkey or with Google. There are no passwords. New people are let in with invite links.
+- A link or QR code under Settings signs you in on another device. It works once, within 10 minutes. It is not
+  offered over MCP or to API tokens, since it opens the whole account.
 - A REST API and an MCP server over the same functions, so an AI assistant can search, import and edit.
 - Installable as an app (PWA); pages that have been viewed work offline.
 - A logo for the front page and an icon (favicon, header, app icon) can be uploaded under Settings.

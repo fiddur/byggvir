@@ -225,3 +225,10 @@ code.copy {
 h1.small {
   font-size: 1.5rem;
 }
+
+.qr {
+  display: block;
+  width: 100%;
+  max-width: 15rem;
+  border-radius: 0.5rem;
+}

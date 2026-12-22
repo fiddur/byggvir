@@ -110,6 +110,8 @@ export const joinSchema = z.object({
   name: z.string().trim().min(1).max(100),
 })
 
+export const deviceLinkSchema = z.object({ token: z.string().min(10).max(200) })
+
 export const siteSettingsSchema = z.object({
   site_name: z.string().trim().min(1).max(100),
   intro: longText,

@@ -107,6 +107,16 @@ export interface InviteInfo {
   used_at: string | null
 }
 
+export interface DeviceLink {
+  url: string
+  expires_at: string
+}
+
+export interface DeviceLinkInfo {
+  name: string
+  already_signed_in: boolean
+}
+
 export type AppInfo = TokenInfo
 
 export interface Credentials {

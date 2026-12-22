@@ -325,6 +325,52 @@ try {
   expect(true, 'the assistant is listed under connected apps')
   await page.screenshot({ path: path.join(shots, 'settings.png'), fullPage: true })
 
+  await page.getByRole('button', { name: 'Skapa länk och QR-kod' }).click()
+  await page.getByRole('img', { name: 'QR-kod med inloggningslänken' }).waitFor()
+  await page.screenshot({ path: path.join(shots, 'device-link.png'), fullPage: true })
+  const deviceLink = await page.locator('code.copy').textContent()
+  const samePlace = await context.newPage()
+  await samePlace.goto(deviceLink)
+  await samePlace.getByText('Du är redan inloggad här').waitFor()
+  await samePlace.close()
+
+  const phone = await browser.newContext({
+    locale: 'sv-SE',
+    viewport: { width: 390, height: 700 },
+    deviceScaleFactor: 2,
+  })
+  const handset = await phone.newPage()
+  const phoneCdp = await phone.newCDPSession(handset)
+  await phoneCdp.send('WebAuthn.enable')
+  await phoneCdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  })
+  await handset.goto(deviceLink)
+  await handset.getByRole('heading', { name: 'Logga in som Fredrik?' }).waitFor()
+  await handset.screenshot({ path: path.join(shots, 'device-link-confirm.png') })
+  await handset.getByRole('button', { name: 'Logga in' }).click()
+  await handset.getByRole('heading', { name: 'Du är inloggad' }).waitFor()
+  await handset.screenshot({ path: path.join(shots, 'device-link-offer.png') })
+  await handset.getByRole('button', { name: 'Skapa passkey' }).click()
+  await handset.getByRole('link', { name: 'Nytt recept' }).waitFor()
+  expect(true, 'a sign-in link signs in a second device, which gets its own passkey')
+  await phone.clearCookies()
+  await handset.goto(deviceLink)
+  await handset.getByText('Länken är använd eller för gammal').waitFor()
+  expect(true, 'the link works only once')
+  await handset.getByRole('link', { name: 'Till recepten' }).click()
+  await handset.getByRole('button', { name: 'Logga in med passkey' }).click()
+  await handset.getByRole('link', { name: 'Nytt recept' }).waitFor()
+  expect(true, 'and the second device then signs in with its own passkey')
+  await phone.close()
+
   listener.close()
   await browser.close()
   console.info(`Screenshots in ${shots}`)

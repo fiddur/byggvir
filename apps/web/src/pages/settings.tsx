@@ -1,15 +1,14 @@
 import type { Credentials } from '@byggvir/shared'
 import type { SiteSettings } from '@byggvir/shared/schemas'
 
-import { startRegistration } from '@simplewebauthn/browser'
 import { useEffect, useState } from 'preact/hooks'
 
 import type { Shared } from '../main.tsx'
 
 import { api } from '../api.ts'
+import { addPasskey } from '../passkey.ts'
 import { errorText } from '../strings.ts'
-
-type RegistrationOptions = Parameters<typeof startRegistration>[0]['optionsJSON']
+import { DeviceLinkPanel } from './link.tsx'
 
 export const Settings = ({ me, say, reload }: Shared) => {
   const [site, setSite] = useState<SiteSettings & { logo_url: string | null; icon_url: string | null }>()
@@ -36,12 +35,6 @@ export const Settings = ({ me, say, reload }: Shared) => {
     void action()
       .then(load)
       .catch((caught: unknown) => setFailure(caught instanceof Error ? { error: 'error' } : caught))
-  }
-
-  const addPasskey = async () => {
-    const { options } = await api.post<{ options: RegistrationOptions }>('/api/auth/passkey/add/options')
-    const response = await startRegistration({ optionsJSON: options })
-    await api.post('/api/auth/passkey/register', { response })
   }
 
   if (site === undefined || held === undefined) return null
@@ -208,6 +201,7 @@ export const Settings = ({ me, say, reload }: Shared) => {
           ) : null}
         </div>
       </div>
+      <DeviceLinkPanel say={say} />
       <div class="panel stack">
         <strong>{say('apps')}</strong>
         <p class="help">
