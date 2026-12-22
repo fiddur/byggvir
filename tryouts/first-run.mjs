@@ -301,6 +301,11 @@ try {
     expect(svg.includes('data:image/png;base64,'), 'an uploaded icon replaces the favicon')
     await page.goto(`${base}/`)
     await page.screenshot({ path: path.join(shots, 'front-icon.png') })
+    await page.setContent(
+      `<body style="background:#222"><img src="${base}/icon-maskable-512.png" width="256" style="border-radius:50%"> <img src="${base}/icon-apple-180.png" width="256" style="border-radius:22%">`,
+      { waitUntil: 'load' },
+    )
+    await page.screenshot({ path: path.join(shots, 'app-icons.png') })
   }
 
   const challenged = await fetch(`${base}/mcp`, { method: 'POST', body: '{}' })
