@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 17,
+    date: '2026-12-22',
+    title: { sv: 'Skriv antalet själv', en: 'Type the amount yourself' },
+    text: {
+      sv: 'Tryck på antalet vid ingredienserna och skriv vilket tal du vill, till exempel 1,75. Plus går från 1 till 2, och minus går från 1 till ½ och ¼.',
+      en: 'Tap the number by the ingredients and type any number you like, such as 1.75. Plus goes from 1 to 2, and minus goes from 1 to ½ and ¼.',
+    },
+  },
+  {
     id: 16,
     date: '2026-12-22',
     title: { sv: 'Säkrare import från länk', en: 'Safer import from a link' },

@@ -1,11 +1,14 @@
 import type { Lang, MeasureChoice, MeasuredRow } from '@byggvir/shared'
 
 import {
-  formatAmount,
+  editableServings,
+  formatServings,
   MEASURES_COOKIE,
   measureText,
+  parseServings,
   readMeasures,
   showMeasures,
+  stepServings,
   writeMeasures,
 } from '@byggvir/shared'
 
@@ -33,10 +36,9 @@ const recipeRows = (): { item: HTMLElement; row: MeasuredRow }[] =>
 
 const ingredients = (control: HTMLElement): void => {
   const base = Number(control.dataset.base ?? '1')
-  const multiplier = control.dataset.multiplier === '1'
   const lang: Lang = control.dataset.lang === 'en' ? 'en' : 'sv'
   const output = control.querySelector('output')
-  const stepSize = multiplier ? 0.5 : base >= 8 ? 2 : 1
+  const amount = control.querySelector('input')
   const rows = recipeRows()
   const panel = document.querySelector<HTMLElement>('.measures')
   const select = panel?.querySelector('select')
@@ -47,11 +49,7 @@ const ingredients = (control: HTMLElement): void => {
   let measures = heldMeasures()
 
   const show = (): void => {
-    if (output !== null) {
-      output.textContent = multiplier
-        ? `×${formatAmount(current, null, lang)}`
-        : formatAmount(current, null, lang)
-    }
+    if (amount !== null && amount !== document.activeElement) amount.value = formatServings(current, lang)
 
     const shown = rows.map(({ item, row }) => {
       const parts = showMeasures(row, current / base, measures, lang)
@@ -66,6 +64,37 @@ const ingredients = (control: HTMLElement): void => {
     if (estimated) estimated.hidden = !shown.some((parts) => parts.estimated)
   }
 
+  const editAmount = (field: HTMLInputElement): void => {
+    let before = current
+    let opening = false
+
+    field.addEventListener('focus', () => {
+      before = current
+      opening = true
+      field.value = editableServings(current, lang)
+      field.select()
+    })
+    field.addEventListener('click', () => {
+      if (opening) field.select()
+      opening = false
+    })
+    field.addEventListener('input', () => {
+      opening = false
+      current = parseServings(field.value) ?? before
+      show()
+    })
+    field.addEventListener('blur', () => {
+      field.value = formatServings(current, lang)
+    })
+    field.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        current = before
+        show()
+      }
+      if (event.key === 'Escape' || event.key === 'Enter') field.blur()
+    })
+  }
+
   const choose = (): void => {
     measures = readMeasures(`${select?.value ?? ''}-${limit?.value ?? ''}`)
     const secure = location.protocol === 'https:' ? '; Secure' : ''
@@ -75,13 +104,14 @@ const ingredients = (control: HTMLElement): void => {
 
   for (const button of control.querySelectorAll<HTMLButtonElement>('button[data-step]')) {
     button.addEventListener('click', () => {
-      const next = current + Number(button.dataset.step) * stepSize
-      if (next < stepSize / 2 || next > base * 50) return
-
-      current = next
+      amount?.blur()
+      current = stepServings(current, base, button.dataset.step === '1' ? 1 : -1)
       show()
+      if (output !== null) output.textContent = formatServings(current, lang)
     })
   }
+
+  if (amount !== null) editAmount(amount)
 
   if (select) {
     select.value = measures.mode
