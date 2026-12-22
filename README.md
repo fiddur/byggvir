@@ -97,7 +97,7 @@ For scripts and clients that cannot sign in, create an access token under Settin
 
 MCP tools: `search_recipes`, `get_recipe`, `list_categories`, `list_tags`, `create_recipe`,
 `update_recipe`, `delete_recipe`, `create_variation`, `rate_recipe`, `import_recipe_from_url`,
-`set_recipe_image_from_url`, `create_category`, `get_changelog`, `mark_changelog_seen`.
+`set_recipe_image_from_url`, `store_image_from_url`, `create_category`, `get_changelog`, `mark_changelog_seen`.
 
 `import_recipe_from_url` does the fetching and the first parse on the server, so it also works for sites
 that turn AI agents away. It saves a draft and hands back the draft, whether structured data was found,

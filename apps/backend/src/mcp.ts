@@ -52,6 +52,24 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     ...recipe,
     url: `${config.public_url}/r/${recipe.slug}`,
   })
+  const storeFromUrl = async (
+    url: string,
+    accountId: string,
+  ): Promise<{ image_id: string } | { refusal: string }> => {
+    const checked = await publicUrl(url)
+    if (checked === undefined) return { refusal: 'That address cannot be fetched.' }
+
+    try {
+      const response = await deps.fetch(checked, { signal: AbortSignal.timeout(20_000) })
+      const image_id = response.ok
+        ? await storeImage(deps, Buffer.from(await response.arrayBuffer()), accountId)
+        : undefined
+
+      return image_id === undefined ? { refusal: 'The picture could not be read.' } : { image_id }
+    } catch {
+      return { refusal: 'The picture could not be fetched.' }
+    }
+  }
 
   server.registerTool(
     'search_recipes',
@@ -258,20 +276,27 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     async ({ id, url }) => {
       if (viewer === undefined) return refuse(SIGN_IN)
 
-      const checked = await publicUrl(url)
-      if (checked === undefined) return refuse('That address cannot be fetched.')
+      const stored = await storeFromUrl(url, viewer.account.id)
+      if ('refusal' in stored) return refuse(stored.refusal)
 
-      try {
-        const response = await deps.fetch(checked, { signal: AbortSignal.timeout(20_000) })
-        const image_id = response.ok
-          ? await storeImage(deps, Buffer.from(await response.arrayBuffer()), viewer.account.id)
-          : undefined
-        if (image_id === undefined) return refuse('The picture could not be read.')
+      return setRecipeImage(deps, id, stored.image_id) ? answer(stored) : refuse('No such recipe.')
+    },
+  )
 
-        return setRecipeImage(deps, id, image_id) ? answer({ image_id }) : refuse('No such recipe.')
-      } catch {
-        return refuse('The picture could not be fetched.')
-      }
+  server.registerTool(
+    'store_image_from_url',
+    {
+      description:
+        'Fetch a picture from a URL and store a JPEG copy without location data, without showing it anywhere yet. Give the image_id that comes back in image_ids of a step in create_recipe or update_recipe to show it with that step. The same as POST /api/images, which takes a file.',
+      inputSchema: { url: z.url() },
+      annotations: { ...writing, openWorldHint: true },
+    },
+    async ({ url }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      const stored = await storeFromUrl(url, viewer.account.id)
+
+      return 'refusal' in stored ? refuse(stored.refusal) : answer(stored)
     },
   )
 

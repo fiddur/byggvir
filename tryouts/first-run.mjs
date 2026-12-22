@@ -94,6 +94,7 @@ try {
     .jpeg()
     .toBuffer()
   await page
+    .locator('label', { hasText: 'Välj bild' })
     .locator('input[type=file]')
     .setInputFiles({ name: 'bread.jpg', mimeType: 'image/jpeg', buffer: picture })
   await page.locator('img.preview').waitFor()
@@ -120,6 +121,7 @@ try {
     .fill(
       '# Rör ihop klet\n420 g sirap, 3 dl\n400 g socker, 5 dl\n15 g kryddnejlika, mald, 2 msk\n350 g smör\n# Vispa\n3,5 dl vispgrädde\n# Blanda\n1,5 kg dinkelmjöl, siktat\n1 msk bikarbonat',
     )
+  const stepPicture = process.env.STEP_PICTURE ? readFileSync(process.env.STEP_PICTURE) : undefined
   const steps = page.getByLabel('Gör så här')
   await steps.fill(
     'Rör ihop sirap, socker, kryddnejlika och smör.\n\nVispa vispgrädde.\n\nBlanda dinkelmjöl och bikarbonat.\n\nRör ihop allt.\n\nLåt vila 1 dygn, minst över natten.\n\nGrädda 200° varmluft, 3½–5 min.\n\nHistorik\n* 2015: Dubblade kryddor!',
@@ -138,9 +140,31 @@ try {
   await page.screenshot({ path: path.join(shots, 'overview-editor-phone.png'), fullPage: true })
   await page.setViewportSize({ width: 1100, height: 900 })
   await page.screenshot({ path: path.join(shots, 'overview-editor.png'), fullPage: true })
+  await page
+    .locator('.step-pictures > li')
+    .nth(3)
+    .locator('input[type=file]')
+    .setInputFiles(
+      ['a.jpg', 'b.jpg'].map((name) => ({ name, mimeType: 'image/jpeg', buffer: stepPicture ?? picture })),
+    )
+  await page.locator('.step-picture').nth(1).waitFor()
+  await page.locator('.step-picture').nth(1).getByRole('button', { name: 'Ta bort bild' }).click()
+  await steps.fill(`Ta fram smöret.\n\n${await steps.inputValue()}`)
+  expect(
+    (await page.locator('.step-pictures > li').nth(4).locator('.step-picture').count()) === 1,
+    'a step picture follows its step when one is added before it',
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({ path: path.join(shots, 'step-pictures-editor-phone.png'), fullPage: true })
+  await page.setViewportSize({ width: 1100, height: 900 })
   await page.getByRole('button', { name: 'Spara' }).click()
   await page.waitForURL(/\/app\/r\//)
   await page.goto(`${base}/r/pepparkakor`)
+  expect(
+    (await page.locator('#steg-5 .step-pictures img').count()) === 1 &&
+      (await page.locator('.steps .step-pictures img').count()) === 1,
+    'the recipe page shows the picture under its step',
+  )
   expect((await spans()) === '4,7,7,7,1,2', 'the recipe page shows the same table')
   await page.getByRole('button', { name: 'Fler' }).click()
   expect(

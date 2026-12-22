@@ -178,6 +178,18 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     return setRecipeImage(deps, request.params.id, null) ? { ok: true } : fail(reply, 404, 'not_found')
   })
 
+  app.post('/api/images', async (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    const file = await request.file()
+    if (file === undefined) return fail(reply, 400, 'invalid')
+
+    const image_id = await storeImage(deps, await file.toBuffer(), viewer.account.id)
+
+    return image_id === undefined ? fail(reply, 415, 'image_unreadable') : reply.code(201).send({ image_id })
+  })
+
   app.post('/api/import/url', async (request, reply) => {
     const viewer = editor(request, reply)
     if (viewer === undefined) return reply

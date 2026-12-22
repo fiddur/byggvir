@@ -8,6 +8,7 @@ import type {
   OverviewCell,
   Recipe,
   RecipeSummary,
+  Step,
 } from '@byggvir/shared'
 import type { SiteSettings } from '@byggvir/shared/schemas'
 
@@ -438,6 +439,23 @@ const sourceLine = (lang: Lang, recipe: Recipe): Html | '' => {
   </p>`
 }
 
+const stepPictures = (lang: Lang, step: Step, number: number): Html | '' =>
+  step.image_ids.length === 0
+    ? ''
+    : html`<div class="step-pictures">
+        ${step.image_ids.map(
+          (id) =>
+            html`<a href="/img/${id}.jpg"
+              ><img
+                src="/img/${id}-thumb.jpg"
+                alt="${t(lang, 'step_picture')} ${number}"
+                loading="lazy"
+                width="480"
+                height="360"
+            /></a>`,
+        )}
+      </div>`
+
 export interface RecipeView {
   sub_recipes: Map<string, string>
   query: string
@@ -517,7 +535,7 @@ export const recipePage = (
         <section class="steps">
           <h2>${t(lang, 'steps')}</h2>
           <ol>
-            ${recipe.steps.map((row, index) => html`<li id="steg-${index + 1}">${paragraphs(row.text)}</li>`)}
+            ${recipe.steps.map((row, index) => html`<li id="steg-${index + 1}">${paragraphs(row.text)}${stepPictures(lang, row, index + 1)}</li>`)}
           </ol>
         </section>
       </div>

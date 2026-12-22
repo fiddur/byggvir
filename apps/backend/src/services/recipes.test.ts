@@ -1,7 +1,7 @@
 import { recipeInputSchema, recipePatchSchema } from '@byggvir/shared/schemas'
 import { describe, expect, it } from 'vitest'
 
-import { account, food } from '../db/schema.ts'
+import { account, food, image } from '../db/schema.ts'
 import { testDeps } from '../testing/harness.ts'
 import {
   createRecipe,
@@ -105,6 +105,28 @@ describe('recipes', () => {
       ['Rör', [], 1],
       ['Knåda', [2], 1],
     ])
+  })
+
+  it('keeps the pictures of a step until they are taken away, and copies them to a variation', () => {
+    const deps = testDeps()
+    const picture = (id: string) =>
+      deps.db.insert(image).values({ id, width: 4, height: 3, created_at: '2026-12-22' }).run()
+    picture('p1')
+    picture('p2')
+    const made = createRecipe(
+      deps,
+      bread({ steps: [{ text: 'Rör.', image_ids: ['p2', 'gone', 'p1', 'p2'] }, { text: 'Knåda.' }] }),
+      null,
+    )
+    const [first] = made.steps
+    const save = (steps: object[]) => updateRecipe(deps, made.id, recipePatchSchema.parse({ steps }))
+
+    expect(made.steps.map((row) => row.image_ids)).toEqual([['p2', 'p1'], []])
+    expect(
+      createVariation(deps, made.id, 'Variant', person(deps, 'a1'))?.steps.map((row) => row.image_ids),
+    ).toEqual([['p2', 'p1'], []])
+    expect(save([{ id: first?.id, text: 'Rör om.' }])?.steps[0]?.image_ids).toEqual(['p2', 'p1'])
+    expect(save([{ id: first?.id, text: 'Rör om.', image_ids: [] }])?.steps[0]?.image_ids).toEqual([])
   })
 
   it('redirects the old slug after a rename', () => {
