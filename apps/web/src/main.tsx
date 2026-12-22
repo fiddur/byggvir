@@ -102,7 +102,7 @@ const App = () => {
   }
 
   return (
-    <LocationProvider>
+    <LocationProvider scope="/app">
       <Nav {...shared} />
       <main>
         <Router>
