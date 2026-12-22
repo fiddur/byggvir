@@ -5,6 +5,7 @@ import type { z } from 'zod'
 import type { Deps } from './deps.ts'
 
 import { accountForApiToken, accountOf } from './services/accounts.ts'
+import { accountForAccessToken } from './services/oauth.ts'
 
 export const SESSION_COOKIE = 'byggvir_session'
 
@@ -51,7 +52,9 @@ const resolved = new WeakMap<FastifyRequest, Viewer | undefined>()
 const read = (request: FastifyRequest, deps: Deps): Viewer | undefined => {
   const bearer = /^Bearer\s+(.+)$/i.exec(request.headers.authorization ?? '')?.[1]
   if (bearer !== undefined) {
-    const account = accountForApiToken(deps, bearer)
+    const forMcp = request.url.split('?')[0] === '/mcp'
+    const account =
+      accountForApiToken(deps, bearer) ?? (forMcp ? accountForAccessToken(deps, bearer) : undefined)
 
     return account === undefined ? undefined : { account, via: 'token' }
   }

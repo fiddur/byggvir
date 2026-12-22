@@ -11,6 +11,7 @@ import { recipeJsonLd } from './jsonld.ts'
 export interface PageContext {
   lang: Lang
   site: SiteSettings
+  logo_url: string | null
   base: string
   source_url: string
   signed_in: boolean
@@ -131,8 +132,14 @@ export const frontPage = (
 
   return layout(
     context,
-    { title: site.site_name, description: site.intro, path: '/' },
-    html`${site.intro.trim() === '' ? '' : html`<section class="intro">${paragraphs(site.intro)}</section>`}
+    {
+      title: site.site_name,
+      description: site.intro,
+      path: '/',
+      ...(context.logo_url === null ? {} : { image: `${context.base}${context.logo_url}` }),
+    },
+    html`${context.logo_url === null ? '' : html`<img class="logo" src="${context.logo_url}" alt="${site.site_name}" width="320" height="320" />`}
+    ${site.intro.trim() === '' ? '' : html`<section class="intro">${paragraphs(site.intro)}</section>`}
     ${latest.length === 0 ? html`<p class="empty-note">${t(lang, 'empty_site')}</p>` : ''}
     ${rows.map(
       (row) =>

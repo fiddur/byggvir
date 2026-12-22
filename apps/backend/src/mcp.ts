@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { categoryInputSchema, recipeInputSchema, recipePatchSchema } from '@byggvir/shared/schemas'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -33,7 +33,7 @@ const answer = (value: unknown) => ({
 const refuse = (message: string) => ({ content: [{ type: 'text' as const, text: message }], isError: true })
 
 const SIGN_IN =
-  'This needs an editor. Create an API token in Byggvir under Settings and send it as "Authorization: Bearer <token>".'
+  'This needs an editor. Connect to the /mcp address and sign in, or send an API token from Settings as "Authorization: Bearer <token>".'
 
 export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServer => {
   const { db, config } = deps
@@ -255,19 +255,17 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
 }
 
 export const registerMcp = (app: FastifyInstance, deps: Deps): void => {
-  app.post('/mcp', async (request, reply) => {
-    if (request.headers.authorization !== undefined && viewerOf(request, deps) === undefined) {
-      return reply.code(401).header('www-authenticate', 'Bearer').send({ error: 'invalid_token' })
-    }
+  const challenge = `Bearer resource_metadata="${deps.config.public_url}/.well-known/oauth-protected-resource"`
 
-    const viewer = viewerOf(request, deps)
-    const server = buildMcpServer(deps, viewer?.via === 'token' ? viewer : undefined)
+  const serve = async (request: FastifyRequest, reply: FastifyReply, viewer: Viewer | undefined) => {
+    const server = buildMcpServer(deps, viewer)
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
     })
 
     reply.hijack()
+    reply.raw.setHeader('access-control-allow-origin', '*')
     reply.raw.on('close', () => {
       void transport.close()
       void server.close()
@@ -275,9 +273,42 @@ export const registerMcp = (app: FastifyInstance, deps: Deps): void => {
 
     await server.connect(transport)
     await transport.handleRequest(request.raw, reply.raw, request.body)
+  }
+
+  app.post('/mcp', async (request, reply) => {
+    const viewer = viewerOf(request, deps)
+    if (viewer?.via !== 'token') {
+      const header =
+        request.headers.authorization === undefined ? challenge : `${challenge}, error="invalid_token"`
+
+      return reply
+        .code(401)
+        .header('www-authenticate', header)
+        .header('access-control-allow-origin', '*')
+        .header('access-control-expose-headers', 'www-authenticate')
+        .send({ error: 'sign_in_required' })
+    }
+
+    return serve(request, reply, viewer)
   })
 
+  app.post('/mcp/public', (request, reply) => serve(request, reply, undefined))
+
+  const preflight = (_request: FastifyRequest, reply: FastifyReply) =>
+    reply
+      .code(204)
+      .header('access-control-allow-origin', '*')
+      .header(
+        'access-control-allow-headers',
+        'authorization, content-type, accept, mcp-protocol-version, mcp-method, mcp-session-id',
+      )
+      .header('access-control-allow-methods', 'POST, OPTIONS')
+      .send()
   const unsupported = { jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null }
-  app.get('/mcp', (_request, reply) => reply.code(405).header('allow', 'POST').send(unsupported))
-  app.delete('/mcp', (_request, reply) => reply.code(405).header('allow', 'POST').send(unsupported))
+
+  for (const path of ['/mcp', '/mcp/public']) {
+    app.options(path, preflight)
+    app.get(path, (_request, reply) => reply.code(405).header('allow', 'POST').send(unsupported))
+    app.delete(path, (_request, reply) => reply.code(405).header('allow', 'POST').send(unsupported))
+  }
 }

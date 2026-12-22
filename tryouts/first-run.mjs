@@ -159,6 +159,103 @@ try {
   await page.waitForTimeout(300)
   await page.screenshot({ path: path.join(shots, 'editor.png'), fullPage: true })
 
+  const logo = process.env.LOGO
+  if (logo !== undefined) {
+    await page.goto(`${base}/app/settings`)
+    await page.locator('input[type="file"]').setInputFiles(logo)
+    await page.locator('img[src^="/logo.png"]').waitFor()
+    await page.goto(`${base}/`)
+    await page.locator('img.logo').waitFor()
+    expect(true, 'an uploaded logo is shown on the front page')
+    await page.screenshot({ path: path.join(shots, 'front-logo.png'), fullPage: true })
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.screenshot({ path: path.join(shots, 'front-logo-dark.png'), fullPage: true })
+    await page.emulateMedia({ colorScheme: 'light' })
+  }
+
+  const challenged = await fetch(`${base}/mcp`, { method: 'POST', body: '{}' })
+  expect(
+    challenged.status === 401 &&
+      (challenged.headers.get('www-authenticate') ?? '').includes('resource_metadata'),
+    'an assistant without a token is told where to sign in',
+  )
+  const meta = await fetch(`${base}/.well-known/oauth-authorization-server`).then((r) => r.json())
+  const client = await fetch(meta.registration_endpoint, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ client_name: 'Provassistent', redirect_uris: ['http://127.0.0.1:8976/callback'] }),
+  }).then((r) => r.json())
+  const { createHash, randomBytes } = await import('node:crypto')
+  const verifier = randomBytes(40).toString('base64url')
+  const authorize = new URL(meta.authorization_endpoint)
+  authorize.search = new URLSearchParams({
+    response_type: 'code',
+    client_id: client.client_id,
+    redirect_uri: 'http://127.0.0.1:8976/callback',
+    state: 's1',
+    code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+    code_challenge_method: 'S256',
+    resource: `${base}/mcp`,
+  }).toString()
+
+  let returned
+  const { createServer } = await import('node:http')
+  const listener = createServer((request, response) => {
+    returned = new URL(request.url, 'http://127.0.0.1:8976')
+    response.end('done')
+  }).listen(8976, '127.0.0.1')
+  await context.clearCookies()
+  await page.goto(authorize.toString())
+  await page.getByRole('button', { name: 'Logga in med passkey' }).click()
+  await page.getByRole('button', { name: 'Tillåt' }).waitFor()
+  expect(
+    (await page.locator('main').textContent()).includes('Provassistent'),
+    'after passkey sign-in the consent page names the assistant',
+  )
+  await page.screenshot({ path: path.join(shots, 'consent.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Tillåt' }).click()
+  await waitFor(() => returned !== undefined)
+  expect(
+    returned.searchParams.get('state') === 's1' && returned.searchParams.get('iss') === base,
+    'approval returns to the assistant',
+  )
+
+  const tokens = await fetch(meta.token_endpoint, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code: returned.searchParams.get('code'),
+      client_id: client.client_id,
+      code_verifier: verifier,
+      redirect_uri: 'http://127.0.0.1:8976/callback',
+    }),
+  }).then((r) => r.json())
+  const called = await fetch(`${base}/mcp`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+      authorization: `Bearer ${tokens.access_token}`,
+    },
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: {
+        name: 'create_recipe',
+        arguments: { title: 'Från assistenten', ingredients: [{ text: '1 dl korn' }] },
+      },
+    }),
+  }).then((r) => r.text())
+  expect(called.includes('fran-assistenten'), 'the assistant can create a recipe with its token')
+
+  await page.goto(`${base}/app/settings`)
+  await page.getByText('Provassistent').waitFor()
+  expect(true, 'the assistant is listed under connected apps')
+  await page.screenshot({ path: path.join(shots, 'settings.png'), fullPage: true })
+
+  listener.close()
   await browser.close()
   console.info(`Screenshots in ${shots}`)
 } finally {

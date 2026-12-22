@@ -32,6 +32,7 @@ import {
   openingFor,
   unlinkGoogle,
 } from '../services/accounts.ts'
+import { appsOf, deleteApp } from '../services/oauth.ts'
 import { getSettings } from '../services/site.ts'
 import { digestOf, newId } from '../tokens.ts'
 
@@ -465,7 +466,15 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
     const viewer = viewerOf(request, deps)
     if (viewer === undefined) return fail(reply, 401, 'not_signed_in')
 
-    return credentialsOf(db, viewer.account.id)
+    return { ...credentialsOf(db, viewer.account.id), apps: appsOf(db, viewer.account.id) }
+  })
+
+  app.delete<{ Params: { id: string } }>('/api/credentials/apps/:id', (request, reply) => {
+    const viewer = viewerOf(request, deps)
+    if (viewer === undefined || viewer.via !== 'session') return fail(reply, 401, 'not_signed_in')
+    if (!deleteApp(db, viewer.account.id, request.params.id)) return fail(reply, 404, 'not_found')
+
+    return { ok: true }
   })
 
   app.delete<{ Params: { id: string } }>('/api/credentials/passkeys/:id', (request, reply) => {

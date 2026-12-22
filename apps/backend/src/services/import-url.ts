@@ -185,7 +185,21 @@ export const publicUrl = async (raw: string): Promise<URL | undefined> => {
   }
 }
 
-type Check = (raw: string) => Promise<URL | undefined>
+const capped = async (response: Response, limit: number): Promise<Buffer | undefined> => {
+  if (Number(response.headers.get('content-length') ?? 0) > limit || response.body === null) return undefined
+
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for await (const chunk of response.body) {
+    total += chunk.byteLength
+    if (total > limit) return undefined
+    chunks.push(chunk)
+  }
+
+  return Buffer.concat(chunks)
+}
+
+export type Check = (raw: string) => Promise<URL | undefined>
 
 const download = async (
   deps: Pick<Deps, 'fetch'>,
@@ -209,12 +223,21 @@ const download = async (
     }
     if (!response.ok) return undefined
 
-    const bytes = Buffer.from(await response.arrayBuffer())
-
-    return bytes.length > limit ? undefined : bytes
+    return await capped(response, limit)
   } catch {
     return undefined
   }
+}
+
+export const fetchPublic = async (
+  deps: Pick<Deps, 'fetch'>,
+  raw: string,
+  limit: number,
+  check: Check = publicUrl,
+): Promise<Buffer | undefined> => {
+  const url = await check(raw)
+
+  return url === undefined ? undefined : download(deps, url, limit, check)
 }
 
 export const pageText = (html: string): string =>

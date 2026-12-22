@@ -272,3 +272,41 @@ export const sourceSnapshot = sqliteTable('source_snapshot', {
   html: text('html').notNull(),
   extracted: text('extracted').notNull(),
 })
+
+export const oauthClient = sqliteTable('oauth_client', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  redirect_uris: text('redirect_uris').notNull(),
+  created_at: text('created_at').notNull(),
+})
+
+export const oauthCode = sqliteTable('oauth_code', {
+  code_hash: text('code_hash').primaryKey(),
+  client_id: text('client_id').notNull(),
+  client_name: text('client_name').notNull(),
+  account_id: text('account_id')
+    .notNull()
+    .references(() => account.id, { onDelete: 'cascade' }),
+  redirect_uri: text('redirect_uri').notNull(),
+  code_challenge: text('code_challenge').notNull(),
+  expires_at: text('expires_at').notNull(),
+})
+
+export const oauthGrant = sqliteTable(
+  'oauth_grant',
+  {
+    id: text('id').primaryKey(),
+    account_id: text('account_id')
+      .notNull()
+      .references(() => account.id, { onDelete: 'cascade' }),
+    client_id: text('client_id').notNull(),
+    client_name: text('client_name').notNull(),
+    access_hash: text('access_hash').notNull().unique(),
+    access_expires_at: text('access_expires_at').notNull(),
+    refresh_hash: text('refresh_hash').notNull().unique(),
+    refresh_expires_at: text('refresh_expires_at').notNull(),
+    created_at: text('created_at').notNull(),
+    last_used_at: text('last_used_at'),
+  },
+  (table) => [index('oauth_grant_account_idx').on(table.account_id)],
+)

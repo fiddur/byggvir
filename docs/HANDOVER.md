@@ -121,5 +121,9 @@ domain and let the proxy redirect the old domain to it.
 
 ## For AI assistants
 
-MCP endpoint: `https://<domain>/mcp` (streamable HTTP). Reading needs no sign-in. For writing, Fredrik
-creates an access token under Settings in the app; it is sent as `Authorization: Bearer byg_…`.
+MCP endpoint: `https://<domain>/mcp` (streamable HTTP). An assistant that supports MCP sign-in opens a
+Byggvir page where Fredrik signs in with his passkey or Google and approves it. The proxy must pass
+`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` and `/oauth/*` through to
+the container untouched, and must not strip the `WWW-Authenticate` response header. For clients that cannot
+sign in, Fredrik creates an access token under Settings; it is sent as `Authorization: Bearer byg_…`.
+`https://<domain>/mcp/public` reads public recipes without sign-in.

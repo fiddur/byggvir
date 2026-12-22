@@ -10,12 +10,23 @@ import { fail, sameOrigin, viewerOf } from './http.ts'
 import { registerMcp } from './mcp.ts'
 import { registerApiRoutes } from './routes/api.ts'
 import { registerAuthRoutes } from './routes/auth.ts'
+import { registerOauthRoutes } from './routes/oauth.ts'
 import { registerPublicRoutes } from './routes/public.ts'
 
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
+const TOKEN_ONLY = new Set(['/mcp', '/mcp/public', '/oauth/token', '/oauth/register', '/oauth/revoke'])
+
 export const buildApp = (deps: Deps, { logger = false }: { logger?: boolean } = {}) => {
   const app = Fastify({ logger, trustProxy: true, bodyLimit: 2_000_000 })
+
+  app.addContentTypeParser(
+    'application/x-www-form-urlencoded',
+    { parseAs: 'string', bodyLimit: 100_000 },
+    (_request, body, done) => {
+      done(null, Object.fromEntries(new URLSearchParams(String(body))))
+    },
+  )
 
   void app.register(multipart, { limits: { fileSize: 30_000_000, files: 1 } })
 
@@ -23,7 +34,12 @@ export const buildApp = (deps: Deps, { logger = false }: { logger?: boolean } = 
     void reply.header('x-content-type-options', 'nosniff').header('referrer-policy', 'same-origin')
 
     const cookieAuthed = request.headers.authorization === undefined
-    if (UNSAFE.has(request.method) && request.url !== '/mcp' && cookieAuthed && !sameOrigin(request, deps)) {
+    if (
+      UNSAFE.has(request.method) &&
+      !TOKEN_ONLY.has(request.url.split('?')[0] ?? '') &&
+      cookieAuthed &&
+      !sameOrigin(request, deps)
+    ) {
       void fail(reply, 403, 'cross_origin')
 
       return
@@ -53,6 +69,7 @@ export const buildApp = (deps: Deps, { logger = false }: { logger?: boolean } = 
   app.get('/api/health', () => ({ ok: true, build: process.env.BUILD_SHA ?? 'dev' }))
 
   registerAuthRoutes(app, deps)
+  registerOauthRoutes(app, deps)
   registerApiRoutes(app, deps)
   registerMcp(app, deps)
   registerPublicRoutes(app, deps)

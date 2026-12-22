@@ -32,9 +32,9 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Sign in with a passkey or with Google. There are no passwords. New people are let in with invite links.
 - A REST API and an MCP server over the same functions, so an AI assistant can search, import and edit.
 - Installable as an app (PWA); pages that have been viewed work offline.
+- A logo for the front page can be uploaded under Settings.
 
-Not built yet: nutrition from Livsmedelsverket, choosing how units are shown, sign-in for MCP without a
-token, shopping list and meal plan (planned as separate tools that read the structured data), comments and
+Not built yet: nutrition from Livsmedelsverket, choosing how units are shown, shopping list and meal plan (planned as separate tools that read the structured data), comments and
 ratings from visitors.
 
 ## Run it
@@ -68,9 +68,17 @@ Stop the container and copy the directory, or copy it while running after
 
 ## API and MCP
 
-The MCP server is at `<PUBLIC_URL>/mcp` (streamable HTTP). Reading public recipes needs no sign-in. To let
-an assistant write, create an access token under Settings in the app and give it as a bearer token:
-`Authorization: Bearer byg_…`. The same token works for the REST API under `/api`.
+The MCP server is at `<PUBLIC_URL>/mcp` (streamable HTTP). Add that address in an AI assistant that
+supports MCP sign-in and it opens a Byggvir page where you sign in with your passkey or Google and approve
+the assistant. Connected assistants are listed under Settings, where access can be removed. This is
+standard MCP authorization: OAuth 2.1 with PKCE, discovery documents under `/.well-known/`, Client ID
+Metadata Documents and dynamic client registration. Access tokens last an hour and are renewed with a
+refresh token.
+
+For scripts and clients that cannot sign in, create an access token under Settings and send it as
+`Authorization: Bearer byg_…`. That token also works for the REST API under `/api`.
+
+`<PUBLIC_URL>/mcp/public` is the same server without sign-in, limited to reading public recipes.
 
 MCP tools: `search_recipes`, `get_recipe`, `list_categories`, `list_tags`, `create_recipe`,
 `update_recipe`, `delete_recipe`, `create_variation`, `rate_recipe`, `import_recipe_from_url`,
