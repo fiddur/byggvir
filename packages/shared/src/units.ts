@@ -73,7 +73,7 @@ const glyphs: Record<string, number> = {
   '⅛': 1 / 8,
 }
 
-const NUMBER = String.raw`(?:\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\s*[½⅓⅔¼¾⅛])?|\d+\/\d+|[½⅓⅔¼¾⅛])`
+export const NUMBER = String.raw`(?:\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\s*[½⅓⅔¼¾⅛])?|\d+\/\d+|[½⅓⅔¼¾⅛])`
 const AMOUNT = new RegExp(
   String.raw`^(?:ca\.?\s+|about\s+)?(${NUMBER})(?:\s*(?:-|–|—|to|till)\s*(${NUMBER}))?\s*`,
   'i',

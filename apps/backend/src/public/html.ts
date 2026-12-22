@@ -33,13 +33,15 @@ export const html = (strings: TemplateStringsArray, ...values: Value[]): Html =>
   ),
 })
 
-export const paragraphs = (text: string): Html =>
+export const lines = (text: string): Html => raw(escape(text).replaceAll('\n', '<br>'))
+
+export const paragraphs = (text: string, inline: (block: string) => Html = lines): Html =>
   raw(
     text
       .split(/\n\s*\n/)
       .map((block) => block.trim())
       .filter((block) => block !== '')
-      .map((block) => `<p>${escape(block).replaceAll('\n', '<br>')}</p>`)
+      .map((block) => `<p>${inline(block).html}</p>`)
       .join(''),
   )
 

@@ -36,7 +36,11 @@ export const stepInputSchema = z
   .object({
     id: id.optional(),
     text: longText.min(1),
-    minutes: minutes.optional(),
+    minutes: minutes
+      .optional()
+      .describe(
+        'Length of the timer for a step whose text states no time. A time in the text, such as "20 minuter", becomes a timer by itself and is used instead',
+      ),
     ingredient_ids: z
       .array(id)
       .max(200)

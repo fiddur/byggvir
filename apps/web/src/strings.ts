@@ -54,7 +54,7 @@ const sv = {
   measures_disagree: 'Vikt och volym verkar inte stämma överens. Kontrollera:',
   measures_usual: 'brukar vara',
   steps: 'Gör så här',
-  steps_help: 'En tom rad mellan varje steg.',
+  steps_help: 'En tom rad mellan varje steg. Tider som "20 minuter" blir timrar på receptsidan.',
   overview: 'Översikt',
   overview_help:
     'En tabell överst på receptsidan som visar vad som blandas med vad. Ge varje steg en kort text och kryssa för vad som går in i det. Steg utan text visas inte i tabellen.',
@@ -226,7 +226,7 @@ const en: Record<Key, string> = {
   measures_disagree: 'Weight and volume do not seem to match. Please check:',
   measures_usual: 'is usually',
   steps: 'Method',
-  steps_help: 'An empty line between steps.',
+  steps_help: 'An empty line between steps. Times such as "20 minutes" become timers on the recipe page.',
   overview: 'Overview',
   overview_help:
     'A table at the top of the recipe page that shows what is mixed with what. Give each step a short text and tick what goes into it. Steps without a text are left out of the table.',
