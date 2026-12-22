@@ -93,9 +93,6 @@ export const Home = ({ say }: Shared) => {
             </a>
             {recipe.is_draft ? <span class="pill">{say('draft')}</span> : null}
             {recipe.is_public ? null : <span class="pill">{say('hidden')}</span>}
-            <a class="button" href={`/app/r/${recipe.id}`} aria-label={`${say('edit')} ${recipe.title}`}>
-              {say('edit')}
-            </a>
           </li>
         ))}
       </ul>
