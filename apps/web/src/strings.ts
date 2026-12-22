@@ -95,7 +95,8 @@ const sv = {
   choose_logo: 'Välj logotyp',
   remove_logo: 'Ta bort logotyp',
   icon: 'Ikon',
-  icon_help: 'Används som favicon, i sidhuvudet och som appikon. Tom genomskinlig kant beskärs bort.',
+  icon_help:
+    'Används som favicon, i sidhuvudet och som appikon. Tom genomskinlig kant beskärs bort, och appikonen får egen marginal.',
   choose_icon: 'Välj ikon',
   remove_icon: 'Ta bort ikon',
   apps_help: 'AI-assistenter ansluter med MCP och loggar in med din passkey eller Google. MCP-adress:',
@@ -241,7 +242,8 @@ const en: Record<Key, string> = {
   choose_logo: 'Choose logo',
   remove_logo: 'Remove logo',
   icon: 'Icon',
-  icon_help: 'Used as favicon, in the page header and as app icon. Empty transparent edges are cropped away.',
+  icon_help:
+    'Used as favicon, in the page header and as app icon. Empty transparent edges are cropped away, and the app icon gets its own margin.',
   choose_icon: 'Choose icon',
   remove_icon: 'Remove icon',
   apps_help: 'AI assistants connect over MCP and sign in with your passkey or Google. MCP address:',

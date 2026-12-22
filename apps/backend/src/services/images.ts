@@ -106,6 +106,44 @@ export const storeIcon = async ({ config }: Pick<Deps, 'config'>, bytes: Buffer)
   }
 }
 
+const SAFE_RADIUS = 0.39
+const APPLE_SHARE = 0.8
+
+const farthestFromCentre = async (motif: Buffer): Promise<number> => {
+  const { data, info } = await sharp(motif)
+    .ensureAlpha()
+    .extractChannel(3)
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+
+  return data.reduce((farthest, alpha, index) => {
+    if (alpha < 16) return farthest
+    const x = (index % info.width) + 0.5 - info.width / 2
+    const y = Math.floor(index / info.width) + 0.5 - info.height / 2
+
+    return Math.max(farthest, Math.hypot(x, y) / info.width)
+  }, 0)
+}
+
+export const iconWithMargin = async (
+  motif: Buffer,
+  size: number,
+  mask: 'circle' | 'rounded',
+): Promise<Buffer> => {
+  const farthest = mask === 'circle' ? await farthestFromCentre(motif) : 0
+  const share = mask === 'circle' ? Math.min(1, SAFE_RADIUS / Math.max(farthest, SAFE_RADIUS)) : APPLE_SHARE
+  const input = await sharp(motif)
+    .resize(Math.round(size * share))
+    .png()
+    .toBuffer()
+
+  return sharp({ create: { width: size, height: size, channels: 3, background: '#ffffff' } })
+    .composite([{ input }])
+    .removeAlpha()
+    .png()
+    .toBuffer()
+}
+
 export const removeIcon = async ({ config }: Pick<Deps, 'config'>): Promise<void> => {
   await unlink(iconPath(config.data_dir)).catch(() => undefined)
 }
