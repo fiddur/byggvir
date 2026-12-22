@@ -1,0 +1,32 @@
+{
+  "name": "byggvir-backend",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.ts",
+    "dev": "node --watch src/server.ts",
+    "test": "vitest run",
+    "check": "tsc --noEmit && oxlint -c ../../.oxlintrc.json --type-aware",
+    "fix": "oxfmt . && oxlint -c ../../.oxlintrc.json --fix",
+    "db:generate": "drizzle-kit generate",
+    "import:tandoor": "node src/cli/import-tandoor.ts"
+  },
+  "dependencies": {
+    "@byggvir/shared": "workspace:*",
+    "@fastify/multipart": "^10.1.0",
+    "@fastify/static": "^11.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "@simplewebauthn/server": "^14.0.2",
+    "drizzle-orm": "1.0.0-rc.5-5935859",
+    "fastify": "^5.12.4",
+    "sharp": "^0.35.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "drizzle-kit": "1.0.0-rc.5-5935859",
+    "vitest": "^5"
+  }
+}

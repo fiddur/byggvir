@@ -1,0 +1,283 @@
+import type { FastifyInstance } from 'fastify'
+
+import { categoryInputSchema, recipeInputSchema, recipePatchSchema } from '@byggvir/shared/schemas'
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
+import { z } from 'zod'
+
+import type { Deps } from './deps.ts'
+import type { Viewer } from './http.ts'
+
+import { viewerOf } from './http.ts'
+import { storeImage } from './services/images.ts'
+import { importFromUrl, publicUrl } from './services/import-url.ts'
+import {
+  createRecipe,
+  createVariation,
+  deleteRecipe,
+  getRecipe,
+  listRecipes,
+  listTags,
+  rateRecipe,
+  setRecipeImage,
+  updateRecipe,
+} from './services/recipes.ts'
+import { createCategory, listCategories } from './services/site.ts'
+
+const reading = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+const writing = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+
+const answer = (value: unknown) => ({
+  content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
+})
+const refuse = (message: string) => ({ content: [{ type: 'text' as const, text: message }], isError: true })
+
+const SIGN_IN =
+  'This needs an editor. Create an API token in Byggvir under Settings and send it as "Authorization: Bearer <token>".'
+
+export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServer => {
+  const { db, config } = deps
+  const editor = viewer !== undefined
+  const server = new McpServer({ name: 'byggvir', version: '0.1.0' })
+  const linked = <Value extends { slug: string }>(recipe: Value) => ({
+    ...recipe,
+    url: `${config.public_url}/r/${recipe.slug}`,
+  })
+
+  server.registerTool(
+    'search_recipes',
+    {
+      description:
+        'List recipes, newest first, optionally filtered by free text, category slug or tag slug. Without a token only public recipes are returned. The same as GET /api/recipes.',
+      inputSchema: {
+        q: z
+          .string()
+          .max(100)
+          .optional()
+          .describe('Words to look for in title, description, ingredients and tags'),
+        category: z.string().optional().describe('Category slug'),
+        tag: z.string().optional().describe('Tag slug'),
+        limit: z.number().int().min(1).max(500).optional(),
+      },
+      annotations: reading,
+    },
+    ({ q, category, tag, limit }) =>
+      answer(
+        listRecipes(db, {
+          editor,
+          ...(q === undefined ? {} : { q }),
+          ...(category === undefined ? {} : { category_slug: category }),
+          ...(tag === undefined ? {} : { tag_slug: tag }),
+          ...(limit === undefined ? {} : { limit }),
+        }).map(linked),
+      ),
+  )
+
+  server.registerTool(
+    'get_recipe',
+    {
+      description:
+        'One whole recipe by id or slug: ingredients as structured rows, steps, categories, tags, base recipe and variations. The same as GET /api/recipes/:id.',
+      inputSchema: { id: z.string().optional(), slug: z.string().optional() },
+      annotations: reading,
+    },
+    ({ id, slug }) => {
+      const found = getRecipe(db, {
+        ...(id === undefined ? {} : { id }),
+        ...(slug === undefined ? {} : { slug }),
+        editor,
+        ...(viewer === undefined ? {} : { account_id: viewer.account.id }),
+      })
+
+      return found === undefined ? refuse('No such recipe.') : answer(linked(found))
+    },
+  )
+
+  server.registerTool(
+    'list_categories',
+    {
+      description: 'All categories with their slugs. The same as GET /api/categories.',
+      annotations: reading,
+    },
+    () => answer(listCategories(db)),
+  )
+
+  server.registerTool(
+    'list_tags',
+    {
+      description: 'All tags with how many recipes carry each. The same as GET /api/tags.',
+      annotations: reading,
+    },
+    () => answer(listTags(db, editor)),
+  )
+
+  server.registerTool(
+    'create_recipe',
+    {
+      description:
+        'Create a recipe. Ingredients are lines of text such as "2 dl vetemjöl, siktat"; amount, unit and food are parsed from the line unless given. A line starting with # is a section heading. Categories and tags are given by name and created when missing. The same as POST /api/recipes.',
+      inputSchema: recipeInputSchema.shape,
+      annotations: writing,
+    },
+    (input) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      return answer(linked(createRecipe(deps, recipeInputSchema.parse(input), viewer.account.id)))
+    },
+  )
+
+  server.registerTool(
+    'update_recipe',
+    {
+      description:
+        'Change a recipe. Only the fields given are changed. When ingredients or steps are given they replace the whole list: send every row, with its id to keep an existing row. The same as PATCH /api/recipes/:id.',
+      inputSchema: { id: z.string(), ...recipePatchSchema.shape },
+      annotations: { ...writing, idempotentHint: true },
+    },
+    ({ id, ...patch }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      const changed = updateRecipe(deps, id, recipePatchSchema.parse(patch), viewer.account.id)
+
+      return changed === undefined ? refuse('No such recipe.') : answer(linked(changed))
+    },
+  )
+
+  server.registerTool(
+    'delete_recipe',
+    {
+      description:
+        'Remove a recipe from the collection. It is kept in the database and can be restored. The same as DELETE /api/recipes/:id.',
+      inputSchema: { id: z.string() },
+      annotations: { ...writing, destructiveHint: true, idempotentHint: true },
+    },
+    ({ id }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      return deleteRecipe(deps, id) ? answer({ ok: true }) : refuse('No such recipe.')
+    },
+  )
+
+  server.registerTool(
+    'create_variation',
+    {
+      description:
+        'Start a variation of a recipe: a draft copy that points at its base, with every ingredient and step linked to the row it came from. Change it with update_recipe. The same as POST /api/recipes/:id/variations.',
+      inputSchema: { base_id: z.string(), title: z.string().min(1).max(200) },
+      annotations: writing,
+    },
+    ({ base_id, title }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      const made = createVariation(deps, base_id, title, viewer.account.id)
+
+      return made === undefined ? refuse('No such recipe.') : answer(linked(made))
+    },
+  )
+
+  server.registerTool(
+    'rate_recipe',
+    {
+      description:
+        'Set your rating of a recipe from 1 to 5, or null to remove it. The same as PUT /api/recipes/:id/rating.',
+      inputSchema: { id: z.string(), score: z.number().int().min(1).max(5).nullable() },
+      annotations: { ...writing, idempotentHint: true },
+    },
+    ({ id, score }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      return rateRecipe(deps, id, viewer.account.id, score) ? answer({ ok: true }) : refuse('No such recipe.')
+    },
+  )
+
+  server.registerTool(
+    'import_recipe_from_url',
+    {
+      description:
+        'Fetch a recipe page from the Byggvir server and save it as a draft with a full copy of the page and its picture. Use this first for any recipe URL, also for sites that refuse AI agents. When the page carries schema.org Recipe data (structured: true) the draft is already filled in. Either way the answer includes page_text, the readable text of the page: compare it with the draft and repair it with update_recipe (ingredient sections, step breaks, servings, a translated or tidied title). The source is credited from source_url. The same as POST /api/import/url.',
+      inputSchema: { url: z.url() },
+      annotations: { ...writing, openWorldHint: true },
+    },
+    async ({ url }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      const imported = await importFromUrl(deps, url, viewer.account.id)
+
+      return 'error' in imported
+        ? refuse('The page could not be fetched from the server.')
+        : answer({ ...imported, recipe: linked(imported.recipe) })
+    },
+  )
+
+  server.registerTool(
+    'set_recipe_image_from_url',
+    {
+      description:
+        'Fetch a picture from a URL, store a JPEG copy without location data, and make it the picture of a recipe.',
+      inputSchema: { id: z.string(), url: z.url() },
+      annotations: { ...writing, idempotentHint: true, openWorldHint: true },
+    },
+    async ({ id, url }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      const checked = await publicUrl(url)
+      if (checked === undefined) return refuse('That address cannot be fetched.')
+
+      try {
+        const response = await deps.fetch(checked, { signal: AbortSignal.timeout(20_000) })
+        const image_id = response.ok
+          ? await storeImage(deps, Buffer.from(await response.arrayBuffer()), viewer.account.id)
+          : undefined
+        if (image_id === undefined) return refuse('The picture could not be read.')
+
+        return setRecipeImage(deps, id, image_id) ? answer({ image_id }) : refuse('No such recipe.')
+      } catch {
+        return refuse('The picture could not be fetched.')
+      }
+    },
+  )
+
+  server.registerTool(
+    'create_category',
+    {
+      description: 'Create a category. The same as POST /api/categories.',
+      inputSchema: categoryInputSchema.shape,
+      annotations: writing,
+    },
+    (input) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      return answer(createCategory(db, categoryInputSchema.parse(input)))
+    },
+  )
+
+  return server
+}
+
+export const registerMcp = (app: FastifyInstance, deps: Deps): void => {
+  app.post('/mcp', async (request, reply) => {
+    if (request.headers.authorization !== undefined && viewerOf(request, deps) === undefined) {
+      return reply.code(401).header('www-authenticate', 'Bearer').send({ error: 'invalid_token' })
+    }
+
+    const viewer = viewerOf(request, deps)
+    const server = buildMcpServer(deps, viewer?.via === 'token' ? viewer : undefined)
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+      enableJsonResponse: true,
+    })
+
+    reply.hijack()
+    reply.raw.on('close', () => {
+      void transport.close()
+      void server.close()
+    })
+
+    await server.connect(transport)
+    await transport.handleRequest(request.raw, reply.raw, request.body)
+  })
+
+  const unsupported = { jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null }
+  app.get('/mcp', (_request, reply) => reply.code(405).header('allow', 'POST').send(unsupported))
+  app.delete('/mcp', (_request, reply) => reply.code(405).header('allow', 'POST').send(unsupported))
+}

@@ -1,0 +1,88 @@
+import type { Account } from '@byggvir/shared'
+import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { z } from 'zod'
+
+import type { Deps } from './deps.ts'
+
+import { accountForApiToken, accountOf } from './services/accounts.ts'
+
+export const SESSION_COOKIE = 'byggvir_session'
+
+export const readCookie = (header: string | undefined, name: string): string | undefined =>
+  header
+    ?.split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`))
+    ?.slice(name.length + 1)
+
+export const cookie = (name: string, value: string, maxAge: number, secure: boolean): string =>
+  [
+    `${name}=${value}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${maxAge}`,
+    ...(secure ? ['Secure'] : []),
+  ].join('; ')
+
+export const signIn = (reply: FastifyReply, deps: Deps, accountId: string): void => {
+  void reply.header(
+    'set-cookie',
+    cookie(
+      SESSION_COOKIE,
+      deps.sessions.issue(accountId),
+      deps.config.session_ttl_seconds,
+      deps.config.secure_cookies,
+    ),
+  )
+}
+
+export const signOut = (reply: FastifyReply, deps: Deps): void => {
+  void reply.header('set-cookie', cookie(SESSION_COOKIE, '', 0, deps.config.secure_cookies))
+}
+
+export interface Viewer {
+  account: Account
+  via: 'session' | 'token'
+}
+
+const resolved = new WeakMap<FastifyRequest, Viewer | undefined>()
+
+const read = (request: FastifyRequest, deps: Deps): Viewer | undefined => {
+  const bearer = /^Bearer\s+(.+)$/i.exec(request.headers.authorization ?? '')?.[1]
+  if (bearer !== undefined) {
+    const account = accountForApiToken(deps, bearer)
+
+    return account === undefined ? undefined : { account, via: 'token' }
+  }
+
+  const token = readCookie(request.headers.cookie, SESSION_COOKIE)
+  const payload = token === undefined ? undefined : deps.sessions.read(token)
+  const account = payload === undefined ? undefined : accountOf(deps.db, payload.account_id)
+
+  return account === undefined ? undefined : { account, via: 'session' }
+}
+
+export const viewerOf = (request: FastifyRequest, deps: Deps): Viewer | undefined => {
+  if (!resolved.has(request)) resolved.set(request, read(request, deps))
+
+  return resolved.get(request)
+}
+
+export const sameOrigin = (request: FastifyRequest, deps: Deps): boolean => {
+  const origin = request.headers.origin
+
+  return origin === undefined || origin === new URL(deps.config.public_url).origin
+}
+
+export const fail = (reply: FastifyReply, status: number, error: string): FastifyReply =>
+  reply.code(status).send({ error })
+
+export const bodyOf = <Schema extends z.ZodType>(
+  schema: Schema,
+  request: FastifyRequest,
+): z.output<Schema> | undefined => {
+  const parsed = schema.safeParse(request.body)
+
+  return parsed.success ? parsed.data : undefined
+}

@@ -1,0 +1,446 @@
+import type { Category, Ingredient, Recipe, Step } from '@byggvir/shared'
+import type { IngredientInput, RecipeInput, StepInput } from '@byggvir/shared/schemas'
+
+import { useLocation } from 'preact-iso'
+import { useEffect, useState } from 'preact/hooks'
+
+import type { Shared } from '../main.tsx'
+
+import { api } from '../api.ts'
+import { shrunk } from '../image.ts'
+import { errorText } from '../strings.ts'
+
+interface Draft {
+  title: string
+  description: string
+  servings: string
+  servings_text: string
+  prep_minutes: string
+  cook_minutes: string
+  source_name: string
+  source_url: string
+  ingredients: string
+  steps: string
+  tags: string
+  categories: string[]
+  is_public: boolean
+  is_draft: boolean
+}
+
+const blank: Draft = {
+  title: '',
+  description: '',
+  servings: '4',
+  servings_text: '',
+  prep_minutes: '',
+  cook_minutes: '',
+  source_name: '',
+  source_url: '',
+  ingredients: '',
+  steps: '',
+  tags: '',
+  categories: [],
+  is_public: true,
+  is_draft: false,
+}
+
+const lineOf = (row: Ingredient): string => (row.is_header ? `# ${row.food ?? row.text}` : row.text)
+
+const draftOf = (recipe: Recipe): Draft => ({
+  title: recipe.title,
+  description: recipe.description,
+  servings: recipe.servings === null ? '' : String(recipe.servings),
+  servings_text: recipe.servings_text ?? '',
+  prep_minutes: recipe.prep_minutes === null ? '' : String(recipe.prep_minutes),
+  cook_minutes: recipe.cook_minutes === null ? '' : String(recipe.cook_minutes),
+  source_name: recipe.source_name ?? '',
+  source_url: recipe.source_url ?? '',
+  ingredients: recipe.ingredients.map(lineOf).join('\n'),
+  steps: recipe.steps.map((row) => row.text).join('\n\n'),
+  tags: recipe.tags.map((tag) => tag.name).join(', '),
+  categories: recipe.categories.map((category) => category.name),
+  is_public: recipe.is_public,
+  is_draft: recipe.is_draft,
+})
+
+const numberOrNull = (text: string): number | null => {
+  const value = Number(text.replace(',', '.'))
+
+  return text.trim() === '' || !Number.isFinite(value) ? null : value
+}
+
+const textOrNull = (text: string): string | null => (text.trim() === '' ? null : text.trim())
+
+export const ingredientRows = (text: string, loaded: Ingredient[]): IngredientInput[] => {
+  const free = [...loaded]
+
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+    .map((line) => {
+      const at = free.findIndex((row) => lineOf(row) === line)
+      const [kept] = at === -1 ? [] : free.splice(at, 1)
+      if (kept === undefined) return { text: line }
+
+      return {
+        id: kept.id,
+        text: kept.text,
+        amount: kept.amount,
+        amount_max: kept.amount_max,
+        unit: kept.unit,
+        food: kept.food,
+        note: kept.note,
+        is_header: kept.is_header,
+        base_ingredient_id: kept.base_ingredient_id,
+        sub_recipe_id: kept.sub_recipe_id,
+      }
+    })
+}
+
+export const stepRows = (text: string, loaded: Step[]): StepInput[] => {
+  const free = [...loaded]
+
+  return text
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter((block) => block !== '')
+    .map((block) => {
+      const at = free.findIndex((row) => row.text.trim() === block)
+      const [kept] = at === -1 ? [] : free.splice(at, 1)
+
+      return kept === undefined
+        ? { text: block }
+        : { id: kept.id, text: block, minutes: kept.minutes, base_step_id: kept.base_step_id }
+    })
+}
+
+const inputOf = (draft: Draft, loaded: Recipe | undefined): RecipeInput => ({
+  title: draft.title.trim(),
+  description: draft.description.trim(),
+  servings: numberOrNull(draft.servings),
+  servings_text: textOrNull(draft.servings_text),
+  prep_minutes: numberOrNull(draft.prep_minutes),
+  cook_minutes: numberOrNull(draft.cook_minutes),
+  source_name: textOrNull(draft.source_name),
+  source_url: textOrNull(draft.source_url),
+  is_public: draft.is_public,
+  is_draft: draft.is_draft,
+  categories: draft.categories,
+  tags: draft.tags
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter((tag) => tag !== ''),
+  ingredients: ingredientRows(draft.ingredients, loaded?.ingredients ?? []),
+  steps: stepRows(draft.steps, loaded?.steps ?? []),
+})
+
+export const Editor = ({ say, id }: Shared & { id?: string }) => {
+  const { route } = useLocation()
+  const [loaded, setLoaded] = useState<Recipe>()
+  const [draft, setDraft] = useState<Draft>(blank)
+  const [categories, setCategories] = useState<Category[]>([])
+  const [newCategory, setNewCategory] = useState('')
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [failure, setFailure] = useState<unknown>()
+
+  const take = (recipe: Recipe) => {
+    setLoaded(recipe)
+    setDraft(draftOf(recipe))
+  }
+
+  useEffect(() => {
+    void api
+      .get<{ categories: Category[] }>('/api/categories')
+      .then((answer) => setCategories(answer.categories))
+    if (id !== undefined) void api.get<Recipe>(`/api/recipes/${id}`).then(take).catch(setFailure)
+  }, [id])
+
+  const set = <Key extends keyof Draft>(key: Key, value: Draft[Key]) => {
+    setStatus('idle')
+    setDraft((current) => ({ ...current, [key]: value }))
+  }
+
+  const field = (
+    key:
+      | 'title'
+      | 'servings'
+      | 'servings_text'
+      | 'prep_minutes'
+      | 'cook_minutes'
+      | 'source_name'
+      | 'source_url'
+      | 'tags',
+    label: string,
+    mode: 'text' | 'decimal' | 'numeric' | 'url' = 'text',
+  ) => (
+    <label>
+      {label}
+      <input
+        type="text"
+        inputMode={mode}
+        value={draft[key]}
+        onInput={(event) => set(key, event.currentTarget.value)}
+      />
+    </label>
+  )
+
+  const save = async () => {
+    setStatus('saving')
+    setFailure(undefined)
+    try {
+      const body = inputOf(draft, loaded)
+      if (loaded === undefined) {
+        const made = await api.post<Recipe>('/api/recipes', body)
+        route(`/app/r/${made.id}`, true)
+      } else {
+        take(await api.patch<Recipe>(`/api/recipes/${loaded.id}`, body))
+        setStatus('saved')
+      }
+    } catch (caught) {
+      setFailure(caught)
+      setStatus('idle')
+    }
+  }
+
+  const acting = (action: () => Promise<unknown>) => () => {
+    setFailure(undefined)
+    void action().catch(setFailure)
+  }
+
+  const upload = async (file: File) => {
+    if (loaded === undefined) return
+
+    const form = new FormData()
+    form.append('file', await shrunk(file), 'image.jpg')
+    await api.put(`/api/recipes/${loaded.id}/image`, form)
+    setLoaded(await api.get<Recipe>(`/api/recipes/${loaded.id}`))
+  }
+
+  const rate = async (score: number) => {
+    if (loaded === undefined) return
+
+    const next = loaded.my_rating === score ? null : score
+    await api.put(`/api/recipes/${loaded.id}/rating`, { score: next })
+    setLoaded({ ...loaded, my_rating: next })
+  }
+
+  const vary = async () => {
+    const title = loaded === undefined ? null : prompt(say('variation_title'), `${loaded.title} – `)
+    if (loaded === undefined || title === null || title.trim() === '') return
+
+    const made = await api.post<Recipe>(`/api/recipes/${loaded.id}/variations`, { title })
+    route(`/app/r/${made.id}`)
+  }
+
+  const remove = async () => {
+    if (loaded === undefined || !confirm(say('confirm_delete'))) return
+
+    await api.delete(`/api/recipes/${loaded.id}`)
+    route('/app/')
+  }
+
+  const names = [...new Set([...categories.map((category) => category.name), ...draft.categories])]
+
+  return (
+    <form
+      class="stack"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void save()
+      }}
+    >
+      {new URLSearchParams(location.search).has('unstructured') ? (
+        <p class="banner">{say('import_unstructured')}</p>
+      ) : null}
+      {loaded?.base == null ? null : (
+        <p class="help">
+          {say('variation_of')} <a href={`/app/r/${loaded.base.id}`}>{loaded.base.title}</a>
+        </p>
+      )}
+      {field('title', say('title'))}
+      <label>
+        {say('description')}
+        <textarea
+          value={draft.description}
+          onInput={(event) => set('description', event.currentTarget.value)}
+        />
+      </label>
+      <div class="form-grid">
+        {field('servings', say('servings'), 'decimal')}
+        {field('servings_text', say('servings_text'))}
+        {field('prep_minutes', say('prep_minutes'), 'numeric')}
+        {field('cook_minutes', say('cook_minutes'), 'numeric')}
+      </div>
+      <div class="editor-columns">
+        <label>
+          {say('ingredients')}
+          <textarea
+            class="tall"
+            value={draft.ingredients}
+            onInput={(event) => set('ingredients', event.currentTarget.value)}
+          />
+          <span class="help">{say('ingredients_help')}</span>
+        </label>
+        <label>
+          {say('steps')}
+          <textarea
+            class="tall"
+            value={draft.steps}
+            onInput={(event) => set('steps', event.currentTarget.value)}
+          />
+          <span class="help">{say('steps_help')}</span>
+        </label>
+      </div>
+      <div class="panel stack">
+        <div class="bar">
+          {names.map((name) => (
+            <label class="check" key={name}>
+              <input
+                type="checkbox"
+                checked={draft.categories.includes(name)}
+                onChange={(event) =>
+                  set(
+                    'categories',
+                    event.currentTarget.checked
+                      ? [...draft.categories, name]
+                      : draft.categories.filter((held) => held !== name),
+                  )
+                }
+              />
+              {name}
+            </label>
+          ))}
+        </div>
+        <div class="bar">
+          <input
+            type="text"
+            style="width: 14rem"
+            placeholder={say('new_category')}
+            aria-label={say('new_category')}
+            value={newCategory}
+            onInput={(event) => setNewCategory(event.currentTarget.value)}
+          />
+          <button
+            type="button"
+            disabled={newCategory.trim() === ''}
+            onClick={() => {
+              set('categories', [...new Set([...draft.categories, newCategory.trim()])])
+              setNewCategory('')
+            }}
+          >
+            {say('add')}
+          </button>
+        </div>
+        <label>
+          {say('tags')}
+          <input type="text" value={draft.tags} onInput={(event) => set('tags', event.currentTarget.value)} />
+          <span class="help">{say('tags_help')}</span>
+        </label>
+      </div>
+      <div class="form-grid">
+        {field('source_name', say('source_name'))}
+        {field('source_url', say('source_url'), 'url')}
+      </div>
+      <div class="bar">
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={draft.is_public}
+            onChange={(event) => set('is_public', event.currentTarget.checked)}
+          />
+          {say('is_public')}
+        </label>
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={draft.is_draft}
+            onChange={(event) => set('is_draft', event.currentTarget.checked)}
+          />
+          {say('is_draft')}
+        </label>
+      </div>
+      <div class="bar">
+        <button type="submit" class="primary" disabled={status === 'saving' || draft.title.trim() === ''}>
+          {say('save')}
+        </button>
+        {status === 'saved' ? <span class="ok">{say('saved')}</span> : null}
+        {loaded === undefined ? null : (
+          <a class="button" href={`/r/${loaded.slug}`}>
+            {say('view')}
+          </a>
+        )}
+        {loaded === undefined ? null : (
+          <button type="button" class="danger" onClick={acting(remove)}>
+            {say('delete')}
+          </button>
+        )}
+      </div>
+      {failure === undefined ? null : <p class="error">{errorText(say, failure)}</p>}
+      {loaded === undefined ? null : (
+        <div class="editor-columns">
+          <div class="panel stack">
+            <strong>{say('image')}</strong>
+            {loaded.image_id === null ? null : (
+              <img class="preview" src={`/img/${loaded.image_id}-thumb.jpg`} alt="" />
+            )}
+            <div class="bar">
+              <label class="button">
+                {say('choose_image')}
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(event) => {
+                    const [file] = event.currentTarget.files ?? []
+                    if (file !== undefined) acting(() => upload(file))()
+                  }}
+                />
+              </label>
+              {loaded.image_id === null ? null : (
+                <button
+                  type="button"
+                  onClick={acting(async () => {
+                    await api.delete(`/api/recipes/${loaded.id}/image`)
+                    setLoaded({ ...loaded, image_id: null })
+                  })}
+                >
+                  {say('remove_image')}
+                </button>
+              )}
+            </div>
+          </div>
+          <div class="panel stack">
+            <div class="bar rate">
+              <strong>{say('my_rating')}</strong>
+              {[1, 2, 3, 4, 5].map((score) => (
+                <button
+                  type="button"
+                  key={score}
+                  class={(loaded.my_rating ?? 0) >= score ? '' : 'off'}
+                  aria-label={`${score}`}
+                  onClick={acting(() => rate(score))}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+            <strong>{say('variations')}</strong>
+            <ul class="list">
+              {loaded.variations.map((entry) => (
+                <li key={entry.id}>
+                  <a href={`/app/r/${entry.id}`}>{entry.title}</a>
+                </li>
+              ))}
+            </ul>
+            <div>
+              <button type="button" onClick={acting(vary)}>
+                {say('new_variation')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </form>
+  )
+}

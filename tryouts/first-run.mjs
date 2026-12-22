@@ -1,0 +1,166 @@
+import { spawn } from 'node:child_process'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
+const { chromium } = createRequire(import.meta.url)('playwright')
+
+const port = 3222
+const base = `http://localhost:${port}`
+const dataDir = mkdtempSync(path.join(tmpdir(), 'byggvir-tryout-'))
+const shots = process.env.SHOTS ?? dataDir
+const root = path.join(import.meta.dirname, '..')
+
+const server = spawn('node', ['apps/backend/src/server.ts'], {
+  cwd: root,
+  env: { ...process.env, DATA_DIR: dataDir, PORT: String(port), PUBLIC_URL: base },
+  stdio: 'ignore',
+})
+
+const waitFor = async (check) => {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    try {
+      if (await check()) return
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  throw new Error('Timed out waiting')
+}
+
+const expect = (held, message) => {
+  if (!held) throw new Error(`Tryout failed: ${message}`)
+  console.info(`ok  ${message}`)
+}
+
+try {
+  await waitFor(async () => (await fetch(`${base}/api/me`)).ok)
+  const token = readFileSync(path.join(dataDir, 'setup-token'), 'utf8').trim()
+
+  const browser = await chromium.launch()
+  const context = await browser.newContext({ locale: 'sv-SE', viewport: { width: 1100, height: 900 } })
+  const page = await context.newPage()
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('WebAuthn.enable')
+  await cdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  })
+
+  await page.goto(`${base}/app/join?token=wrong`)
+  await page.getByText('Länken gäller inte längre').waitFor()
+  expect(true, 'a wrong setup token is refused')
+
+  await page.goto(`${base}/app/join?token=${token}`)
+  await page.getByLabel('Ditt namn').fill('Fredrik')
+  await page.getByRole('button', { name: 'Skapa passkey' }).click()
+  await page.getByRole('link', { name: 'Nytt recept' }).waitFor()
+  expect(true, 'the first account is created with a passkey and signed in')
+
+  await page.getByRole('link', { name: 'Nytt recept' }).click()
+  await page.getByLabel('Titel').fill('Surdegsbröd med råg')
+  await page.getByLabel('Beskrivning').fill('Ett saftigt bröd som håller länge.')
+  await page.getByLabel('Portioner', { exact: true }).fill('2')
+  await page.getByLabel('Enhet för portioner').fill('bröd')
+  await page
+    .getByLabel('Ingredienser')
+    .fill('# Fördeg\n2 dl rågsurdeg\n3 dl vatten, ljummet\n# Bortgörning\n500 g rågmjöl\n1½ msk salt\n2 ägg')
+  await page
+    .getByLabel('Gör så här')
+    .fill('Blanda fördegen och låt stå över natten.\n\nArbeta in resten och grädda i 200 grader.')
+  await page.getByPlaceholder('Ny kategori').fill('Bröd')
+  await page.getByRole('button', { name: 'Lägg till' }).click()
+  await page.getByLabel('Taggar').fill('surdeg, råg')
+  await page.getByRole('button', { name: 'Spara' }).click()
+  await page.waitForURL(/\/app\/r\//)
+  await page
+    .getByRole('button', { name: 'Välj bild' })
+    .waitFor({ state: 'attached' })
+    .catch(() => {})
+  expect(true, 'a recipe is saved from the editor')
+
+  const sharp = createRequire(path.join(root, 'apps/backend/package.json'))('sharp')
+  const picture = await sharp({ create: { width: 1800, height: 1200, channels: 3, background: '#b5793a' } })
+    .jpeg()
+    .toBuffer()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'bread.jpg', mimeType: 'image/jpeg', buffer: picture })
+  await page.locator('img.preview').waitFor()
+  expect(true, 'a picture is uploaded')
+
+  await page.getByRole('button', { name: '4', exact: true }).click()
+  page.once('dialog', (dialog) => void dialog.accept('Surdegsbröd med vört'))
+  await page.getByRole('button', { name: 'Ny variation' }).click()
+  await page.getByText('Variation av').waitFor()
+  expect(
+    (await page.getByLabel('Titel').inputValue()) === 'Surdegsbröd med vört',
+    'a variation opens as a copy that names its base',
+  )
+  await page.getByLabel('Publik').check()
+  await page.getByLabel('Utkast').uncheck()
+  await page.getByRole('button', { name: 'Spara' }).click()
+  await page.getByText('Sparat').waitFor()
+
+  await page.goto(`${base}/r/surdegsbrod-med-rag`)
+  await page.screenshot({ path: path.join(shots, 'recipe.png'), fullPage: true })
+  expect((await page.locator('.qty').nth(2).textContent()) === '500 g', 'the public page shows the amounts')
+  await page.getByRole('button', { name: 'Fler' }).click()
+  expect((await page.locator('.qty').nth(2).textContent()) === '750 g', 'one more loaf scales 500 g to 750 g')
+  expect((await page.locator('.qty').nth(3).textContent()) === '2¼ msk', 'and 1½ msk to 2¼ msk')
+  expect(
+    (await page.getByRole('link', { name: 'Surdegsbröd med vört' }).count()) === 1,
+    'the base page lists its variation',
+  )
+
+  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+  expect(
+    ld['@type'] === 'Recipe' && ld.recipeIngredient.length === 5 && ld.recipeInstructions.length === 2,
+    'the page carries schema.org Recipe data',
+  )
+  expect(ld.aggregateRating?.ratingValue === 4, 'the rating is in the structured data')
+
+  await page.goto(`${base}/`)
+  await page.screenshot({ path: path.join(shots, 'front.png'), fullPage: true })
+  expect(
+    (await page.locator('.row h2').first().textContent()) === 'Bröd',
+    'the front page has a row for the category',
+  )
+
+  await context.clearCookies()
+  const anonymous = await context.newPage()
+  await anonymous.emulateMedia({ colorScheme: 'dark' })
+  await anonymous.goto(`${base}/r/surdegsbrod-med-rag`)
+  await anonymous.screenshot({ path: path.join(shots, 'recipe-dark.png'), fullPage: true })
+  expect(
+    (await anonymous.getByRole('link', { name: 'Redigera' }).count()) === 0,
+    'a visitor sees no edit link',
+  )
+  expect(
+    (await fetch(`${base}/r/surdegsbrod-med-rag.json`).then((r) => r.json())).ingredients[1].unit === 'dl',
+    'the .json address gives structured rows',
+  )
+
+  await page.goto(`${base}/app/`)
+  await page.getByRole('button', { name: 'Logga in med passkey' }).click()
+  await page.getByRole('link', { name: 'Nytt recept' }).waitFor()
+  expect(true, 'signing in again with the passkey works')
+  await page.screenshot({ path: path.join(shots, 'app.png'), fullPage: true })
+  await page.goto(
+    `${base}/app/r/${(await fetch(`${base}/api/recipes`).then((r) => r.json())).recipes.at(-1).id}`,
+  )
+  await page.getByLabel('Titel').waitFor()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: path.join(shots, 'editor.png'), fullPage: true })
+
+  await browser.close()
+  console.info(`Screenshots in ${shots}`)
+} finally {
+  server.kill()
+}

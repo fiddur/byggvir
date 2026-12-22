@@ -1,0 +1,122 @@
+import { recipeInputSchema, recipePatchSchema } from '@byggvir/shared/schemas'
+import { describe, expect, it } from 'vitest'
+
+import { account } from '../db/schema.ts'
+import { testDeps } from '../testing/harness.ts'
+import {
+  createRecipe,
+  createVariation,
+  deleteRecipe,
+  getRecipe,
+  listRecipes,
+  rateRecipe,
+  recipeIdForOldSlug,
+  updateRecipe,
+} from './recipes.ts'
+
+const bread = (extra: Record<string, unknown> = {}) =>
+  recipeInputSchema.parse({
+    title: 'Surdegsbröd med råg',
+    servings: 2,
+    servings_text: 'bröd',
+    is_public: true,
+    categories: ['Bröd'],
+    tags: ['surdeg'],
+    ingredients: [{ text: '# Fördeg' }, { text: '2 dl rågsurdeg' }, { text: '500 g rågmjöl' }],
+    steps: [{ text: 'Blanda.' }, { text: 'Grädda.' }],
+    ...extra,
+  })
+
+const person = (deps: ReturnType<typeof testDeps>, id: string): string => {
+  deps.db
+    .insert(account)
+    .values({ id, name: id, email: null, role: 'editor', created_at: deps.now().toISOString() })
+    .run()
+
+  return id
+}
+
+describe('recipes', () => {
+  it('stores a recipe with parsed ingredient rows', () => {
+    const deps = testDeps()
+    const made = createRecipe(deps, bread(), null)
+
+    expect(made.slug).toBe('surdegsbrod-med-rag')
+    expect(made.ingredients.map((row) => [row.is_header, row.amount, row.unit, row.food])).toEqual([
+      [true, null, null, 'Fördeg'],
+      [false, 2, 'dl', 'rågsurdeg'],
+      [false, 500, 'g', 'rågmjöl'],
+    ])
+    expect(made.categories.map((entry) => entry.name)).toEqual(['Bröd'])
+  })
+
+  it('keeps every field a patch does not mention', () => {
+    const deps = testDeps()
+    const made = createRecipe(deps, bread(), null)
+
+    updateRecipe(deps, made.id, recipePatchSchema.parse({ description: 'Saftigt.' }))
+    const after = getRecipe(deps.db, { id: made.id, editor: true })
+
+    expect(after?.description).toBe('Saftigt.')
+    expect(after?.is_public).toBe(true)
+    expect(after?.servings).toBe(2)
+    expect(after?.ingredients).toHaveLength(3)
+    expect(after?.tags.map((entry) => entry.name)).toEqual(['surdeg'])
+  })
+
+  it('redirects the old slug after a rename', () => {
+    const deps = testDeps()
+    const made = createRecipe(deps, bread(), null)
+
+    updateRecipe(deps, made.id, recipePatchSchema.parse({ title: 'Rågbröd' }))
+
+    expect(getRecipe(deps.db, { id: made.id, editor: true })?.slug).toBe('ragbrod')
+    expect(recipeIdForOldSlug(deps.db, 'surdegsbrod-med-rag')).toBe(made.id)
+  })
+
+  it('hides drafts, private and deleted recipes from visitors', () => {
+    const deps = testDeps()
+    const open = createRecipe(deps, bread(), null)
+    createRecipe(deps, bread({ title: 'Utkast', is_draft: true }), null)
+    createRecipe(deps, bread({ title: 'Privat', is_public: false }), null)
+
+    expect(listRecipes(deps.db, { editor: false }).map((entry) => entry.title)).toEqual([
+      'Surdegsbröd med råg',
+    ])
+    expect(listRecipes(deps.db, { editor: true })).toHaveLength(3)
+
+    deleteRecipe(deps, open.id)
+    expect(listRecipes(deps.db, { editor: false })).toHaveLength(0)
+    expect(getRecipe(deps.db, { slug: open.slug, editor: false })).toBeUndefined()
+  })
+
+  it('makes a variation that points back at its base rows', () => {
+    const deps = testDeps()
+    const owner = person(deps, 'owner')
+    const base = createRecipe(deps, bread(), owner)
+    const variation = createVariation(deps, base.id, 'Surdegsbröd med vört', owner)
+
+    expect(variation?.variant_of).toBe(base.id)
+    expect(variation?.base?.title).toBe(base.title)
+    expect(variation?.ingredients.map((row) => row.base_ingredient_id)).toEqual(
+      base.ingredients.map((row) => row.id),
+    )
+    expect(getRecipe(deps.db, { id: base.id, editor: true })?.variations.map((entry) => entry.title)).toEqual(
+      ['Surdegsbröd med vört'],
+    )
+  })
+
+  it('averages ratings', () => {
+    const deps = testDeps()
+    const one = person(deps, 'one')
+    const two = person(deps, 'two')
+    const made = createRecipe(deps, bread(), one)
+
+    rateRecipe(deps, made.id, one, 5)
+    rateRecipe(deps, made.id, two, 4)
+
+    const after = getRecipe(deps.db, { id: made.id, editor: true })
+    expect(after?.rating).toBeCloseTo(4.5)
+    expect(after?.rating_count).toBe(2)
+  })
+})

@@ -1,0 +1,328 @@
+import type { Category, Lang, Named, Recipe, RecipeSummary } from '@byggvir/shared'
+import type { SiteSettings } from '@byggvir/shared/schemas'
+
+import { formatMinutes, formatQuantity, t } from '@byggvir/shared'
+
+import type { Html } from './html.ts'
+
+import { html, paragraphs, raw, scriptJson } from './html.ts'
+import { recipeJsonLd } from './jsonld.ts'
+
+export interface PageContext {
+  lang: Lang
+  site: SiteSettings
+  base: string
+  source_url: string
+  signed_in: boolean
+  assets_version: string
+}
+
+interface Head {
+  title: string
+  description?: string
+  path: string
+  image?: string
+  extra?: Html
+}
+
+const layout = (context: PageContext, head: Head, body: Html): string => {
+  const { lang, site, base } = context
+  const title = head.title === site.site_name ? head.title : `${head.title} · ${site.site_name}`
+
+  return html`<!doctype html>
+    <html lang="${lang}">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>${title}</title>
+        ${head.description === undefined || head.description === '' ? '' : html`<meta name="description" content="${head.description.slice(0, 300)}" />`}
+        <link rel="canonical" href="${base}${head.path}" />
+        <meta property="og:title" content="${head.title}" />
+        <meta property="og:site_name" content="${site.site_name}" />
+        <meta property="og:url" content="${base}${head.path}" />
+        ${head.image === undefined ? '' : html`<meta property="og:image" content="${head.image}" />`}
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/icon-192.png" />
+        <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="${site.site_name}" />
+        <link rel="stylesheet" href="/site.css?v=${context.assets_version}" />
+        ${head.extra}
+      </head>
+      <body>
+        <header class="top">
+          <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28" />${site.site_name}</a>
+          <form class="search" action="/search" role="search">
+            <input
+              type="search"
+              name="q"
+              placeholder="${t(lang, 'search_placeholder')}"
+              aria-label="${t(lang, 'search')}"
+            />
+          </form>
+          <a class="quiet" href="/app/">${context.signed_in ? t(lang, 'edit') : t(lang, 'sign_in')}</a>
+        </header>
+        <main>${body}</main>
+        <footer class="foot">
+          <span
+            >${t(lang, 'built_with')} <a href="${context.source_url}">Byggvir</a> (${t(lang, 'source_code')},
+            AGPL)</span
+          >
+          <span
+            ><a href="?lang=sv" rel="nofollow">Svenska</a> ·
+            <a href="?lang=en" rel="nofollow">English</a></span
+          >
+        </footer>
+        <script type="module" src="/assets/public.js?v=${context.assets_version}"></script>
+      </body>
+    </html>`.html
+}
+
+const stars = (lang: Lang, rating: number | null, count: number): Html | '' =>
+  rating === null
+    ? ''
+    : html`<span
+        class="stars"
+        title="${rating.toFixed(1)} / 5 (${count} ${t(lang, 'ratings')})"
+        aria-label="${t(lang, 'rating')} ${rating.toFixed(1)} / 5"
+        >${'★'.repeat(Math.round(rating))}<span class="dim">${'★'.repeat(5 - Math.round(rating))}</span></span
+      >`
+
+const card = (lang: Lang, recipe: RecipeSummary): Html =>
+  html`<a class="card" href="/r/${recipe.slug}">
+    ${
+      recipe.image_id === null
+        ? html`<div class="thumb empty" aria-hidden="true"></div>`
+        : html`<img
+            class="thumb"
+            src="/img/${recipe.image_id}-thumb.jpg"
+            alt=""
+            loading="lazy"
+            width="480"
+            height="360"
+          />`
+    }
+    <span class="card-title">${recipe.title}</span>
+    ${stars(lang, recipe.rating, recipe.rating_count)}
+    ${recipe.is_public && !recipe.is_draft ? '' : html`<span class="badge">${recipe.is_draft ? t(lang, 'draft') : '🔒'}</span>`}
+  </a>`
+
+const chips = (prefix: string, entries: Named[]): Html | '' =>
+  entries.length === 0
+    ? ''
+    : html`<span class="chips"
+        >${entries.map((entry) => html`<a class="chip" href="${prefix}${entry.slug}">${entry.name}</a>`)}</span
+      >`
+
+export interface FrontRow {
+  category: Category
+  recipes: RecipeSummary[]
+}
+
+export const frontPage = (
+  context: PageContext,
+  rows: FrontRow[],
+  latest: RecipeSummary[],
+  tags: Named[],
+): string => {
+  const { lang, site } = context
+
+  return layout(
+    context,
+    { title: site.site_name, description: site.intro, path: '/' },
+    html`${site.intro.trim() === '' ? '' : html`<section class="intro">${paragraphs(site.intro)}</section>`}
+    ${latest.length === 0 ? html`<p class="empty-note">${t(lang, 'empty_site')}</p>` : ''}
+    ${rows.map(
+      (row) =>
+        html`<section class="row">
+          <h2><a href="/c/${row.category.slug}">${row.category.name}</a></h2>
+          <div class="strip">${row.recipes.map((recipe) => card(lang, recipe))}</div>
+        </section>`,
+    )}
+    ${
+      latest.length === 0
+        ? ''
+        : html`<section class="row">
+            <h2><a href="/recipes">${t(lang, 'latest')}</a></h2>
+            <div class="strip">${latest.map((recipe) => card(lang, recipe))}</div>
+          </section>`
+    }
+    ${
+      tags.length === 0
+        ? ''
+        : html`<section class="row">
+            <h2>${t(lang, 'tags')}</h2>
+            ${chips('/t/', tags)}
+          </section>`
+    }`,
+  )
+}
+
+export const listPage = (
+  context: PageContext,
+  {
+    title,
+    description,
+    path,
+    recipes,
+    query,
+  }: { title: string; description?: string; path: string; recipes: RecipeSummary[]; query?: string },
+): string =>
+  layout(
+    context,
+    { title, path, ...(description === undefined ? {} : { description }) },
+    html`<h1>${title}</h1>
+      ${description === undefined || description === '' ? '' : html`<section class="intro">${paragraphs(description)}</section>`}
+      ${
+        query === undefined
+          ? ''
+          : html`<form class="search wide" action="/search" role="search">
+              <input
+                type="search"
+                name="q"
+                value="${query}"
+                placeholder="${t(context.lang, 'search_placeholder')}"
+                aria-label="${t(context.lang, 'search')}"
+              />
+            </form>`
+      }
+      ${
+        recipes.length === 0
+          ? html`<p class="empty-note">${t(context.lang, 'no_results')}</p>`
+          : html`<div class="grid">${recipes.map((recipe) => card(context.lang, recipe))}</div>`
+      }`,
+  )
+
+const quantity = (lang: Lang, row: Recipe['ingredients'][number]): Html | '' =>
+  row.amount === null
+    ? ''
+    : html`<span
+        class="qty"
+        data-amount="${row.amount}"
+        data-max="${row.amount_max ?? ''}"
+        data-unit="${row.unit ?? ''}"
+        >${formatQuantity(row, 1, lang)}</span
+      > `
+
+const ingredientRows = (lang: Lang, recipe: Recipe, subRecipes: Map<string, string>): Html =>
+  html`${recipe.ingredients.map((row) => {
+    if (row.is_header) return html`<li class="section">${row.food ?? row.text}</li>`
+
+    const sub = row.sub_recipe_id === null ? undefined : subRecipes.get(row.sub_recipe_id)
+    const name = row.food ?? (row.amount === null ? row.text : '')
+
+    return html`<li>
+      ${quantity(lang, row)}${sub === undefined ? name : html`<a href="/r/${sub}">${name}</a>`}${row.note === null ? '' : html`<span class="note">, ${row.note}</span>`}
+    </li>`
+  })}`
+
+const servingsControl = (lang: Lang, recipe: Recipe): Html => {
+  const base = recipe.servings ?? 1
+  const label =
+    recipe.servings === null ? t(lang, 'multiplier') : (recipe.servings_text ?? t(lang, 'servings'))
+
+  return html`<div
+    class="servings"
+    data-base="${base}"
+    data-multiplier="${recipe.servings === null ? '1' : ''}"
+    data-lang="${lang}"
+  >
+    <button type="button" data-step="-1" aria-label="${t(lang, 'fewer')}">−</button>
+    <output aria-live="polite">${recipe.servings === null ? '×1' : String(base)}</output>
+    <button type="button" data-step="1" aria-label="${t(lang, 'more')}">+</button>
+    <span class="servings-label">${label}</span>
+  </div>`
+}
+
+const times = (lang: Lang, recipe: Recipe): Html | '' =>
+  recipe.prep_minutes === null && recipe.cook_minutes === null
+    ? ''
+    : html`<span class="times">
+        ${recipe.prep_minutes === null ? '' : html`<span>${t(lang, 'prep_time')} ${formatMinutes(recipe.prep_minutes, lang)}</span>`}
+        ${recipe.cook_minutes === null ? '' : html`<span>${t(lang, 'cook_time')} ${formatMinutes(recipe.cook_minutes, lang)}</span>`}
+      </span>`
+
+const sourceLine = (lang: Lang, recipe: Recipe): Html | '' => {
+  if (recipe.source_url === null && recipe.source_name === null) return ''
+
+  const name = recipe.source_name ?? recipe.source_url ?? ''
+  const safe = recipe.source_url !== null && /^https?:\/\//i.test(recipe.source_url)
+
+  return html`<p class="source">
+    ${t(lang, 'source')}: ${safe ? html`<a href="${recipe.source_url}" rel="noopener">${name}</a>` : name}
+  </p>`
+}
+
+export const recipePage = (context: PageContext, recipe: Recipe, subRecipes: Map<string, string>): string => {
+  const { lang, base, site } = context
+  const hidden = !recipe.is_public || recipe.is_draft
+
+  return layout(
+    context,
+    {
+      title: recipe.title,
+      description: recipe.description,
+      path: `/r/${recipe.slug}`,
+      ...(recipe.image_id === null ? {} : { image: `${base}/img/${recipe.image_id}.jpg` }),
+      extra: html`<meta property="og:type" content="article" />
+        ${hidden ? html`<meta name="robots" content="noindex" />` : ''}
+        <link rel="alternate" type="application/json" href="/r/${recipe.slug}.json" />
+        <script
+          type="application/ld+json"
+        >${scriptJson(recipeJsonLd(recipe, base, site.site_name, lang))}</script>`,
+    },
+    html`<article class="recipe">
+      ${hidden ? html`<p class="banner">${recipe.is_draft ? `${t(lang, 'draft')}. ` : ''}${t(lang, 'not_public')}</p>` : ''}
+      <h1>${recipe.title}</h1>
+      ${recipe.base === null ? '' : html`<p class="variant-of">${t(lang, 'variation_of')} <a href="/r/${recipe.base.slug}">${recipe.base.title}</a></p>`}
+      <div class="meta">
+        ${stars(lang, recipe.rating, recipe.rating_count)} ${times(lang, recipe)}
+        ${chips('/c/', recipe.categories)}
+        ${context.signed_in ? html`<a class="chip edit" href="/app/r/${recipe.id}">${t(lang, 'edit')}</a>` : ''}
+      </div>
+      ${
+        recipe.image_id === null
+          ? ''
+          : html`<img class="hero" src="/img/${recipe.image_id}.jpg" alt="${recipe.title}" />`
+      }
+      ${recipe.description === '' ? '' : html`<section class="intro">${paragraphs(recipe.description)}</section>`}
+      <div class="columns">
+        <section class="ingredients">
+          <h2>${t(lang, 'ingredients')}</h2>
+          ${servingsControl(lang, recipe)}
+          <ul>
+            ${ingredientRows(lang, recipe, subRecipes)}
+          </ul>
+        </section>
+        <section class="steps">
+          <h2>${t(lang, 'steps')}</h2>
+          <ol>
+            ${recipe.steps.map((row, index) => html`<li id="steg-${index + 1}">${paragraphs(row.text)}</li>`)}
+          </ol>
+        </section>
+      </div>
+      ${
+        recipe.variations.length === 0
+          ? ''
+          : html`<section class="variations">
+              <h2>${t(lang, 'variations')}</h2>
+              <ul>
+                ${recipe.variations.map((entry) => html`<li><a href="/r/${entry.slug}">${entry.title}</a></li>`)}
+              </ul>
+            </section>`
+      }
+      ${chips('/t/', recipe.tags)} ${sourceLine(lang, recipe)}
+    </article>`,
+  )
+}
+
+export const notFoundPage = (context: PageContext, path: string): string =>
+  layout(
+    context,
+    { title: t(context.lang, 'not_found'), path, extra: raw('<meta name="robots" content="noindex" />') },
+    html`<h1>${t(context.lang, 'not_found')}</h1>
+      <p>${t(context.lang, 'not_found_text')}</p>
+      <p><a href="/">${t(context.lang, 'home')}</a></p>`,
+  )

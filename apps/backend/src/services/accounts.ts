@@ -1,0 +1,220 @@
+import type { Account, Credentials, InviteInfo } from '@byggvir/shared'
+import type { Role } from '@byggvir/shared/schemas'
+
+import { and, asc, desc, eq, gt, isNull, sql } from 'drizzle-orm'
+
+import type { Database, Transaction } from '../db/client.ts'
+import type { Deps } from '../deps.ts'
+
+import { account, apiToken, identity, invite, passkey } from '../db/schema.ts'
+import { digestOf, mintToken, newId } from '../tokens.ts'
+
+const INVITE_DAYS = 14
+
+export const accountCount = (db: Database | Transaction): number =>
+  db
+    .select({ count: sql<number>`count(*)` })
+    .from(account)
+    .get()?.count ?? 0
+
+export const accountOf = (db: Database, id: string): Account | undefined =>
+  db.select().from(account).where(eq(account.id, id)).get()
+
+export const listAccounts = (db: Database): Account[] =>
+  db.select().from(account).orderBy(asc(account.created_at)).all()
+
+export interface Opening {
+  role: Role
+  token_hash: string | null
+}
+
+export const openingByHash = (
+  { db, now }: Pick<Deps, 'db' | 'now'>,
+  tokenHash: string | null,
+): Opening | undefined => {
+  if (tokenHash === null) return accountCount(db) === 0 ? { role: 'admin', token_hash: null } : undefined
+
+  return db
+    .select({ role: invite.role, token_hash: invite.token_hash })
+    .from(invite)
+    .where(
+      and(
+        eq(invite.token_hash, tokenHash),
+        isNull(invite.used_at),
+        gt(invite.expires_at, now().toISOString()),
+      ),
+    )
+    .get()
+}
+
+export const openingFor = (deps: Pick<Deps, 'db' | 'config' | 'now'>, token: string): Opening | undefined => {
+  if (accountCount(deps.db) === 0) {
+    return token === deps.config.setup_token ? { role: 'admin', token_hash: null } : undefined
+  }
+
+  return openingByHash(deps, digestOf(token))
+}
+
+export const createAccount = (
+  tx: Database | Transaction,
+  { name, email, opening, at }: { name: string; email: string | null; opening: Opening; at: string },
+): string | undefined => {
+  if (opening.token_hash === null && accountCount(tx) > 0) return undefined
+
+  const id = newId()
+  tx.insert(account).values({ id, name, email, role: opening.role, created_at: at }).run()
+
+  if (opening.token_hash !== null) {
+    const spent = tx
+      .update(invite)
+      .set({ used_at: at, used_by: id })
+      .where(and(eq(invite.token_hash, opening.token_hash), isNull(invite.used_at)))
+      .run()
+    if (spent.changes === 0) throw new Error('Invite was used while the account was being created')
+  }
+
+  return id
+}
+
+export const createInvite = (
+  { db, now }: Pick<Deps, 'db' | 'now'>,
+  { role, note, created_by }: { role: Role; note: string; created_by: string },
+): { token: string; invite: InviteInfo } => {
+  const { token, token_hash } = mintToken()
+  const at = now()
+  const row = {
+    id: newId(),
+    role,
+    note,
+    created_at: at.toISOString(),
+    expires_at: new Date(at.getTime() + INVITE_DAYS * 86_400_000).toISOString(),
+    used_at: null,
+  }
+  db.insert(invite)
+    .values({ ...row, token_hash, created_by })
+    .run()
+
+  return { token, invite: row }
+}
+
+export const listInvites = (db: Database): InviteInfo[] =>
+  db
+    .select({
+      id: invite.id,
+      role: invite.role,
+      note: invite.note,
+      created_at: invite.created_at,
+      expires_at: invite.expires_at,
+      used_at: invite.used_at,
+    })
+    .from(invite)
+    .orderBy(desc(invite.created_at))
+    .all()
+
+export const deleteInvite = (db: Database, id: string): boolean =>
+  db.delete(invite).where(eq(invite.id, id)).run().changes > 0
+
+export const deleteAccount = (db: Database, id: string): boolean => {
+  const target = accountOf(db, id)
+  if (target === undefined) return false
+
+  const admins = db
+    .select({ count: sql<number>`count(*)` })
+    .from(account)
+    .where(eq(account.role, 'admin'))
+    .get()
+  if (target.role === 'admin' && (admins?.count ?? 0) <= 1) return false
+
+  return db.delete(account).where(eq(account.id, id)).run().changes > 0
+}
+
+export const credentialsOf = (db: Database, accountId: string): Credentials => ({
+  passkeys: db
+    .select({ id: passkey.id, name: passkey.name, created_at: passkey.created_at })
+    .from(passkey)
+    .where(eq(passkey.account_id, accountId))
+    .orderBy(asc(passkey.created_at))
+    .all(),
+  google_linked:
+    db
+      .select({ subject: identity.subject })
+      .from(identity)
+      .where(and(eq(identity.account_id, accountId), eq(identity.provider, 'google')))
+      .get() !== undefined,
+  tokens: db
+    .select({
+      id: apiToken.id,
+      name: apiToken.name,
+      created_at: apiToken.created_at,
+      last_used_at: apiToken.last_used_at,
+    })
+    .from(apiToken)
+    .where(eq(apiToken.account_id, accountId))
+    .orderBy(asc(apiToken.created_at))
+    .all(),
+})
+
+const waysIn = (db: Database, accountId: string): number => {
+  const held = credentialsOf(db, accountId)
+
+  return held.passkeys.length + (held.google_linked ? 1 : 0)
+}
+
+export const deletePasskey = (db: Database, accountId: string, id: string): boolean => {
+  if (waysIn(db, accountId) <= 1) return false
+
+  return (
+    db
+      .delete(passkey)
+      .where(and(eq(passkey.id, id), eq(passkey.account_id, accountId)))
+      .run().changes > 0
+  )
+}
+
+export const unlinkGoogle = (db: Database, accountId: string): boolean => {
+  if (waysIn(db, accountId) <= 1) return false
+
+  return (
+    db
+      .delete(identity)
+      .where(and(eq(identity.account_id, accountId), eq(identity.provider, 'google')))
+      .run().changes > 0
+  )
+}
+
+export const createApiToken = (
+  { db, now }: Pick<Deps, 'db' | 'now'>,
+  accountId: string,
+  name: string,
+): string => {
+  const { token, token_hash } = mintToken()
+  db.insert(apiToken)
+    .values({ id: newId(), account_id: accountId, name, token_hash, created_at: now().toISOString() })
+    .run()
+
+  return `byg_${token}`
+}
+
+export const deleteApiToken = (db: Database, accountId: string, id: string): boolean =>
+  db
+    .delete(apiToken)
+    .where(and(eq(apiToken.id, id), eq(apiToken.account_id, accountId)))
+    .run().changes > 0
+
+export const accountForApiToken = (
+  { db, now }: Pick<Deps, 'db' | 'now'>,
+  bearer: string,
+): Account | undefined => {
+  if (!bearer.startsWith('byg_')) return undefined
+
+  const found = db
+    .select({ id: apiToken.id, account_id: apiToken.account_id })
+    .from(apiToken)
+    .where(eq(apiToken.token_hash, digestOf(bearer.slice(4))))
+    .get()
+  if (found === undefined) return undefined
+
+  db.update(apiToken).set({ last_used_at: now().toISOString() }).where(eq(apiToken.id, found.id)).run()
+
+  return accountOf(db, found.account_id)
+}

@@ -1,0 +1,77 @@
+import type { Recipe } from '@byggvir/shared'
+
+import { formatQuantity } from '@byggvir/shared'
+
+const duration = (minutes: number | null): string | undefined =>
+  minutes === null ? undefined : `PT${minutes}M`
+
+const total = (recipe: Recipe): number | null =>
+  recipe.prep_minutes === null && recipe.cook_minutes === null
+    ? null
+    : (recipe.prep_minutes ?? 0) + (recipe.cook_minutes ?? 0)
+
+export const ingredientLine = (row: Recipe['ingredients'][number]): string => {
+  const quantity = formatQuantity(row, 1, 'sv')
+  const named = [quantity, row.food ?? ''].filter((part) => part !== '').join(' ')
+  const line = row.note === null ? named : `${named}, ${row.note}`
+
+  return line === '' ? row.text : line
+}
+
+export const recipeJsonLd = (
+  recipe: Recipe,
+  base: string,
+  siteName: string,
+  lang: string,
+): Record<string, unknown> => {
+  const url = `${base}/r/${recipe.slug}`
+  const entries = {
+    '@context': 'https://schema.org',
+    '@type': 'Recipe',
+    '@id': url,
+    url,
+    name: recipe.title,
+    description: recipe.description === '' ? undefined : recipe.description,
+    inLanguage: lang,
+    image: recipe.image_id === null ? undefined : [`${base}/img/${recipe.image_id}.jpg`],
+    datePublished: recipe.created_at.slice(0, 10),
+    dateModified: recipe.updated_at.slice(0, 10),
+    publisher: { '@type': 'Organization', name: siteName, url: base },
+    recipeYield:
+      recipe.servings === null
+        ? undefined
+        : [String(recipe.servings), `${recipe.servings} ${recipe.servings_text ?? 'portioner'}`],
+    prepTime: duration(recipe.prep_minutes),
+    cookTime: duration(recipe.cook_minutes),
+    totalTime: duration(total(recipe)),
+    recipeCategory: recipe.categories.length === 0 ? undefined : recipe.categories.map((entry) => entry.name),
+    keywords: recipe.tags.length === 0 ? undefined : recipe.tags.map((entry) => entry.name).join(', '),
+    recipeIngredient: recipe.ingredients.filter((row) => !row.is_header).map(ingredientLine),
+    recipeInstructions: recipe.steps.map((row, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      text: row.text,
+      url: `${url}#steg-${index + 1}`,
+    })),
+    aggregateRating:
+      recipe.rating === null
+        ? undefined
+        : {
+            '@type': 'AggregateRating',
+            ratingValue: Number(recipe.rating.toFixed(1)),
+            ratingCount: recipe.rating_count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+    isBasedOn: [
+      ...(recipe.source_url === null ? [] : [recipe.source_url]),
+      ...(recipe.base === null ? [] : [`${base}/r/${recipe.base.slug}`]),
+    ],
+  }
+
+  return Object.fromEntries(
+    Object.entries(entries).filter(
+      ([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0),
+    ),
+  )
+}
