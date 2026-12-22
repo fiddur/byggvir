@@ -76,7 +76,7 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
               aria-label="${t(lang, 'search')}"
             />
           </form>
-          <a class="quiet" href="/app/">${context.signed_in ? t(lang, 'edit') : t(lang, 'sign_in')}</a>
+          <a class="quiet" href="/app/">${context.signed_in ? t(lang, 'manage') : t(lang, 'sign_in')}</a>
         </header>
         <main>${body}</main>
         <footer class="foot">

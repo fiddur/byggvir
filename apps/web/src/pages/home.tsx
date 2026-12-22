@@ -87,14 +87,14 @@ export const Home = ({ say }: Shared) => {
             ) : (
               <img src={`/img/${recipe.image_id}-thumb.jpg`} alt="" loading="lazy" />
             )}
-            <a class="grow" href={`/app/r/${recipe.id}`}>
+            <a class="grow" href={`/r/${recipe.slug}`}>
               {recipe.title}
               <div class="tagline">{recipe.categories.map((category) => category.name).join(' · ')}</div>
             </a>
             {recipe.is_draft ? <span class="pill">{say('draft')}</span> : null}
             {recipe.is_public ? null : <span class="pill">{say('hidden')}</span>}
-            <a class="quiet" href={`/r/${recipe.slug}`}>
-              {say('view')}
+            <a class="button" href={`/app/r/${recipe.id}`} aria-label={`${say('edit')} ${recipe.title}`}>
+              {say('edit')}
             </a>
           </li>
         ))}

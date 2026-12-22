@@ -255,7 +255,7 @@ export const Editor = ({ say, id }: Shared & { id?: string }) => {
       ) : null}
       {loaded?.base == null ? null : (
         <p class="help">
-          {say('variation_of')} <a href={`/app/r/${loaded.base.id}`}>{loaded.base.title}</a>
+          {say('variation_of')} <a href={`/r/${loaded.base.slug}`}>{loaded.base.title}</a>
         </p>
       )}
       {field('title', say('title'))}
@@ -429,7 +429,7 @@ export const Editor = ({ say, id }: Shared & { id?: string }) => {
             <ul class="list">
               {loaded.variations.map((entry) => (
                 <li key={entry.id}>
-                  <a href={`/app/r/${entry.id}`}>{entry.title}</a>
+                  <a href={`/r/${entry.slug}`}>{entry.title}</a>
                 </li>
               ))}
             </ul>
