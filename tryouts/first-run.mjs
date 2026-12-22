@@ -119,6 +119,41 @@ try {
     'the base page lists its variation',
   )
 
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const hidden = await page.evaluate(async () => {
+    const response = await fetch('/api/recipes', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Mormors hemliga kaka',
+        ingredients: [{ text: '3 dl socker' }],
+        steps: [{ text: 'Blanda och grädda.' }],
+      }),
+    })
+
+    return response.json()
+  })
+  await page.goto(`${base}/r/${hidden.slug}`)
+  await page.getByRole('link', { name: 'Dela' }).click()
+  await page.getByText('Länken är kopierad').waitFor()
+  await page.screenshot({ path: path.join(shots, 'share.png') })
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  const guest = await browser.newContext({ locale: 'sv-SE', viewport: { width: 390, height: 700 } })
+  const visitor = await guest.newPage()
+  expect(
+    (await visitor.goto(`${base}/r/${hidden.slug}`)).status() === 404,
+    'a visitor cannot open a private recipe',
+  )
+  await visitor.goto(link)
+  await visitor.getByRole('heading', { name: 'Mormors hemliga kaka' }).waitFor()
+  await visitor.getByRole('link', { name: 'English' }).click()
+  await visitor.getByText('you were given the link').waitFor()
+  await visitor.screenshot({ path: path.join(shots, 'share-visitor.png') })
+  expect(true, 'but can with the copied share link, in either language')
+  await guest.close()
+  await page.evaluate((id) => fetch(`/api/recipes/${id}`, { method: 'DELETE' }), hidden.id)
+  await page.goto(`${base}/r/surdegsbrod-med-rag`)
+
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
   expect(
     ld['@type'] === 'Recipe' && ld.recipeIngredient.length === 5 && ld.recipeInstructions.length === 2,

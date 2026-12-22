@@ -31,6 +31,8 @@ interface Head {
 const layout = (context: PageContext, head: Head, body: Html): string => {
   const { lang, site, base } = context
   const withLogo = head.front === true && context.logo_url !== null
+  const [, search] = head.path.split('?')
+  const kept = search === undefined ? '' : `${search}&`
   const title = head.title === site.site_name ? head.title : `${head.title} · ${site.site_name}`
 
   return html`<!doctype html>
@@ -83,8 +85,8 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
             AGPL)</span
           >
           <span
-            ><a href="?lang=sv" rel="nofollow">Svenska</a> ·
-            <a href="?lang=en" rel="nofollow">English</a></span
+            ><a href="?${kept}lang=sv" rel="nofollow">Svenska</a> ·
+            <a href="?${kept}lang=en" rel="nofollow">English</a></span
           >
         </footer>
         <script type="module" src="/assets/public.js?v=${context.assets_version}"></script>
@@ -313,7 +315,37 @@ const sourceLine = (lang: Lang, recipe: Recipe): Html | '' => {
   </p>`
 }
 
-export const recipePage = (context: PageContext, recipe: Recipe, subRecipes: Map<string, string>): string => {
+export interface RecipeView {
+  sub_recipes: Map<string, string>
+  query: string
+  share_url: string | null
+}
+
+const shareIcon = raw(
+  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+)
+
+const shareButton = (lang: Lang, url: string, title: string, hidden: boolean): Html => {
+  const label = hidden ? t(lang, 'share_hidden') : t(lang, 'share')
+
+  return html`<span class="sharing"
+    ><a
+      class="share"
+      href="${url}"
+      data-title="${title}"
+      data-copied="${t(lang, 'link_copied')}"
+      title="${label}"
+      aria-label="${label}"
+      >${shareIcon}</a
+    ><span class="share-status" role="status"></span
+  ></span>`
+}
+
+export const recipePage = (
+  context: PageContext,
+  recipe: Recipe,
+  { sub_recipes, query, share_url }: RecipeView,
+): string => {
   const { lang, base, site } = context
   const hidden = !recipe.is_public || recipe.is_draft
 
@@ -322,18 +354,21 @@ export const recipePage = (context: PageContext, recipe: Recipe, subRecipes: Map
     {
       title: recipe.title,
       description: recipe.description,
-      path: `/r/${recipe.slug}`,
+      path: `/r/${recipe.slug}${query}`,
       ...(recipe.image_id === null ? {} : { image: `${base}/img/${recipe.image_id}.jpg` }),
       extra: html`<meta property="og:type" content="article" />
         ${hidden ? html`<meta name="robots" content="noindex" />` : ''}
-        <link rel="alternate" type="application/json" href="/r/${recipe.slug}.json" />
+        <link rel="alternate" type="application/json" href="/r/${recipe.slug}.json${query}" />
         <script
           type="application/ld+json"
         >${scriptJson(recipeJsonLd(recipe, base, site.site_name, lang))}</script>`,
     },
     html`<article class="recipe">
-      ${hidden ? html`<p class="banner">${recipe.is_draft ? `${t(lang, 'draft')}. ` : ''}${t(lang, 'not_public')}</p>` : ''}
-      <h1>${recipe.title}</h1>
+      ${hidden ? html`<p class="banner">${recipe.is_draft ? `${t(lang, 'draft')}. ` : ''}${t(lang, context.signed_in ? 'not_public' : 'shared_with_link')}</p>` : ''}
+      <div class="title-row">
+        <h1>${recipe.title}</h1>
+        ${share_url === null ? '' : shareButton(lang, share_url, recipe.title, hidden)}
+      </div>
       ${recipe.base === null ? '' : html`<p class="variant-of">${t(lang, 'variation_of')} <a href="/r/${recipe.base.slug}">${recipe.base.title}</a></p>`}
       <div class="meta">
         ${stars(lang, recipe.rating, recipe.rating_count)} ${times(lang, recipe)}
@@ -351,7 +386,7 @@ export const recipePage = (context: PageContext, recipe: Recipe, subRecipes: Map
           <h2>${t(lang, 'ingredients')}</h2>
           ${servingsControl(lang, recipe)}
           <ul>
-            ${ingredientRows(lang, recipe, subRecipes)}
+            ${ingredientRows(lang, recipe, sub_recipes)}
           </ul>
         </section>
         <section class="steps">

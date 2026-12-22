@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { buildApp } from './app.ts'
 import { account } from './db/schema.ts'
 import { createApiToken } from './services/accounts.ts'
-import { createRecipe } from './services/recipes.ts'
+import { createRecipe, updateRecipe } from './services/recipes.ts'
+import { shareUrl } from './services/share.ts'
 import { testDeps } from './testing/harness.ts'
 
 const seeded = () => {
@@ -53,6 +54,60 @@ describe('app', () => {
     expect((await app.inject({ url: '/' })).body).not.toContain('Hemlig')
     expect((await app.inject({ url: '/sitemap.xml' })).body).not.toContain('hemlig')
     expect((await app.inject({ url: '/api/recipes' })).body).not.toContain('Hemlig')
+  })
+
+  it('opens a private recipe only for the holder of its own share link', async () => {
+    const deps = testDeps()
+    const make = (title: string, more: Record<string, unknown> = {}) =>
+      createRecipe(deps, recipeInputSchema.parse({ title, ...more }), null)
+    const secret = make('Hemlig sås')
+    const other = make('Hemlig kaka')
+    const variation = make('Hemlig variant', {
+      variant_of: secret.id,
+      ingredients: [{ text: '1 dl sås', sub_recipe_id: other.id }],
+    })
+    make('Hemlig avkomma', { variant_of: secret.id })
+    const app = buildApp(deps)
+    const pathOf = (recipe: typeof secret) => shareUrl(deps, recipe).replace(deps.config.public_url, '')
+    const get = (url: string) => app.inject({ url, headers: { 'accept-language': 'sv' } })
+    const key = pathOf(secret).split('?')[1] ?? ''
+
+    const page = await get(pathOf(secret))
+    expect(page.statusCode).toBe(200)
+    expect(page.headers['x-robots-tag']).toBe('noindex')
+    expect(page.body).toContain('du har fått länken')
+    expect(page.body).toContain(`rel="canonical" href="http://localhost:3000/r/hemlig-sas?${key}"`)
+    expect(page.body).not.toContain('class="share"')
+    expect(page.body).not.toContain('Hemlig variant')
+    expect(page.body).not.toContain('Hemlig avkomma')
+    expect((await get(`/r/hemlig-sas.json?${key}`)).statusCode).toBe(200)
+
+    const nested = await get(pathOf(variation))
+    expect(nested.statusCode).toBe(200)
+    expect(nested.body).not.toContain('hemlig-kaka')
+    expect(nested.body).not.toContain('Hemlig sås')
+
+    expect((await get('/r/hemlig-sas')).statusCode).toBe(404)
+    expect((await get('/r/hemlig-sas?key=')).statusCode).toBe(404)
+    expect((await get(`/r/hemlig-sas?${key}&${key}`)).statusCode).toBe(404)
+    expect((await get(`/r/hemlig-kaka?${key}`)).statusCode).toBe(404)
+    expect((await get(`/recipes?${key}`)).body).not.toContain('Hemlig')
+
+    expect((await get(`${pathOf(secret)}&lang=en`)).headers.location).toBe(pathOf(secret))
+
+    updateRecipe(deps, secret.id, { title: 'Ny sås' })
+    expect((await get(pathOf(secret))).headers.location).toBe(`/r/ny-sas?${key}`)
+    expect((await get('/r/hemlig-sas')).statusCode).toBe(404)
+
+    updateRecipe(deps, secret.id, { is_public: true })
+    expect(shareUrl(deps, { ...secret, slug: 'ny-sas', is_public: true })).not.toContain('key=')
+    expect((await get(`/r/ny-sas?${key}`)).statusCode).toBe(200)
+  })
+
+  it('keeps the language redirect on this site', async () => {
+    const moved = await seeded().inject({ url: '//example.org/?lang=en' })
+
+    expect(moved.headers.location).toBe('/example.org/')
   })
 
   it('repeats recipes per category only when the front page cannot hold them all', async () => {
@@ -135,6 +190,13 @@ describe('app', () => {
     const listed = await app.inject({ url: '/api/recipes', headers: { authorization: `Bearer ${token}` } })
     const [first] = listed.json().recipes
     expect(first.title).toBe('Pannkakor')
+
+    const one = await app.inject({
+      url: `/api/recipes/${first.id}`,
+      headers: { authorization: `Bearer ${token}` },
+    })
+    expect(one.json().share_url).toBe(shareUrl(deps, first))
+    expect((await call('get_recipe', { id: first.id })).body).toContain(shareUrl(deps, first))
 
     await call('update_recipe', { id: first.id, is_public: true, is_draft: false })
     const page = await app.inject({ url: '/r/pannkakor.json' })

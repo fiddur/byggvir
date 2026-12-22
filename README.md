@@ -20,6 +20,9 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   JSON at `/r/<slug>.json`. There is a sitemap and an Atom feed at `/feed.xml`.
 - Portions can be scaled on the recipe page.
 - Recipes can be public or private, and can be drafts. Drafts are shared between everyone who can sign in.
+- A share icon by the title, for people who are signed in, gives the link to a recipe. For a private recipe
+  or a draft the link carries a key, and anyone who has it can read that recipe. Such links do not expire;
+  replacing `session-secret` in the data directory ends all of them and signs everyone out.
 - Variations: a recipe can be a variation of another one (the same bread with wort, or baked another way).
   A variation is a full recipe of its own that remembers which rows it took from its base.
 - Categories, tags, a picture per recipe (phone photos are scaled down and stripped of location data),

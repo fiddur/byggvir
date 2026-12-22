@@ -201,6 +201,7 @@ export interface Lookup {
   id?: string
   slug?: string
   editor: boolean
+  has_link?: boolean
   account_id?: string
 }
 
@@ -209,7 +210,7 @@ export const getRecipe = (db: Reader, lookup: Lookup): Recipe | undefined => {
   const row = db
     .select()
     .from(recipe)
-    .where(and(by, visible(lookup.editor)))
+    .where(and(by, visible(lookup.editor || lookup.has_link === true)))
     .get()
   if (row === undefined) return undefined
 
@@ -245,9 +246,20 @@ export const getRecipe = (db: Reader, lookup: Lookup): Recipe | undefined => {
   }
 }
 
-export const recipeIdForOldSlug = (db: Reader, slug: string): string | undefined =>
+const recipeIdForOldSlug = (db: Reader, slug: string): string | undefined =>
   db.select({ recipe_id: recipeSlug.recipe_id }).from(recipeSlug).where(eq(recipeSlug.slug, slug)).get()
     ?.recipe_id
+
+export const recipeIdForSlug = (db: Reader, slug: string): string | undefined =>
+  db.select({ id: recipe.id }).from(recipe).where(eq(recipe.slug, slug)).get()?.id ??
+  recipeIdForOldSlug(db, slug)
+
+export const visibleSlugs = (db: Reader, ids: string[], editor: boolean): Map<string, string> =>
+  ids.length === 0
+    ? new Map()
+    : new Map(
+        refs(db, and(inArray(recipe.id, ids), visible(editor))).map((row) => [row.id, row.slug] as const),
+      )
 
 export const recipeIdForLegacyRef = (db: Reader, ref: string): string | undefined =>
   db.select({ id: recipe.id }).from(recipe).where(eq(recipe.legacy_ref, ref)).get()?.id

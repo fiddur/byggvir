@@ -1,8 +1,7 @@
-import type { Lang, Recipe } from '@byggvir/shared'
+import type { Lang } from '@byggvir/shared'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { pickLang, t } from '@byggvir/shared'
-import { inArray } from 'drizzle-orm'
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -10,7 +9,6 @@ import sharp from 'sharp'
 import type { Deps } from '../deps.ts'
 import type { PageContext } from '../public/pages.ts'
 
-import { recipe as recipeTable } from '../db/schema.ts'
 import { cookie, readCookie, viewerOf } from '../http.ts'
 import { escape } from '../public/html.ts'
 import { frontPage, listPage, notFoundPage, recipePage } from '../public/pages.ts'
@@ -20,8 +18,10 @@ import {
   listRecipes,
   listTags,
   recipeIdForLegacyRef,
-  recipeIdForOldSlug,
+  recipeIdForSlug,
+  visibleSlugs,
 } from '../services/recipes.ts'
+import { isShareKey, shareKey, shareUrl } from '../services/share.ts'
 import { getSettings, iconVersion, listCategories, logoUrl } from '../services/site.ts'
 
 const staticDir = path.join(import.meta.dirname, '..', 'public', 'static')
@@ -69,9 +69,13 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       (wanted === 'sv' || wanted === 'en') &&
       !request.url.startsWith('/api/')
     ) {
+      const [address = '/', search = ''] = request.url.split('?')
+      const kept = new URLSearchParams(search)
+      kept.delete('lang')
+
       void reply
         .header('set-cookie', cookie(LANG_COOKIE, wanted, YEAR, config.secure_cookies))
-        .redirect(request.url.split('?')[0] ?? '/')
+        .redirect(`${address.replace(/^\/+/, '/')}${kept.size === 0 ? '' : `?${kept}`}`)
 
       return
     }
@@ -162,40 +166,31 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     )
   })
 
-  const subRecipeSlugs = (found: Recipe): Map<string, string> => {
-    const ids = found.ingredients.flatMap((row) => (row.sub_recipe_id === null ? [] : [row.sub_recipe_id]))
-    if (ids.length === 0) return new Map()
-
-    return new Map(
-      db
-        .select({ id: recipeTable.id, slug: recipeTable.slug })
-        .from(recipeTable)
-        .where(inArray(recipeTable.id, ids))
-        .all()
-        .map((row) => [row.id, row.slug] as const),
-    )
-  }
-
-  app.get<{ Params: { slug: string } }>('/r/:slug', (request, reply) => {
+  app.get<{ Params: { slug: string }; Querystring: { key?: unknown } }>('/r/:slug', (request, reply) => {
     const context = contextFor(request)
     const json = request.params.slug.endsWith('.json')
     const slug = json ? request.params.slug.slice(0, -5) : request.params.slug
     const viewer = viewerOf(request, deps)
-    const found = getRecipe(db, {
-      slug,
-      editor: viewer !== undefined,
-      ...(viewer === undefined ? {} : { account_id: viewer.account.id }),
-    })
+    const editor = viewer !== undefined
+    const id = recipeIdForSlug(db, slug)
+    const has_link = id !== undefined && isShareKey(deps, id, request.query.key)
+    const found =
+      id === undefined
+        ? undefined
+        : getRecipe(db, { id, editor, has_link, ...(editor ? { account_id: viewer.account.id } : {}) })
 
     if (found === undefined) {
-      const moved = recipeIdForOldSlug(db, slug)
-      const target =
-        moved === undefined ? undefined : getRecipe(db, { id: moved, editor: viewer !== undefined })
-      if (target !== undefined) return reply.redirect(`/r/${target.slug}${json ? '.json' : ''}`, 301)
-
       return json
         ? reply.code(404).send({ error: 'not_found' })
         : page(reply, notFoundPage(context, request.url), 404)
+    }
+
+    const hidden = !found.is_public || found.is_draft
+    const query = hidden && has_link ? `?key=${shareKey(deps, found.id)}` : ''
+    if (hidden) void reply.header('x-robots-tag', 'noindex')
+
+    if (found.slug !== slug) {
+      return reply.redirect(`/r/${found.slug}${json ? '.json' : ''}${query}`, 301)
     }
 
     if (json) {
@@ -204,7 +199,16 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       return reply.header('access-control-allow-origin', '*').send(shared)
     }
 
-    return page(reply, recipePage(context, found, subRecipeSlugs(found)))
+    const subIds = found.ingredients.flatMap((row) => row.sub_recipe_id ?? [])
+
+    return page(
+      reply,
+      recipePage(context, found, {
+        sub_recipes: visibleSlugs(db, subIds, editor),
+        query,
+        share_url: editor ? shareUrl(deps, found) : null,
+      }),
+    )
   })
 
   app.get<{ Params: { ref: string } }>('/public/recipe/:ref', (request, reply) => {
