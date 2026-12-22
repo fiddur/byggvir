@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   categoryInputSchema,
   changelogSeenSchema,
+  foodPatchSchema,
   recipeInputSchema,
   recipePatchSchema,
 } from '@byggvir/shared/schemas'
@@ -15,6 +16,7 @@ import type { Viewer } from './http.ts'
 
 import { viewerOf } from './http.ts'
 import { getChangelog, markChangelogSeen } from './services/changelog.ts'
+import { listFoods, updateFood } from './services/foods.ts'
 import { storeImage } from './services/images.ts'
 import { importFromUrl, publicUrl } from './services/import-url.ts'
 import {
@@ -84,7 +86,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'get_recipe',
     {
       description:
-        'One whole recipe by id or slug: ingredients as structured rows, steps, categories, tags, base recipe and variations. For editors share_url is the link to give someone: for a private recipe or a draft it carries a key that lets anyone with the link read it. The same as GET /api/recipes/:id.',
+        'One whole recipe by id or slug: ingredients as structured rows, steps, categories, tags, base recipe and variations. g_per_dl is what 1 dl of the food usually weighs, when known. For editors share_url is the link to give someone: for a private recipe or a draft it carries a key that lets anyone with the link read it. The same as GET /api/recipes/:id.',
       inputSchema: { id: z.string().optional(), slug: z.string().optional() },
       annotations: reading,
     },
@@ -121,10 +123,37 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
   )
 
   server.registerTool(
+    'list_foods',
+    {
+      description:
+        'All foods used as ingredients, with the weight of 1 dl used to convert between weight and volume, and where it comes from: own (set here), built_in, or null when unknown. The same as GET /api/foods.',
+      annotations: reading,
+    },
+    () => (viewer === undefined ? refuse(SIGN_IN) : answer(listFoods(db))),
+  )
+
+  server.registerTool(
+    'update_food',
+    {
+      description:
+        'Set what 1 dl of a food weighs, for every recipe that uses it. A recipe row that states both measures keeps its own. The same as PATCH /api/foods/:id.',
+      inputSchema: { id: z.string(), ...foodPatchSchema.shape },
+      annotations: { ...writing, idempotentHint: true },
+    },
+    ({ id, g_per_dl }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      const changed = updateFood(db, id, g_per_dl)
+
+      return changed === undefined ? refuse('No such food.') : answer(changed)
+    },
+  )
+
+  server.registerTool(
     'create_recipe',
     {
       description:
-        'Create a recipe. Ingredients are lines of text such as "2 dl vetemjöl, siktat"; amount, unit and food are parsed from the line unless given. A line starting with # is a section heading. Categories and tags are given by name and created when missing. The same as POST /api/recipes.',
+        'Create a recipe. Ingredients are lines of text such as "2 dl vetemjöl, siktat"; amount, unit and food are parsed from the line unless given. A line starting with # is a section heading. When the source gives both weight and volume, write both, as in "420 g sirap, 3 dl": that pair then decides how the row is converted. Categories and tags are given by name and created when missing. The same as POST /api/recipes.',
       inputSchema: recipeInputSchema.shape,
       annotations: writing,
     },

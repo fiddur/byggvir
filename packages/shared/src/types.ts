@@ -10,8 +10,17 @@ export interface Ingredient {
   unit: string | null
   food: string | null
   note: string | null
+  g_per_dl: number | null
   base_ingredient_id: string | null
   sub_recipe_id: string | null
+}
+
+export interface Food {
+  id: string
+  name: string
+  g_per_dl: number | null
+  g_per_dl_source: 'own' | 'built_in' | null
+  recipe_count: number
 }
 
 export interface Step {

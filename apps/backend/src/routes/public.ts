@@ -1,7 +1,7 @@
 import type { Lang } from '@byggvir/shared'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { pickLang, t } from '@byggvir/shared'
+import { MEASURES_COOKIE, pickLang, readMeasures, t } from '@byggvir/shared'
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -47,6 +47,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
 
     return {
       lang,
+      measures: readMeasures(readCookie(request.headers.cookie, MEASURES_COOKIE)),
       site,
       logo_url: logoUrl(db),
       icon_version: iconVersion(db),

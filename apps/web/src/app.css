@@ -292,3 +292,9 @@ h1.small {
 .news p {
   margin: 0.15rem 0 0;
 }
+
+.conflicts {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.4rem;
+}

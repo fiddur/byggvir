@@ -495,6 +495,47 @@ main {
   color: var(--quiet);
 }
 
+.also {
+  white-space: nowrap;
+}
+
+.also,
+.measures {
+  color: var(--quiet);
+}
+
+.measures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  margin-top: 0.8rem;
+}
+
+.measures select,
+.measures input {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.measures input {
+  width: 5rem;
+}
+
+.measures .estimated {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.measures [hidden] {
+  display: none;
+}
+
 .servings {
   display: inline-flex;
   align-items: center;
@@ -594,6 +635,7 @@ main {
   .foot,
   .masthead .search,
   .servings button,
+  .measures,
   .sharing,
   .chip.edit {
     display: none;

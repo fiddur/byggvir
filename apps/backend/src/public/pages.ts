@@ -1,7 +1,7 @@
-import type { Category, Lang, Named, Recipe, RecipeSummary } from '@byggvir/shared'
+import type { Category, Ingredient, Lang, MeasureChoice, Named, Recipe, RecipeSummary } from '@byggvir/shared'
 import type { SiteSettings } from '@byggvir/shared/schemas'
 
-import { formatMinutes, formatQuantity, t } from '@byggvir/shared'
+import { formatMinutes, measureModes, measureText, showMeasures, t, unitById } from '@byggvir/shared'
 
 import type { Html } from './html.ts'
 
@@ -10,6 +10,7 @@ import { recipeJsonLd } from './jsonld.ts'
 
 export interface PageContext {
   lang: Lang
+  measures: MeasureChoice
   site: SiteSettings
   logo_url: string | null
   icon_version: string | null
@@ -255,28 +256,47 @@ export const listPage = (
       }`,
   )
 
-const quantity = (lang: Lang, row: Recipe['ingredients'][number]): Html | '' =>
-  row.amount === null
-    ? ''
-    : html`<span
-        class="qty"
-        data-amount="${row.amount}"
-        data-max="${row.amount_max ?? ''}"
-        data-unit="${row.unit ?? ''}"
-        >${formatQuantity(row, 1, lang)}</span
-      > `
+const ingredientRow = (context: PageContext, row: Ingredient, subRecipes: Map<string, string>): Html => {
+  if (row.is_header) return html`<li class="section">${row.food ?? row.text}</li>`
 
-const ingredientRows = (lang: Lang, recipe: Recipe, subRecipes: Map<string, string>): Html =>
-  html`${recipe.ingredients.map((row) => {
-    if (row.is_header) return html`<li class="section">${row.food ?? row.text}</li>`
+  const { amount, amount_max, unit, note, g_per_dl } = row
+  const shown = showMeasures(row, 1, context.measures, context.lang)
+  const sub = row.sub_recipe_id === null ? undefined : subRecipes.get(row.sub_recipe_id)
+  const name = row.food ?? (amount === null ? row.text : '')
 
-    const sub = row.sub_recipe_id === null ? undefined : subRecipes.get(row.sub_recipe_id)
-    const name = row.food ?? (row.amount === null ? row.text : '')
+  return html`<li data-row="${JSON.stringify({ amount, amount_max, unit, note, g_per_dl })}">
+    ${amount === null ? '' : html`<span class="qty">${shown.quantity}</span><span class="also">${measureText.also(shown.also)}</span> `}${sub === undefined ? name : html`<a href="/r/${sub}">${name}</a>`}${note === null ? '' : html`<span class="note">${measureText.note(shown.note)}</span>`}
+  </li>`
+}
 
-    return html`<li>
-      ${quantity(lang, row)}${sub === undefined ? name : html`<a href="/r/${sub}">${name}</a>`}${row.note === null ? '' : html`<span class="note" data-note="${row.note}" data-unit="${row.unit ?? ''}">, ${row.note}</span>`}
-    </li>`
-  })}`
+const measuresControl = ({ lang, measures }: PageContext, recipe: Recipe): Html | '' => {
+  if (!recipe.ingredients.some((row) => ['weight', 'volume'].includes(unitById(row.unit)?.kind ?? ''))) {
+    return ''
+  }
+
+  const estimated = recipe.ingredients.some((row) => showMeasures(row, 1, measures, lang).estimated)
+
+  return html`<div class="measures">
+    <label
+      >${t(lang, 'measures')}
+      <select>
+        ${measureModes.map((mode) => html`<option value="${mode}" ${mode === measures.mode ? raw('selected') : ''}>${t(lang, `measures_${mode}`)}</option>`)}
+      </select></label
+    >
+    <label class="limit" ${measures.mode === 'over' ? '' : raw('hidden')}
+      ><input
+        type="number"
+        min="0"
+        step="5"
+        inputmode="numeric"
+        value="${measures.limit}"
+        aria-label="${t(lang, 'measures_limit')}"
+      />
+      g</label
+    >
+    <p class="estimated" ${estimated ? '' : raw('hidden')}>${t(lang, 'measures_estimated')}</p>
+  </div>`
+}
 
 const servingsControl = (lang: Lang, recipe: Recipe): Html => {
   const base = recipe.servings ?? 1
@@ -384,9 +404,9 @@ export const recipePage = (
       <div class="columns">
         <section class="ingredients">
           <h2>${t(lang, 'ingredients')}</h2>
-          ${servingsControl(lang, recipe)}
+          ${servingsControl(lang, recipe)} ${measuresControl(context, recipe)}
           <ul>
-            ${ingredientRows(lang, recipe, sub_recipes)}
+            ${recipe.ingredients.map((row) => ingredientRow(context, row, sub_recipes))}
           </ul>
         </section>
         <section class="steps">
