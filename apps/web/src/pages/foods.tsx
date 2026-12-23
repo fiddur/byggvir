@@ -1,5 +1,6 @@
-import type { Food, Lang } from '@byggvir/shared'
+import type { Food, Lang, Recipe } from '@byggvir/shared'
 
+import { useLocation } from 'preact-iso'
 import { useEffect, useState } from 'preact/hooks'
 
 import type { Shared } from '../main.tsx'
@@ -95,6 +96,8 @@ const FoodRow = ({ food, say, lang, changed }: RowProps) => {
 }
 
 export const Foods = ({ say, lang }: Shared) => {
+  const recipeId = useLocation().query.recipe
+  const [recipe, setRecipe] = useState<Recipe>()
   const [foods, setFoods] = useState<Food[]>()
   const [view, setView] = useState<View>('all')
   const [filter, setFilter] = useState('')
@@ -108,8 +111,21 @@ export const Foods = ({ say, lang }: Shared) => {
       .catch(setFailure)
   }, [])
 
+  useEffect(() => {
+    setRecipe(undefined)
+    setKept([])
+    if (recipeId === undefined) return
+    void api
+      .get<Recipe>(`/api/recipes/${encodeURIComponent(recipeId)}`)
+      .then(setRecipe)
+      .catch(setFailure)
+  }, [recipeId])
+
+  const waiting = recipeId !== undefined && recipe === undefined && failure === undefined
+  const used = recipe && new Set(recipe.ingredients.map((row) => (row.is_header ? null : row.food)))
+  const listed = waiting ? [] : (foods ?? []).filter((food) => used === undefined || used.has(food.name))
   const wanted = filter.trim().toLowerCase()
-  const shown = (foods ?? []).filter(
+  const shown = listed.filter(
     (food) => (inView(food, view) || kept.includes(food.id)) && food.name.toLowerCase().includes(wanted),
   )
 
@@ -122,6 +138,16 @@ export const Foods = ({ say, lang }: Shared) => {
     <div class="stack">
       <h1 class="small">{say('foods_title')}</h1>
       <p class="help">{say('foods_help')}</p>
+      {recipe === undefined ? null : (
+        <div class="bar">
+          <span>
+            {say('foods_in')} <a href={`/r/${recipe.slug}`}>{recipe.title}</a>
+          </span>
+          <a class="button" href="/app/foods">
+            {say('foods_show_all')}
+          </a>
+        </div>
+      )}
       <input
         type="search"
         placeholder={say('foods_filter')}
@@ -140,7 +166,7 @@ export const Foods = ({ say, lang }: Shared) => {
               setView(name)
             }}
           >
-            {say(`foods_${name}`)} ({(foods ?? []).filter((food) => inView(food, name)).length})
+            {say(`foods_${name}`)} ({listed.filter((food) => inView(food, name)).length})
           </button>
         ))}
       </div>
@@ -150,7 +176,7 @@ export const Foods = ({ say, lang }: Shared) => {
           <FoodRow key={food.id} food={food} say={say} lang={lang} changed={changed} />
         ))}
       </ul>
-      {foods !== undefined && shown.length === 0 ? <p class="help">{say('foods_none')}</p> : null}
+      {foods !== undefined && !waiting && shown.length === 0 ? <p class="help">{say('foods_none')}</p> : null}
     </div>
   )
 }

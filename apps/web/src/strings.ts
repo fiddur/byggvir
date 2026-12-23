@@ -8,6 +8,8 @@ const sv = {
   foods_help:
     'Vad 1 dl av varje ingrediens väger. Det används för att räkna om mellan vikt och volym i alla recept. Ändra en siffra så sparas den direkt. Har receptet både vikt och volym på raden gäller det som står där.',
   foods_filter: 'Sök ingrediens',
+  foods_in: 'Ingredienser i',
+  foods_show_all: 'Visa alla ingredienser',
   foods_all: 'Alla',
   foods_missing: 'Utan vikt',
   foods_own: 'Egna',
@@ -184,6 +186,8 @@ const en: Record<Key, string> = {
   foods_help:
     'What 1 dl of each ingredient weighs. It is used to convert between weight and volume in every recipe. Change a number and it is saved at once. When a recipe line has both weight and volume, what it says there is used.',
   foods_filter: 'Find an ingredient',
+  foods_in: 'Ingredients in',
+  foods_show_all: 'Show all ingredients',
   foods_all: 'All',
   foods_missing: 'No weight',
   foods_own: 'Your own',

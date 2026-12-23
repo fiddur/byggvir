@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 22,
+    date: '2026-12-23',
+    title: {
+      sv: 'Bara receptets ingredienser under Mått',
+      en: 'Only the ingredients of the recipe under Measures',
+    },
+    text: {
+      sv: 'När du trycker på Ändra vikt per dl i ett recept visas nu bara ingredienserna i det receptet. Därifrån kan du gå tillbaka till receptet eller visa alla.',
+      en: 'When you tap Change weight per dl in a recipe, only the ingredients of that recipe are now shown. From there you can go back to the recipe or show them all.',
+    },
+  },
+  {
     id: 21,
     date: '2026-12-22',
     title: { sv: 'Timrar i stegen', en: 'Timers in the steps' },

@@ -262,6 +262,18 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('link', { name: 'Ändra vikt per dl' }).click()
+  await page.getByText('Ingredienser i Surdegsbröd med råg').waitFor()
+  await page.getByRole('button', { name: 'Alla (5)' }).waitFor()
+  await page.screenshot({ path: path.join(shots, 'foods-recipe-phone.png') })
+  expect(
+    (await page.locator('.foods .grow').allTextContents()).every((text) =>
+      /^(rågsurdeg|vatten|rågmjöl|salt|ägg)/.test(text),
+    ),
+    'from a recipe, the weights list shows only its ingredients',
+  )
+  await page.getByRole('link', { name: 'Visa alla ingredienser' }).click()
+  await page.getByText('Ingredienser i Surdegsbröd med råg').waitFor({ state: 'detached' })
+  await page.getByLabel('sirap, gram per dl').waitFor()
   await page.getByRole('button', { name: /^Utan vikt/ }).click()
   const starter = page.getByLabel('rågsurdeg, gram per dl')
   await starter.fill('0')
