@@ -91,6 +91,12 @@ const recipeFields = {
   cook_minutes: minutes,
   source_url: z.string().trim().max(2000).nullable(),
   source_name: shortText.nullable(),
+  source_relation: z
+    .enum(['copy', 'adapted'])
+    .nullable()
+    .describe(
+      'What the source is to this recipe. copy: the same recipe as at the source, also when tidied or translated. adapted: originally from the source but altered here. A recipe with a source counts as a copy until told otherwise, and search engines are asked not to list public copies',
+    ),
   is_public: z.boolean(),
   is_draft: z.boolean(),
   variant_of: id.nullable().describe('Id of the base recipe this is a variation of'),
@@ -110,6 +116,7 @@ export const recipeInputSchema = z
     cook_minutes: recipeFields.cook_minutes.default(null),
     source_url: recipeFields.source_url.default(null),
     source_name: recipeFields.source_name.default(null),
+    source_relation: recipeFields.source_relation.default(null),
     is_public: recipeFields.is_public.default(false),
     is_draft: recipeFields.is_draft.default(false),
     variant_of: recipeFields.variant_of.default(null),

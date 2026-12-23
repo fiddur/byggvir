@@ -11,7 +11,7 @@ import type { PageContext } from '../public/pages.ts'
 
 import { cookie, readCookie, viewerOf } from '../http.ts'
 import { escape } from '../public/html.ts'
-import { frontPage, listPage, notFoundPage, recipePage } from '../public/pages.ts'
+import { frontPage, isListed, listPage, notFoundPage, recipePage } from '../public/pages.ts'
 import { iconPath, iconWithMargin, imagePath, logoPath } from '../services/images.ts'
 import {
   getRecipe,
@@ -199,7 +199,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
 
     const hidden = !found.is_public || found.is_draft
     const query = hidden && has_link ? `?key=${shareKey(deps, found.id)}` : ''
-    if (hidden) void reply.header('x-robots-tag', 'noindex')
+    if (!isListed(found)) void reply.header('x-robots-tag', 'noindex')
 
     if (found.slug !== slug) {
       return reply.redirect(`/r/${found.slug}${json ? '.json' : ''}${query}`, 301)
@@ -236,7 +236,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
   app.get('/sitemap.xml', (_request, reply) => {
     const urls = [
       `<url><loc>${config.public_url}/</loc></url>`,
-      ...listRecipes(db, { editor: false, limit: 500 }).map(
+      ...listRecipes(db, { editor: false, copies: false, limit: 500 }).map(
         (entry) =>
           `<url><loc>${config.public_url}/r/${entry.slug}</loc><lastmod>${entry.updated_at.slice(0, 10)}</lastmod></url>`,
       ),

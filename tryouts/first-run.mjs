@@ -409,6 +409,32 @@ try {
   await page.waitForTimeout(300)
   await page.screenshot({ path: path.join(shots, 'editor.png'), fullPage: true })
 
+  expect((await page.getByLabel('Receptet är').count()) === 0, 'a recipe without a source has no copy choice')
+  await page.getByLabel('Källa', { exact: true }).fill('Brödbloggen')
+  await page.getByLabel('Källans länk').fill('https://example.org/surdeg')
+  await page.getByLabel('Receptet är').waitFor()
+  await page.screenshot({ path: path.join(shots, 'source-editor.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Spara', exact: true }).click()
+  await page.getByText('Sparat').waitFor()
+  await page.goto(`${base}/r/surdegsbrod-med-rag`)
+  await page.getByText('Kopierat från Brödbloggen').waitFor()
+  await page.screenshot({ path: path.join(shots, 'source-copy.png') })
+  expect(
+    (await page.locator('meta[name="robots"][content="noindex"]').count()) === 1,
+    'a copy asks search engines to leave it out',
+  )
+  await page.getByRole('link', { name: 'Redigera', exact: true }).click()
+  await page.getByLabel('Receptet är').selectOption('adapted')
+  await page.getByRole('button', { name: 'Spara', exact: true }).click()
+  await page.getByText('Sparat').waitFor()
+  await page.goto(`${base}/r/surdegsbrod-med-rag`)
+  await page.getByText('Ursprungligen från Brödbloggen, men ändrat här').waitFor()
+  await page.screenshot({ path: path.join(shots, 'source-adapted.png') })
+  expect(
+    (await page.locator('meta[name="robots"]').count()) === 0,
+    'an altered recipe credits its origin and can be listed',
+  )
+
   const { DatabaseSync } = await import('node:sqlite')
   const file = new DatabaseSync(path.join(dataDir, 'byggvir.sqlite'))
   file.exec('update account set changelog_seen_id = changelog_seen_id - 2')

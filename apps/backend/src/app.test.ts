@@ -82,6 +82,57 @@ describe('app', () => {
     expect((await app.inject({ url: '/api/recipes' })).body).not.toContain('Hemlig')
   })
 
+  it('leads search engines past copies to their source, but lists adapted and own recipes', async () => {
+    const deps = testDeps()
+    const make = (title: string, more: Record<string, unknown> = {}) =>
+      createRecipe(deps, recipeInputSchema.parse({ title, is_public: true, ...more }), null)
+    const source = { source_url: 'https://example.org/kaka', source_name: 'Exempel' }
+    make('Kopia', source)
+    make('Bokkopia', { source_name: 'Stora <kakboken>' })
+    make('Omgjord', { ...source, source_relation: 'adapted' })
+    make('Egen')
+    const app = buildApp(deps)
+    const open = async (slug: string) => {
+      const page = await app.inject({ url: `/r/${slug}`, headers: { 'accept-language': 'sv' } })
+      const ld = JSON.parse(/ld\+json"\s*>(.*?)<\/script>/s.exec(page.body)?.[1] ?? '{}')
+
+      return { page, ld, noindex: page.body.includes('<meta name="robots" content="noindex" />') }
+    }
+
+    const copy = await open('kopia')
+    expect(copy.noindex).toBe(true)
+    expect(copy.page.headers['x-robots-tag']).toBe('noindex')
+    expect(copy.page.body).toContain(
+      'Kopierat från <a href="https://example.org/kaka" rel="noopener">Exempel</a>',
+    )
+    expect(copy.page.body).toContain('rel="canonical" href="http://localhost:3000/r/kopia"')
+    expect(copy.ld).toMatchObject({ sameAs: source.source_url, isBasedOn: [source.source_url] })
+    expect((await app.inject({ url: '/r/kopia.json' })).headers['x-robots-tag']).toBe('noindex')
+
+    const book = await open('bokkopia')
+    expect(book.noindex).toBe(true)
+    expect(book.ld.isBasedOn).toEqual([{ '@type': 'CreativeWork', name: 'Stora <kakboken>' }])
+    expect(book.ld.sameAs).toBeUndefined()
+
+    const adapted = await open('omgjord')
+    expect(adapted.noindex).toBe(false)
+    expect(adapted.page.headers['x-robots-tag']).toBeUndefined()
+    expect(adapted.page.body).toContain('Ursprungligen från <a')
+    expect(adapted.ld.isBasedOn).toEqual([source.source_url])
+    expect(adapted.ld.sameAs).toBeUndefined()
+
+    const own = await open('egen')
+    expect(own.noindex).toBe(false)
+    expect(own.page.body).not.toContain('class="source"')
+
+    const { body: sitemap } = await app.inject({ url: '/sitemap.xml' })
+    expect([...sitemap.matchAll(/\/r\/([a-z]+)/g)].map((match) => match[1]).toSorted()).toEqual([
+      'egen',
+      'omgjord',
+    ])
+    expect((await app.inject({ url: '/' })).body).toContain('Bokkopia')
+  })
+
   it('opens a private recipe only for the holder of its own share link', async () => {
     const deps = testDeps()
     const make = (title: string, more: Record<string, unknown> = {}) =>

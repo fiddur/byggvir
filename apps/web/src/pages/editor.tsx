@@ -1,4 +1,4 @@
-import type { Category, Ingredient, Recipe, Step } from '@byggvir/shared'
+import type { Category, Ingredient, Recipe, SourceRelation, Step } from '@byggvir/shared'
 import type { IngredientInput, RecipeInput, StepInput } from '@byggvir/shared/schemas'
 
 import { measureConflict } from '@byggvir/shared'
@@ -23,6 +23,7 @@ interface Draft {
   cook_minutes: string
   source_name: string
   source_url: string
+  source_relation: SourceRelation
   ingredients: string
   steps: string
   step_rows: StepDraft[]
@@ -41,6 +42,7 @@ const blank: Draft = {
   cook_minutes: '',
   source_name: '',
   source_url: '',
+  source_relation: 'copy',
   ingredients: '',
   steps: '',
   step_rows: [],
@@ -87,6 +89,7 @@ const draftOf = (recipe: Recipe): Draft => ({
   cook_minutes: recipe.cook_minutes === null ? '' : String(recipe.cook_minutes),
   source_name: recipe.source_name ?? '',
   source_url: recipe.source_url ?? '',
+  source_relation: recipe.source_relation ?? 'copy',
   ingredients: recipe.ingredients.map(lineOf).join('\n'),
   steps: recipe.steps.map((row) => row.text).join('\n\n'),
   step_rows: stepDrafts(recipe),
@@ -142,6 +145,8 @@ const stepRows = (text: string, rows: StepDraft[], loaded: Step[]): StepInput[] 
     }
   })
 
+const hasSource = (draft: Draft): boolean => draft.source_name.trim() !== '' || draft.source_url.trim() !== ''
+
 const inputOf = (draft: Draft, loaded: Recipe | undefined): RecipeInput => ({
   title: draft.title.trim(),
   description: draft.description.trim(),
@@ -151,6 +156,7 @@ const inputOf = (draft: Draft, loaded: Recipe | undefined): RecipeInput => ({
   cook_minutes: numberOrNull(draft.cook_minutes),
   source_name: textOrNull(draft.source_name),
   source_url: textOrNull(draft.source_url),
+  source_relation: hasSource(draft) ? draft.source_relation : null,
   is_public: draft.is_public,
   is_draft: draft.is_draft,
   categories: draft.categories,
@@ -161,6 +167,30 @@ const inputOf = (draft: Draft, loaded: Recipe | undefined): RecipeInput => ({
   ingredients: ingredientRows(draft.ingredients, loaded?.ingredients ?? []),
   steps: stepRows(draft.steps, draft.step_rows, loaded?.steps ?? []),
 })
+
+const SourceRelationField = ({
+  say,
+  shown,
+  value,
+  onChange,
+}: Pick<Shared, 'say'> & {
+  shown: boolean
+  value: SourceRelation
+  onChange: (value: SourceRelation) => void
+}) =>
+  shown ? (
+    <label>
+      {say('source_relation')}
+      <select
+        value={value}
+        onChange={(event) => onChange(event.currentTarget.value === 'adapted' ? 'adapted' : 'copy')}
+      >
+        <option value="copy">{say('source_copy')}</option>
+        <option value="adapted">{say('source_adapted')}</option>
+      </select>
+      <span class="help">{say('source_relation_help')}</span>
+    </label>
+  ) : null
 
 export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
   const { route } = useLocation()
@@ -414,6 +444,12 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
         {field('source_name', say('source_name'))}
         {field('source_url', say('source_url'), 'url')}
       </div>
+      <SourceRelationField
+        say={say}
+        shown={hasSource(draft)}
+        value={draft.source_relation}
+        onChange={(value) => set('source_relation', value)}
+      />
       <div class="bar">
         <label class="check">
           <input

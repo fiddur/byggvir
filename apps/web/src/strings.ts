@@ -50,6 +50,11 @@ const sv = {
   cook_minutes: 'Tillagning (min)',
   source_name: 'Källa',
   source_url: 'Källans länk',
+  source_relation: 'Receptet är',
+  source_copy: 'En kopia från källan',
+  source_adapted: 'Ursprungligen från källan, men ändrat',
+  source_relation_help:
+    'Sökmotorer ombeds att inte ta med kopior, så att de som söker hittar till källan i stället.',
   ingredients: 'Ingredienser',
   ingredients_help:
     'En per rad, till exempel "2 dl vetemjöl, siktat". Börja en rad med # för en rubrik. Vet du både vikt och volym, skriv båda: "420 g sirap, 3 dl". Då räknas raden om efter dem.',
@@ -228,6 +233,11 @@ const en: Record<Key, string> = {
   cook_minutes: 'Cooking (min)',
   source_name: 'Source',
   source_url: 'Source link',
+  source_relation: 'The recipe is',
+  source_copy: 'A copy from the source',
+  source_adapted: 'Originally from the source, but altered',
+  source_relation_help:
+    'Search engines are asked to leave copies out, so that people who search find the source instead.',
   ingredients: 'Ingredients',
   ingredients_help:
     'One per line, for example "2 dl flour, sifted". Start a line with # for a heading. If you know both weight and volume, write both: "420 g syrup, 3 dl". The line is then converted by them.',

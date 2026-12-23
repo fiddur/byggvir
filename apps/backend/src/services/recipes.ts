@@ -29,6 +29,7 @@ import { builtInDensity } from './densities.ts'
 type Reader = Database | Transaction
 
 export interface ListQuery {
+  copies?: boolean
   editor: boolean
   q?: string
   category_slug?: string
@@ -112,6 +113,8 @@ const summaries = (db: Reader, rows: RecipeRow[]): RecipeSummary[] => {
   }))
 }
 
+const isCopy = sql`(coalesce(${recipe.source_url}, '') <> '' or coalesce(${recipe.source_name}, '') <> '') and coalesce(${recipe.source_relation}, 'copy') = 'copy'`
+
 const matching = (q: string): SQL | undefined => {
   const like = `%${foldText(q).replaceAll(/[%_]/g, '')}%`
 
@@ -126,6 +129,7 @@ const matching = (q: string): SQL | undefined => {
 export const listRecipes = (db: Reader, query: ListQuery): RecipeSummary[] => {
   const conditions = [
     visible(query.editor),
+    query.copies === false ? sql`not (${isCopy})` : undefined,
     query.q === undefined || query.q.trim() === '' ? undefined : matching(query.q.trim()),
     query.category_slug === undefined
       ? undefined
@@ -275,6 +279,7 @@ export const getRecipe = (db: Reader, lookup: Lookup): Recipe | undefined => {
     cook_minutes: row.cook_minutes,
     source_url: row.source_url,
     source_name: row.source_name,
+    source_relation: hasSource(row) ? (row.source_relation ?? 'copy') : null,
     ingredients: ingredientsOf(db, row.id),
     steps: stepsOf(db, row.id),
     base: base ?? null,
@@ -282,6 +287,9 @@ export const getRecipe = (db: Reader, lookup: Lookup): Recipe | undefined => {
     my_rating: mine?.score ?? null,
   }
 }
+
+const hasSource = (row: { source_url: string | null; source_name: string | null }): boolean =>
+  [row.source_url, row.source_name].some((value) => value !== null && value !== '')
 
 const recipeIdForOldSlug = (db: Reader, slug: string): string | undefined =>
   db.select({ recipe_id: recipeSlug.recipe_id }).from(recipeSlug).where(eq(recipeSlug.slug, slug)).get()
@@ -611,6 +619,7 @@ export const createRecipe = (
         cook_minutes: input.cook_minutes,
         source_url: input.source_url,
         source_name: input.source_name,
+        source_relation: input.source_relation,
         is_public: input.is_public,
         is_draft: input.is_draft,
         variant_of: input.variant_of,
@@ -645,7 +654,7 @@ export const createRecipe = (
 
 const columns = (patch: RecipePatch) => {
   const { title, description, servings, servings_text, prep_minutes, cook_minutes } = patch
-  const { source_url, source_name, is_public, is_draft, variant_of } = patch
+  const { source_url, source_name, source_relation, is_public, is_draft, variant_of } = patch
   const all = {
     title,
     description,
@@ -655,6 +664,7 @@ const columns = (patch: RecipePatch) => {
     cook_minutes,
     source_url,
     source_name,
+    source_relation,
     is_public,
     is_draft,
     variant_of,
@@ -765,6 +775,7 @@ export const createVariation = (
       cook_minutes: base.cook_minutes,
       source_url: base.source_url,
       source_name: base.source_name,
+      source_relation: base.source_relation === null ? null : 'adapted',
       is_public: false,
       is_draft: true,
       variant_of: base.variant_of ?? base.id,

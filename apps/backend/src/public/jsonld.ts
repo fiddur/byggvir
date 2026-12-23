@@ -18,6 +18,15 @@ export const ingredientLine = (row: Recipe['ingredients'][number]): string => {
   return line === '' ? row.text : line
 }
 
+export const webSource = (recipe: Recipe): string | null =>
+  recipe.source_url !== null && /^https?:\/\//i.test(recipe.source_url) ? recipe.source_url : null
+
+const basis = (recipe: Recipe): unknown[] => {
+  if (recipe.source_relation === null) return []
+
+  return [webSource(recipe) ?? { '@type': 'CreativeWork', name: recipe.source_name ?? recipe.source_url }]
+}
+
 export const recipeJsonLd = (
   recipe: Recipe,
   base: string,
@@ -64,10 +73,8 @@ export const recipeJsonLd = (
             bestRating: 5,
             worstRating: 1,
           },
-    isBasedOn: [
-      ...(recipe.source_url === null ? [] : [recipe.source_url]),
-      ...(recipe.base === null ? [] : [`${base}/r/${recipe.base.slug}`]),
-    ],
+    sameAs: recipe.source_relation === 'copy' ? (webSource(recipe) ?? undefined) : undefined,
+    isBasedOn: [...basis(recipe), ...(recipe.base === null ? [] : [`${base}/r/${recipe.base.slug}`])],
   }
 
   return Object.fromEntries(

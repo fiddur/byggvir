@@ -447,7 +447,8 @@ main {
   font-size: 0.92rem;
 }
 
-.variant-of {
+.variant-of,
+.source {
   margin: 0 0 0.6rem;
   color: var(--quiet);
 }
@@ -995,12 +996,6 @@ html:has(.overview) {
 
 .variations {
   margin-top: 2rem;
-}
-
-.source {
-  margin-top: 1.5rem;
-  color: var(--quiet);
-  font-size: 0.92rem;
 }
 
 .banner {

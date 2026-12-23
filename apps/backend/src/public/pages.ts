@@ -28,7 +28,7 @@ import {
 import type { Html } from './html.ts'
 
 import { html, lines, paragraphs, raw, scriptJson } from './html.ts'
-import { recipeJsonLd } from './jsonld.ts'
+import { recipeJsonLd, webSource } from './jsonld.ts'
 
 export interface PageContext {
   lang: Lang
@@ -430,15 +430,19 @@ const times = (lang: Lang, recipe: Recipe): Html | '' =>
       </span>`
 
 const sourceLine = (lang: Lang, recipe: Recipe): Html | '' => {
-  if (recipe.source_url === null && recipe.source_name === null) return ''
+  if (recipe.source_relation === null) return ''
 
+  const url = webSource(recipe)
   const name = recipe.source_name ?? recipe.source_url ?? ''
-  const safe = recipe.source_url !== null && /^https?:\/\//i.test(recipe.source_url)
+  const source = url === null ? name : html`<a href="${url}" rel="noopener">${name}</a>`
 
-  return html`<p class="source">
-    ${t(lang, 'source')}: ${safe ? html`<a href="${recipe.source_url}" rel="noopener">${name}</a>` : name}
-  </p>`
+  return recipe.source_relation === 'copy'
+    ? html`<p class="source">${t(lang, 'copied_from')} ${source}</p>`
+    : html`<p class="source">${t(lang, 'adapted_from')} ${source}, ${t(lang, 'adapted_here')}</p>`
 }
+
+export const isListed = (recipe: Recipe): boolean =>
+  recipe.is_public && !recipe.is_draft && recipe.source_relation !== 'copy'
 
 const timerIcon = raw(
   '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg>',
@@ -535,7 +539,7 @@ export const recipePage = (
       path: `/r/${recipe.slug}${query}`,
       ...(recipe.image_id === null ? {} : { image: `${base}/img/${recipe.image_id}.jpg` }),
       extra: html`<meta property="og:type" content="article" />
-        ${hidden ? html`<meta name="robots" content="noindex" />` : ''}
+        ${isListed(recipe) ? '' : html`<meta name="robots" content="noindex" />`}
         <link rel="alternate" type="application/json" href="/r/${recipe.slug}.json${query}" />
         <script
           type="application/ld+json"
@@ -548,6 +552,7 @@ export const recipePage = (
         ${share_url === null ? '' : shareButton(lang, share_url, recipe.title, hidden)}
       </div>
       ${recipe.base === null ? '' : html`<p class="variant-of">${t(lang, 'variation_of')} <a href="/r/${recipe.base.slug}">${recipe.base.title}</a></p>`}
+      ${sourceLine(lang, recipe)}
       <div class="meta">
         ${stars(lang, recipe.rating, recipe.rating_count)} ${times(lang, recipe)}
         ${chips('/c/', recipe.categories)}
@@ -585,7 +590,7 @@ export const recipePage = (
               </ul>
             </section>`
       }
-      ${chips('/t/', recipe.tags)} ${sourceLine(lang, recipe)}
+      ${chips('/t/', recipe.tags)}
     </article>`,
   )
 }
