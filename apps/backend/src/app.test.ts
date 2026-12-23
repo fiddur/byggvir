@@ -222,6 +222,21 @@ describe('app', () => {
     expect(moved.headers.location).toBe('/example.org/')
   })
 
+  it('renders a description as markdown on its page and as words elsewhere', async () => {
+    const deps = testDeps()
+    const description = 'En **god** [kaka](/r/kaka) <b>x</b>\n\n![Bröd](/img/a.jpg)'
+    createRecipe(deps, recipeInputSchema.parse({ title: 'Kaka', is_public: true, description }), null)
+    const app = buildApp(deps)
+    const { body } = await app.inject({ url: '/r/kaka' })
+
+    expect(body).toContain('En <strong>god</strong> <a href="/r/kaka">kaka</a> &lt;b&gt;x&lt;/b&gt;')
+    expect(body).toContain('<img src="/img/a.jpg" alt="Bröd" loading="lazy">')
+    expect(body).toContain('name="description" content="En god kaka &lt;b&gt;x&lt;/b&gt;"')
+    expect(body).not.toContain('"description":"En **')
+    expect((await app.inject({ url: '/' })).body).toContain('class="card-text">En god kaka ')
+    expect((await app.inject({ url: '/feed.xml' })).body).toContain('<summary>En god kaka ')
+  })
+
   it('renders the introduction on the front page as markdown', async () => {
     const deps = testDeps()
     setSettings(deps.db, { intro: '# Hej\n\nEn **god** kaka <script>x</script>\n\n![Bröd](/img/a.jpg)' })

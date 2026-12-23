@@ -150,7 +150,7 @@ const card = ({ lang, icon_version }: PageContext, recipe: RecipeSummary, detail
           />`
     }
     <span class="card-title">${recipe.title}</span>
-    ${detailed && recipe.description !== '' ? html`<span class="card-text">${recipe.description}</span>` : ''}
+    ${detailed && recipe.description !== '' ? html`<span class="card-text">${markdownText(recipe.description)}</span>` : ''}
     ${stars(lang, recipe.rating, recipe.rating_count)}
     ${recipe.is_public && !recipe.is_draft ? '' : html`<span class="badge">${recipe.is_draft ? t(lang, 'draft') : '🔒'}</span>`}
   </a>`
@@ -375,9 +375,9 @@ export const listPage = (
 ): string =>
   layout(
     context,
-    { title, path, ...(description === undefined ? {} : { description }) },
+    { title, path, ...(description === undefined ? {} : { description: markdownText(description) }) },
     html`<h1>${title}</h1>
-      ${description === undefined || description === '' ? '' : html`<section class="intro">${paragraphs(description)}</section>`}
+      ${description === undefined || description === '' ? '' : html`<section class="intro prose">${raw(markdownHtml(description))}</section>`}
       ${
         recipes.length === 0
           ? html`<p class="empty-note">${t(context.lang, 'no_results')}</p>`
@@ -713,7 +713,7 @@ export const recipePage = (
     context,
     {
       title: recipe.title,
-      description: recipe.description,
+      description: markdownText(recipe.description),
       path: `/r/${recipe.slug}${query}`,
       ...(recipe.image_id === null ? {} : { image: `${base}/img/${recipe.image_id}.jpg` }),
       extra: html`<meta property="og:type" content="article" />
@@ -741,7 +741,7 @@ export const recipePage = (
           ? ''
           : html`<img class="hero" src="/img/${recipe.image_id}.jpg" alt="${recipe.title}" />`
       }
-      ${recipe.description === '' ? '' : html`<section class="intro">${paragraphs(recipe.description)}</section>`}
+      ${recipe.description === '' ? '' : html`<section class="intro prose">${raw(markdownHtml(recipe.description))}</section>`}
       ${overview === undefined ? '' : overviewSection(context, recipe, overview, sub_recipes)}
       <div class="columns">
         <section class="ingredients">

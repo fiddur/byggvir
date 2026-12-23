@@ -10,6 +10,7 @@ import type { StepDraft } from './overview.tsx'
 
 import { api } from '../api.ts'
 import { shrunk } from '../image.ts'
+import { MarkdownField } from '../markdown-field.tsx'
 import { errorText } from '../strings.ts'
 import { IngredientHints, useWritingLine } from './ingredient-hints.tsx'
 import { blankStep, blocksOf, followIngredients, followSteps, linesOf, OverviewEditor } from './overview.tsx'
@@ -351,13 +352,13 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
         </p>
       )}
       {field('title', say('title'))}
-      <label>
-        {say('description')}
-        <textarea
-          value={draft.description}
-          onInput={(event) => set('description', event.currentTarget.value)}
-        />
-      </label>
+      <MarkdownField
+        label={say('description')}
+        say={say}
+        value={draft.description}
+        short
+        change={(description) => set('description', description)}
+      />
       <div class="form-grid">
         {field('servings', say('servings'), 'decimal')}
         {field('servings_text', say('servings_text'))}
