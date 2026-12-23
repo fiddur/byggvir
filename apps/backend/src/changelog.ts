@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 34,
+    date: '2026-12-23',
+    title: { sv: 'Bråk som 1/2 läses rätt', en: 'Fractions like 1/2 are read correctly' },
+    text: {
+      sv: 'Mängder skrivna som "1/2 dl" eller "3/4 dl" lästes som 1 och 3. Nu blir de en halv och tre fjärdedels deciliter, både när du skriver själv och när du hämtar ett recept från en länk.',
+      en: 'Amounts written as "1/2 dl" or "3/4 dl" were read as 1 and 3. They now become half and three quarters of a decilitre, both when you type them and when you import a recipe from a link.',
+    },
+  },
+  {
     id: 33,
     date: '2026-12-23',
     title: { sv: 'Steg som pågår samtidigt', en: 'Steps that go on at the same time' },
