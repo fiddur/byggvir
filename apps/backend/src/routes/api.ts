@@ -214,7 +214,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     const body = bodyOf(foodPatchSchema, request)
     if (body === undefined) return fail(reply, 400, 'invalid')
 
-    return updateFood(db, request.params.id, body.g_per_dl) ?? fail(reply, 404, 'not_found')
+    return updateFood(db, request.params.id, body) ?? fail(reply, 404, 'not_found')
   })
 
   app.get('/api/categories', () => ({ categories: listCategories(db) }))

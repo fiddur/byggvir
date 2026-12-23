@@ -1,5 +1,6 @@
-import type { Food, Lang, Recipe } from '@byggvir/shared'
+import type { Allergen, Food, Lang, Recipe } from '@byggvir/shared'
 
+import { allergenIds, allergenName } from '@byggvir/shared'
 import { useLocation } from 'preact-iso'
 import { useEffect, useState } from 'preact/hooks'
 
@@ -9,11 +10,22 @@ import type { Say } from '../strings.ts'
 import { api } from '../api.ts'
 import { errorText } from '../strings.ts'
 
-const views = ['all', 'missing', 'own'] as const
+const views = ['all', 'missing', 'unchecked', 'own'] as const
 type View = (typeof views)[number]
 
 const inView = (food: Food, view: View): boolean =>
-  view === 'all' || food.g_per_dl_source === (view === 'own' ? 'own' : null)
+  ({
+    all: true,
+    missing: food.g_per_dl_source === null,
+    unchecked: food.allergens_source === null,
+    own: food.g_per_dl_source === 'own' || food.allergens_source === 'own',
+  })[view]
+
+const allergenText = (food: Food, say: Say, lang: Lang): string =>
+  [
+    ...food.allergens.map((id) => allergenName(id, lang)),
+    ...(food.allergens_source === null ? [say('allergens_unchecked')] : []),
+  ].join(', ') || say('allergens_none')
 
 const weightText = ({ g_per_dl }: Food, lang: Lang): string =>
   g_per_dl === null ? '' : String(g_per_dl).replace('.', lang === 'sv' ? ',' : '.')
@@ -34,23 +46,74 @@ interface RowProps {
   changed: (food: Food) => void
 }
 
+interface AllergensProps {
+  food: Food
+  say: Say
+  lang: Lang
+  save: (allergens: Allergen[] | null) => void
+}
+
+const Allergens = ({ food, say, lang, save }: AllergensProps) => {
+  const [chosen, setChosen] = useState<Allergen[]>(food.allergens)
+
+  return (
+    <fieldset class="allergens">
+      <legend>
+        {food.name}: {say('allergens_question')}
+      </legend>
+      <p class="help">{say('allergens_help')}</p>
+      <div class="bar views">
+        {allergenIds.map((id) => (
+          <button
+            type="button"
+            key={id}
+            aria-pressed={chosen.includes(id)}
+            onClick={() =>
+              setChosen((held) => (held.includes(id) ? held.filter((entry) => entry !== id) : [...held, id]))
+            }
+          >
+            {allergenName(id, lang)}
+          </button>
+        ))}
+      </div>
+      <div class="bar">
+        <button type="button" class="primary" onClick={() => save(chosen)}>
+          {say('save')}
+        </button>
+        {food.allergens_source === 'own' ? (
+          <button type="button" class="link" onClick={() => save(null)}>
+            {say('weight_reset')}
+          </button>
+        ) : null}
+      </div>
+    </fieldset>
+  )
+}
+
 const FoodRow = ({ food, say, lang, changed }: RowProps) => {
   const [text, setText] = useState(weightText(food, lang))
   const [saved, setSaved] = useState(false)
+  const [open, setOpen] = useState(false)
   const [failure, setFailure] = useState<unknown>()
 
-  const save = async (g_per_dl: number | null | undefined) => {
+  const send = async (patch: { g_per_dl: number | null } | { allergens: Allergen[] | null }) => {
     setSaved(false)
     setFailure(undefined)
     try {
-      if (g_per_dl === undefined) throw { error: 'weight_invalid' }
-      const answer = await api.patch<Food>(`/api/foods/${food.id}`, { g_per_dl })
+      const answer = await api.patch<Food>(`/api/foods/${food.id}`, patch)
+      setOpen(false)
       setText(weightText(answer, lang))
       setSaved(true)
       changed(answer)
     } catch (caught) {
       setFailure(caught)
     }
+  }
+
+  const save = async (g_per_dl: number | null | undefined) => {
+    if (g_per_dl !== undefined) return send({ g_per_dl })
+    setSaved(false)
+    setFailure({ error: 'weight_invalid' })
   }
 
   return (
@@ -61,6 +124,14 @@ const FoodRow = ({ food, say, lang, changed }: RowProps) => {
           {food.recipe_count} {say(food.recipe_count === 1 ? 'recipe_one' : 'recipe_many')}
           {food.g_per_dl_source === 'own' ? ` · ${say('weight_own')}` : ''}
         </span>
+        <button
+          type="button"
+          class={food.allergens_source === null ? 'link unchecked' : 'link'}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {say('allergens_edit')}: {allergenText(food, say, lang)}
+        </button>
       </span>
       {food.g_per_dl_source === 'own' ? (
         <button type="button" class="link" onClick={() => void save(null)}>
@@ -91,6 +162,9 @@ const FoodRow = ({ food, say, lang, changed }: RowProps) => {
         {saved ? <span aria-label={say('saved')}>✓</span> : null}
       </span>
       {failure === undefined ? null : <p class="error">{errorText(say, failure)}</p>}
+      {open ? (
+        <Allergens food={food} say={say} lang={lang} save={(allergens) => void send({ allergens })} />
+      ) : null}
     </li>
   )
 }

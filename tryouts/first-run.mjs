@@ -271,6 +271,15 @@ try {
     ),
     'from a recipe, the weights list shows only its ingredients',
   )
+  await page.getByRole('button', { name: 'Allergener ej kontrollerade (1)' }).click()
+  await page.getByRole('button', { name: 'Allergener: allergener ej kontrollerade' }).click()
+  const question = page.getByRole('group', { name: 'rågsurdeg: Vad innehåller den?' })
+  await question.getByRole('button', { name: 'gluten' }).click()
+  await page.screenshot({ path: path.join(shots, 'allergens-foods-phone.png') })
+  await question.getByRole('button', { name: 'Spara' }).click()
+  await page.getByRole('button', { name: 'Allergener: gluten' }).waitFor()
+  await page.getByRole('button', { name: 'Allergener ej kontrollerade (0)' }).waitFor()
+  await page.getByRole('button', { name: /^Alla \(/ }).click()
   await page.getByRole('link', { name: 'Visa alla ingredienser' }).click()
   await page.getByText('Ingredienser i Surdegsbröd med råg').waitFor({ state: 'detached' })
   await page.getByLabel('sirap, gram per dl').waitFor()
@@ -306,6 +315,17 @@ try {
     (await page.locator('.also').nth(0).textContent()) === ' (181 g)',
     'a weight set in the list is used in the recipe',
   )
+  expect(
+    (await page.locator('.allergens li').allTextContents()).some((text) => /^gluten \(rågsurdeg/.test(text)),
+    'the recipe says what contains gluten',
+  )
+  expect(
+    (await page.locator('.meta .chip').allTextContents()).includes('Mjölkproteinfritt') &&
+      !(await page.locator('.meta .chip').allTextContents()).includes('Glutenfritt'),
+    'and is labelled only with what it is free from',
+  )
+  await page.locator('.allergens').scrollIntoViewIfNeeded()
+  await page.screenshot({ path: path.join(shots, 'allergens-recipe.png') })
   await page.screenshot({ path: path.join(shots, 'foods-recipe.png'), fullPage: true })
   expect(
     (await page.getByRole('link', { name: 'Surdegsbröd med vört' }).count()) === 1,

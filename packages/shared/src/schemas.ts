@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { allergenIds } from './allergens.ts'
+
 const id = z.string().min(1).max(40)
 const shortText = z.string().trim().max(300)
 const longText = z.string().max(20_000)
@@ -145,13 +147,24 @@ export const categoryInputSchema = z.object({
 
 export const categoryPatchSchema = z.object(categoryFields).partial()
 
+export const allergenSchema = z.enum(allergenIds)
+
 export const foodPatchSchema = z.object({
   g_per_dl: z
     .number()
     .min(1)
     .max(2500)
     .nullable()
+    .optional()
     .describe('Grams that 1 dl weighs; null goes back to the built-in value'),
+  allergens: z
+    .array(allergenSchema)
+    .max(allergenIds.length)
+    .nullable()
+    .optional()
+    .describe(
+      'Every allergen the food contains. An empty list says that it has been checked and contains none of them; null goes back to the built-in assessment',
+    ),
 })
 
 export const ratingInputSchema = z.object({ score: z.number().int().min(1).max(5).nullable() })
@@ -192,6 +205,7 @@ export const tokenInputSchema = z.object({ name: z.string().trim().min(1).max(10
 
 export const importUrlSchema = z.object({ url: z.url().max(2000) })
 
+export type FoodPatch = z.output<typeof foodPatchSchema>
 export type Role = z.infer<typeof roleSchema>
 export type IngredientInput = z.input<typeof ingredientInputSchema>
 export type StepInput = z.input<typeof stepInputSchema>

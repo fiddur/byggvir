@@ -405,6 +405,26 @@ h1.small {
   text-decoration: underline;
 }
 
+.foods .grow button.link {
+  display: block;
+  padding: 0.2rem 0;
+  text-align: left;
+}
+
+.foods button.unchecked {
+  color: var(--accent);
+}
+
+.foods fieldset.allergens {
+  flex-basis: 100%;
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
 .foods .weight {
   display: flex;
   align-items: center;

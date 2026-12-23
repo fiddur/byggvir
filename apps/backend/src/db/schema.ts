@@ -1,3 +1,4 @@
+import type { Allergen } from '@byggvir/shared'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
 import { sql } from 'drizzle-orm'
@@ -132,6 +133,7 @@ export const food = sqliteTable(
     source_id: text('source_id'),
     g_per_dl: real('g_per_dl'),
     g_per_piece: real('g_per_piece'),
+    allergens: text('allergens', { mode: 'json' }).$type<Allergen[]>(),
   },
   (table) => [uniqueIndex('food_name_key_idx').on(table.name_key)],
 )

@@ -1,3 +1,4 @@
+export * from './allergens.ts'
 export * from './i18n.ts'
 export * from './markdown-syntax.ts'
 export * from './measures.ts'

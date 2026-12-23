@@ -1,4 +1,5 @@
 import type {
+  Allergen,
   Category,
   Ingredient,
   Lang,
@@ -13,8 +14,11 @@ import type {
 import type { SiteSettings } from '@byggvir/shared/schemas'
 
 import {
+  allergenClaim,
+  allergenName,
   formatMinutes,
   formatServings,
+  freeFromName,
   measureModes,
   measureText,
   overviewOf,
@@ -497,6 +501,56 @@ const stepPictures = (lang: Lang, step: Step, number: number): Html | '' =>
         )}
       </div>`
 
+const SHOWN_FREE_FROM: readonly Allergen[] = ['gluten', 'milk', 'egg', 'nuts']
+
+const freeFromChips = (lang: Lang, recipe: Recipe): Html | '' => {
+  const shown = recipe.free_from.filter((id) => SHOWN_FREE_FROM.includes(id))
+
+  return shown.length === 0
+    ? ''
+    : html`<span class="chips"
+        >${shown.map((id) => html`<span class="chip">${freeFromName(id, lang)}</span>`)}</span
+      >`
+}
+
+const allergensSection = ({ lang, signed_in }: PageContext, recipe: Recipe): Html | '' => {
+  const rows = recipe.ingredients.filter((row) => !row.is_header)
+  if (rows.length === 0) return ''
+
+  const nameOf = (row: Ingredient) => row.food ?? row.text
+  const unchecked = [...new Set(rows.filter((row) => !row.allergens_assessed).map(nameOf))]
+  const unconfirmed = recipe.tags.filter((tag) => {
+    const claim = allergenClaim(tag.name)
+
+    return claim !== undefined && !recipe.free_from.includes(claim)
+  })
+
+  return html`<div class="allergens">
+    ${
+      recipe.allergens.length === 0
+        ? unchecked.length > 0
+          ? ''
+          : html`<p>${t(lang, 'contains_none')}</p>`
+        : html`<p>
+              <strong>${t(lang, 'contains')}:</strong>
+            </p>
+            <ul>
+              ${recipe.allergens.map((id) => {
+                const from = [...new Set(rows.filter((row) => row.allergens.includes(id)).map(nameOf))]
+
+                return html`<li><strong>${allergenName(id, lang)}</strong> (${from.join(', ')})</li>`
+              })}
+            </ul>`
+    }
+    ${unchecked.length === 0 ? '' : html`<p><strong>${t(lang, 'allergens_unchecked')}:</strong> ${unchecked.join(', ')}</p>`}
+    ${signed_in && unconfirmed.length > 0 ? html`<p class="unconfirmed">${t(lang, 'allergens_claim')} ${unconfirmed.map((tag) => tag.name).join(', ')}</p>` : ''}
+    <p class="small">
+      ${t(lang, 'allergens_note')}
+      ${signed_in ? html`<a href="/app/foods?recipe=${recipe.id}">${t(lang, 'allergens_edit')}</a>` : ''}
+    </p>
+  </div>`
+}
+
 export interface RecipeView {
   sub_recipes: Map<string, string>
   query: string
@@ -556,7 +610,7 @@ export const recipePage = (
       ${sourceLine(lang, recipe)}
       <div class="meta">
         ${stars(lang, recipe.rating, recipe.rating_count)} ${times(lang, recipe)}
-        ${chips('/c/', recipe.categories)}
+        ${chips('/c/', recipe.categories)} ${freeFromChips(lang, recipe)}
         ${context.signed_in ? html`<a class="chip edit" href="/app/r/${recipe.id}">${t(lang, 'edit')}</a>` : ''}
       </div>
       ${
@@ -573,6 +627,7 @@ export const recipePage = (
           <ul>
             ${recipe.ingredients.map((row) => ingredientRow(context, row, sub_recipes))}
           </ul>
+          ${allergensSection(context, recipe)}
         </section>
         <section class="steps">
           <h2>${t(lang, 'steps')}</h2>
@@ -591,7 +646,10 @@ export const recipePage = (
               </ul>
             </section>`
       }
-      ${chips('/t/', recipe.tags)}
+      ${chips(
+        '/t/',
+        recipe.tags.filter((tag) => allergenClaim(tag.name) === undefined),
+      )}
     </article>`,
   )
 }
