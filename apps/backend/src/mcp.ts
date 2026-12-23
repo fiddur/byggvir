@@ -3,7 +3,9 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   categoryInputSchema,
   changelogSeenSchema,
+  foodInputSchema,
   foodPatchSchema,
+  ingredientCheckSchema,
   recipeInputSchema,
   recipePatchSchema,
 } from '@byggvir/shared/schemas'
@@ -16,7 +18,7 @@ import type { Viewer } from './http.ts'
 
 import { viewerOf } from './http.ts'
 import { getChangelog, markChangelogSeen } from './services/changelog.ts'
-import { listFoods, updateFood } from './services/foods.ts'
+import { addFood, checkIngredients, listFoods, updateFood } from './services/foods.ts'
 import { storeImage } from './services/images.ts'
 import { importFromUrl, publicUrl } from './services/import-url.ts'
 import {
@@ -171,6 +173,28 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
 
       return changed === undefined ? refuse('No such food.') : answer(changed)
     },
+  )
+
+  server.registerTool(
+    'add_food',
+    {
+      description:
+        'Confirm that a food name is spelled as intended, so that editors are no longer asked about it, and optionally set what 1 dl of it weighs. Adds the food when it is missing. The same as POST /api/foods.',
+      inputSchema: foodInputSchema.shape,
+      annotations: { ...writing, idempotentHint: true },
+    },
+    (input) => (viewer === undefined ? refuse(SIGN_IN) : answer(addFood(db, input))),
+  )
+
+  server.registerTool(
+    'check_ingredients',
+    {
+      description:
+        'Check ingredient lines before saving them. An unknown name becomes a new food, so this gives a hint for each line that looks misspelled (suggestion, and corrected with the whole line put right), has a food not seen before (is_new) or is measured by volume without a known weight (needs_weight). Lines with nothing to say are left out; row is the index in the list, from 0. Changes nothing. The same as POST /api/foods/check.',
+      inputSchema: ingredientCheckSchema.shape,
+      annotations: reading,
+    },
+    (input) => (viewer === undefined ? refuse(SIGN_IN) : answer(checkIngredients(db, input))),
   )
 
   server.registerTool(

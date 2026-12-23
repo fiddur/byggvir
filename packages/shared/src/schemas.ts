@@ -154,6 +154,18 @@ export const foodPatchSchema = z.object({
     .describe('Grams that 1 dl weighs; null goes back to the built-in value'),
 })
 
+export const foodInputSchema = z.object({
+  name: z.string().trim().min(1).max(300),
+  g_per_dl: foodPatchSchema.shape.g_per_dl.optional(),
+})
+
+export const ingredientCheckSchema = z.object({
+  ingredients: recipeFields.ingredients,
+  recipe_id: id
+    .optional()
+    .describe('The recipe the lines belong to, so that its own saved spelling does not count as known'),
+})
+
 export const ratingInputSchema = z.object({ score: z.number().int().min(1).max(5).nullable() })
 
 export const changelogSeenSchema = z.object({
@@ -195,6 +207,8 @@ export const importUrlSchema = z.object({ url: z.url().max(2000) })
 export type Role = z.infer<typeof roleSchema>
 export type IngredientInput = z.input<typeof ingredientInputSchema>
 export type StepInput = z.input<typeof stepInputSchema>
+export type FoodInput = z.output<typeof foodInputSchema>
+export type IngredientCheckInput = z.input<typeof ingredientCheckSchema>
 export type RecipeInput = z.input<typeof recipeInputSchema>
 export type RecipeData = z.output<typeof recipeInputSchema>
 export type RecipePatch = z.input<typeof recipePatchSchema>

@@ -132,6 +132,7 @@ export const food = sqliteTable(
     source_id: text('source_id'),
     g_per_dl: real('g_per_dl'),
     g_per_piece: real('g_per_piece'),
+    spelling_ok: integer('spelling_ok', { mode: 'boolean' }).notNull().default(false),
   },
   (table) => [uniqueIndex('food_name_key_idx').on(table.name_key)],
 )

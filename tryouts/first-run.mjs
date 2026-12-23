@@ -114,6 +114,34 @@ try {
   await page.getByText('Sparat').waitFor()
 
   await page.goto(`${base}/app/new`)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const lines = page.getByLabel('Ingredienser', { exact: false }).first()
+  const hints = page.locator('.ingredient-hints')
+  await lines.click()
+  await lines.pressSequentially('3 dl vetmjöl, siktat')
+  await page.waitForTimeout(1200)
+  expect((await hints.textContent()) === '', 'nothing is said about the line being written')
+  await lines.pressSequentially('\n2 tsk kardemuma\n1 dl umeboshi\n1 dl persilja\n2 dl socker')
+  await hints.getByText('menade du vetemjöl?').waitFor()
+  await hints.getByText('Nytt i samlingen: umeboshi').waitFor()
+  await hints.getByText('Saknar vikt per dl:').click()
+  await page.screenshot({ path: path.join(shots, 'hints-phone.png'), fullPage: true })
+  await hints.getByRole('button', { name: 'Ändra' }).first().click()
+  expect(
+    (await lines.inputValue()).startsWith('3 dl vetemjöl, siktat\n2 tsk kardemuma\n'),
+    'one tap corrects a misspelled ingredient in the text and leaves the rest alone',
+  )
+  await hints.getByRole('button', { name: 'Det är rätt' }).click()
+  await hints.getByRole('button', { name: 'Det är rätt' }).waitFor({ state: 'detached' })
+  expect((await lines.inputValue()).includes('kardemuma'), 'a name said to be right stays as written')
+  await hints.getByLabel('persilja, gram per dl').fill('25')
+  await hints.getByLabel('persilja, gram per dl').press('Enter')
+  await hints.getByLabel('persilja, gram per dl').waitFor({ state: 'detached' })
+  expect(true, 'a missing weight is filled in below the ingredients')
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await page.screenshot({ path: path.join(shots, 'hints.png') })
+
+  await page.goto(`${base}/app/new`)
   await page.getByLabel('Titel').fill('Pepparkakor')
   await page.getByLabel('Portioner', { exact: true }).fill('')
   await page

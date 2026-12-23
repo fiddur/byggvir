@@ -11,6 +11,7 @@ import type { StepDraft } from './overview.tsx'
 import { api } from '../api.ts'
 import { shrunk } from '../image.ts'
 import { errorText } from '../strings.ts'
+import { IngredientHints, useWritingLine } from './ingredient-hints.tsx'
 import { blankStep, blocksOf, followIngredients, followSteps, linesOf, OverviewEditor } from './overview.tsx'
 import { StepPictures } from './step-pictures.tsx'
 
@@ -192,6 +193,25 @@ const SourceRelationField = ({
     </label>
   ) : null
 
+const Conflicts = ({ say, lang, rows }: Pick<Shared, 'say' | 'lang'> & { rows: Ingredient[] }) => {
+  const conflicts = rows.flatMap((row) => {
+    const usual = measureConflict(row, lang)
+
+    return usual === undefined ? [] : [{ row, usual }]
+  })
+
+  return conflicts.length === 0 ? null : (
+    <span class="help conflicts">
+      {say('measures_disagree')}
+      {conflicts.map(({ row, usual }) => (
+        <span key={row.id}>
+          <strong>{row.text}</strong> ({say('measures_usual')} {usual})
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
   const { route } = useLocation()
   const [loaded, setLoaded] = useState<Recipe>()
@@ -200,6 +220,7 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
   const [newCategory, setNewCategory] = useState('')
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [failure, setFailure] = useState<unknown>()
+  const writing = useWritingLine()
 
   const take = (recipe: Recipe) => {
     setLoaded(recipe)
@@ -216,6 +237,19 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
   const set = <Key extends keyof Draft>(key: Key, value: Draft[Key]) => {
     setStatus('idle')
     setDraft((current) => ({ ...current, [key]: value }))
+  }
+
+  const writeIngredients = (edit: (text: string) => string) => {
+    setStatus('idle')
+    setDraft((current) => {
+      const text = edit(current.ingredients)
+
+      return {
+        ...current,
+        ingredients: text,
+        step_rows: followIngredients(current.step_rows, current.ingredients, text),
+      }
+    })
   }
 
   const field = (
@@ -297,11 +331,7 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
     route('/app/')
   }
 
-  const conflicts = (loaded?.ingredients ?? []).flatMap((row) => {
-    const usual = measureConflict(row, lang)
-
-    return usual === undefined ? [] : [{ row, usual }]
-  })
+  const savedRows = loaded?.ingredients ?? []
   const names = [...new Set([...categories.map((category) => category.name), ...draft.categories])]
 
   return (
@@ -335,29 +365,37 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
         {field('cook_minutes', say('cook_minutes'), 'numeric')}
       </div>
       <div class="editor-columns">
-        <label>
-          {say('ingredients')}
-          <textarea
-            class="tall"
-            value={draft.ingredients}
-            onInput={(event) => {
-              const text = event.currentTarget.value
-              set('step_rows', followIngredients(draft.step_rows, draft.ingredients, text))
-              set('ingredients', text)
-            }}
+        <div class="stack">
+          <label>
+            {say('ingredients')}
+            <textarea
+              class="tall"
+              value={draft.ingredients}
+              {...writing.follow}
+              onInput={(event) => {
+                writing.follow.onFocus(event)
+                const text = event.currentTarget.value
+                writeIngredients(() => text)
+              }}
+            />
+            <span class="help">{say('ingredients_help')}</span>
+            <Conflicts say={say} lang={lang} rows={savedRows} />
+          </label>
+          <IngredientHints
+            say={say}
+            rows={ingredientRows(draft.ingredients, savedRows)}
+            recipe={loaded}
+            writing={writing.line}
+            correct={(line, corrected) =>
+              writeIngredients((text) =>
+                text
+                  .split('\n')
+                  .map((held) => (held.trim() === line ? corrected : held))
+                  .join('\n'),
+              )
+            }
           />
-          <span class="help">{say('ingredients_help')}</span>
-          {conflicts.length === 0 ? null : (
-            <span class="help conflicts">
-              {say('measures_disagree')}
-              {conflicts.map(({ row, usual }) => (
-                <span key={row.id}>
-                  <strong>{row.text}</strong> ({say('measures_usual')} {usual})
-                </span>
-              ))}
-            </span>
-          )}
-        </label>
+        </div>
         <label>
           {say('steps')}
           <textarea

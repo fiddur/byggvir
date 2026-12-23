@@ -1,0 +1,1 @@
+ALTER TABLE `food` ADD `spelling_ok` integer DEFAULT false NOT NULL;

@@ -99,6 +99,8 @@ const byName = (rows: readonly (readonly [number, string])[]): Map<string, numbe
 const plainByName = byName(plain)
 const groundByName = byName(ground)
 
+export const measuredNames: readonly string[] = [...plainByName.keys(), ...groundByName.keys()]
+
 const NOT_GROUND =
   /(?<!\p{L})(?:färsk|riven|rivet|rivna|fryst|hel|hela|hackad|skivad|bit|cm|fresh|grated|frozen|whole|chopped|sliced|bell|röd|grön|red|green)(?!\p{L})/iu
 const MILLED = /(?<!\p{L})(?:mald|malda|ground)(?!\p{L})/iu
