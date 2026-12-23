@@ -5,6 +5,7 @@ export interface OverviewStep {
   ingredients: number[]
   builds_on: number[]
   starts_during: number | null
+  alongside: number | null
 }
 
 export interface OverviewCell {
@@ -37,11 +38,50 @@ export const summaryParts = (summary: string): { main: string; detail: string } 
 
 interface Node {
   step: number
-  column: number
-  end: number
-  overlapped: boolean
   sources: Node[]
   own: number[]
+  waits_for: number[]
+  overlaps: number[]
+}
+
+const columnsOf = (
+  nodes: Map<number, Node>,
+  steps: OverviewStep[],
+): { columnAt: (step: number) => number } => {
+  const groups = new Map([...nodes.keys()].map((step) => [step, [step]]))
+  const waitsOf = (step: number): number[] =>
+    (groups.get(step) ?? []).flatMap((member) => nodes.get(member)?.waits_for ?? [])
+  const comesAfter = (step: number, other: number, seen = new Set<number>()): boolean => {
+    if (seen.has(step)) return false
+    seen.add(step)
+
+    return waitsOf(step).some(
+      (earlier) => groups.get(earlier)?.includes(other) === true || comesAfter(earlier, other, seen),
+    )
+  }
+
+  for (const step of nodes.keys()) {
+    const other = steps[step]?.alongside ?? null
+    const [group, joined] = [groups.get(step), other === null ? undefined : groups.get(other)]
+    if (other === null || group === undefined || joined === undefined || group.includes(other)) continue
+    if (comesAfter(step, other) || comesAfter(other, step)) continue
+
+    const together = [...group, ...joined]
+    for (const member of together) groups.set(member, together)
+  }
+
+  const found = new Map<number, number>()
+  const columnAt = (step: number): number => {
+    const known = found.get(step)
+    if (known !== undefined) return known
+
+    const column = Math.max(0, ...waitsOf(step).map((earlier) => columnAt(earlier) + 1))
+    found.set(step, column)
+
+    return column
+  }
+
+  return { columnAt }
 }
 
 export const overviewOf = (
@@ -51,8 +91,8 @@ export const overviewOf = (
   const usedIngredients = new Set<number>()
   const placed = new Map<number, Node>()
   const loose = new Map<number, Node>()
+  const consumers = new Map<number, number>()
   const before: number[] = []
-  let count = 0
 
   steps.forEach((entry, step) => {
     if (entry.summary === null || entry.summary.trim() === '') return
@@ -73,30 +113,37 @@ export const overviewOf = (
       entry.starts_during === null || entry.builds_on.includes(entry.starts_during)
         ? undefined
         : placed.get(entry.starts_during)
-    const column = Math.max(
-      ...sources.map((node) => node.end + 1),
-      running === undefined ? 0 : running.column + 1,
-    )
-    if (running !== undefined && loose.has(running.step)) {
-      running.overlapped = true
-      running.end = Math.max(running.end, column)
-    }
-    for (const node of sources) if (node.overlapped) node.end = column - 1
-    const node = { step, column, end: column, overlapped: false, sources, own }
+    if (running !== undefined && loose.has(running.step)) running.overlaps.push(step)
+    const waits_for = [
+      ...sources.flatMap((source) => [source.step, ...source.overlaps]),
+      ...(running === undefined ? [] : [running.step]),
+    ]
+    const node = { step, sources, own, waits_for, overlaps: [] }
+    for (const source of sources) consumers.set(source.step, step)
     placed.set(step, node)
     loose.set(step, node)
-    count += 1
   })
 
-  if (count < 2) return undefined
+  if (placed.size < 2) return undefined
 
-  const roots = [...loose.values()]
-  const columns = Math.max(...roots.map((node) => node.end)) + 1
+  const { columnAt } = columnsOf(placed, steps)
+  const endOf = ({ step, overlaps }: Node): number => {
+    const consumer = consumers.get(step)
+    if (overlaps.length === 0) return columnAt(step)
+
+    return consumer === undefined
+      ? Math.max(columnAt(step), ...overlaps.map(columnAt))
+      : columnAt(consumer) - 1
+  }
+  const startOf = (node: Node): number => Math.min(columnAt(node.step), ...node.sources.map(startOf))
+  const inOrder = (nodes: Node[]): Node[] => nodes.toSorted((a, b) => startOf(a) - startOf(b))
+  const roots = inOrder([...loose.values()])
+  const columns = Math.max(...roots.map(endOf)) + 1
   const toneOf = (node: Node): OverviewCell['tone'] => {
-    if (node.column === 0) return 1
-    if (node.end === columns - 1) return 4
+    if (columnAt(node.step) === 0) return 1
+    if (endOf(node) === columns - 1) return 4
 
-    return node.column === 1 ? 2 : 3
+    return columnAt(node.step) === 1 ? 2 : 3
   }
 
   const withCell = (rows: OverviewRow[], cell: Omit<OverviewCell, 'rowspan'>): OverviewRow[] =>
@@ -110,19 +157,17 @@ export const overviewOf = (
   const plain = (indexes: number[]): OverviewRow[] =>
     indexes.map((ingredient, at) => ({ ingredient, group_start: at === 0, cells: [] }))
 
-  const rowsOf = (node: Node): OverviewRow[] =>
-    withCell(
+  const rowsOf = (node: Node): OverviewRow[] => {
+    const column = columnAt(node.step)
+
+    return withCell(
       [
-        ...node.sources.flatMap((source) => upTo(rowsOf(source), source.end + 1, node.column)),
-        ...upTo(plain(node.own), 0, node.column),
+        ...inOrder(node.sources).flatMap((source) => upTo(rowsOf(source), endOf(source) + 1, column)),
+        ...upTo(plain(node.own), 0, column),
       ],
-      {
-        step: node.step,
-        column: node.column,
-        colspan: node.end - node.column + 1,
-        tone: toneOf(node),
-      },
+      { step: node.step, column, colspan: endOf(node) - column + 1, tone: toneOf(node) },
     )
+  }
 
   const unused = ingredients.flatMap((row, index) =>
     row.is_header || usedIngredients.has(index) ? [] : [index],
@@ -132,7 +177,7 @@ export const overviewOf = (
     before,
     columns,
     rows: [
-      ...roots.flatMap((node) => upTo(rowsOf(node), node.end + 1, columns)),
+      ...roots.flatMap((node) => upTo(rowsOf(node), endOf(node) + 1, columns)),
       ...upTo(plain(unused), 0, columns),
     ],
   }
@@ -167,7 +212,13 @@ export const guessOverview = (
 
   return steps.map((entry, step) => {
     if (/^\s*[*•-]\s/m.test(entry.text)) {
-      return { summary: null, ingredients: entry.ingredients, builds_on: [], starts_during: null }
+      return {
+        summary: null,
+        ingredients: entry.ingredients,
+        builds_on: [],
+        starts_during: null,
+        alongside: null,
+      }
     }
 
     const own = linked
@@ -189,6 +240,7 @@ export const guessOverview = (
       ingredients: own,
       builds_on,
       starts_during: meanwhile ? step - 1 : null,
+      alongside: null,
     }
   })
 }

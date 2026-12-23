@@ -80,6 +80,10 @@ const stepDrafts = (recipe: Recipe): StepDraft[] => {
               row.starts_during === null
                 ? null
                 : (numbers.get(recipe.steps[row.starts_during - 1]?.id ?? '') ?? null),
+            alongside:
+              row.alongside === null
+                ? null
+                : (numbers.get(recipe.steps[row.alongside - 1]?.id ?? '') ?? null),
             image_ids: row.image_ids,
           }
     }),
@@ -110,6 +114,9 @@ const numberOrNull = (text: string): number | null => {
 
   return text.trim() === '' || !Number.isFinite(value) ? null : value
 }
+
+const numberOf = (at: number | null | undefined): number | null =>
+  at === null || at === undefined ? null : at + 1
 
 const textOrNull = (text: string): string | null => (text.trim() === '' ? null : text.trim())
 
@@ -147,7 +154,8 @@ const stepRows = (text: string, rows: StepDraft[], loaded: Step[]): StepInput[] 
       summary: textOrNull(row?.summary ?? ''),
       ingredient_numbers: (row?.ingredients ?? []).map((at) => at + 1),
       builds_on: (row?.builds_on ?? []).map((at) => at + 1),
-      starts_during: row === undefined || row.starts_during === null ? null : row.starts_during + 1,
+      starts_during: numberOf(row?.starts_during),
+      alongside: numberOf(row?.alongside),
       image_ids: row?.image_ids ?? [],
     }
   })

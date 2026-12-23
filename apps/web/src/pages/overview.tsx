@@ -10,6 +10,7 @@ export interface StepDraft {
   ingredients: number[]
   builds_on: number[]
   starts_during: number | null
+  alongside: number | null
   image_ids: string[]
 }
 
@@ -18,6 +19,7 @@ export const blankStep: StepDraft = {
   ingredients: [],
   builds_on: [],
   starts_during: null,
+  alongside: null,
   image_ids: [],
 }
 
@@ -57,6 +59,10 @@ export const followSteps = (rows: StepDraft[], before: string, after: string): S
             row.starts_during === null
               ? null
               : (moved([row.starts_during], origins).find((at) => at < index) ?? null),
+          alongside:
+            row.alongside === null
+              ? null
+              : (moved([row.alongside], origins).find((at) => at !== index) ?? null),
         }
   })
 }
@@ -184,20 +190,34 @@ const StepIngredients = ({ say, lines, rows, index, change }: IngredientProps) =
   )
 }
 
+const leadsTo = (rows: StepDraft[], from: number, to: number): boolean =>
+  (rows[to]?.builds_on ?? []).some((at) => at === from || (at < to && leadsTo(rows, from, at)))
+
+const related = (rows: StepDraft[], one: number, other: number): boolean =>
+  leadsTo(rows, one, other) || leadsTo(rows, other, one)
+
 interface PlaceProps {
   say: Shared['say']
   rows: StepDraft[]
   index: number
-  earlier: number[]
+  shown: number[]
   edit: (part: Partial<StepDraft>) => void
   continueWith: (source: number, on: boolean) => void
 }
 
-const StepPlace = ({ say, rows, index, earlier, edit, continueWith }: PlaceProps) => {
+const whenOf = ({ starts_during, alongside }: StepDraft): string => {
+  if (alongside !== null) return `alongside ${alongside}`
+
+  return starts_during === null ? '' : `during ${starts_during}`
+}
+
+const StepPlace = ({ say, rows, index, shown, edit, continueWith }: PlaceProps) => {
   const row = rows[index] ?? blankStep
   const nameOf = (at: number) => `${at + 1}. ${summaryParts(rows[at]?.summary ?? '').main}`
   const usedBy = (at: number) =>
     rows.findIndex((entry, other) => other !== index && entry.builds_on.includes(at))
+  const earlier = shown.filter((at) => at < index)
+  const beside = shown.filter((at) => at !== index && !related(rows, index, at))
   const running = earlier.filter((at) => !row.builds_on.includes(at))
 
   return (
@@ -235,20 +255,27 @@ const StepPlace = ({ say, rows, index, earlier, edit, continueWith }: PlaceProps
           ))}
         </fieldset>
       )}
-      {row.summary.trim() === '' || running.length === 0 ? null : (
+      {row.summary.trim() === '' || beside.length + running.length === 0 ? null : (
         <label>
           {say('overview_when')}
           <select
-            value={row.starts_during === null ? '' : String(row.starts_during)}
-            onChange={(event) =>
+            value={whenOf(row)}
+            onChange={(event) => {
+              const [kind, at] = event.currentTarget.value.split(' ')
               edit({
-                starts_during: event.currentTarget.value === '' ? null : Number(event.currentTarget.value),
+                starts_during: kind === 'during' ? Number(at) : null,
+                alongside: kind === 'alongside' ? Number(at) : null,
               })
-            }
+            }}
           >
             <option value="">{say('overview_at_once')}</option>
+            {beside.map((at) => (
+              <option key={`alongside ${at}`} value={`alongside ${at}`}>
+                {say('overview_alongside')} {nameOf(at)}
+              </option>
+            ))}
             {running.map((at) => (
-              <option key={at} value={String(at)}>
+              <option key={`during ${at}`} value={`during ${at}`}>
                 {say('overview_during')} {nameOf(at)}
               </option>
             ))}
@@ -353,7 +380,7 @@ export const OverviewEditor = ({ say, ingredients, steps, rows, change }: Props)
                 say={say}
                 rows={rows}
                 index={index}
-                earlier={rows.flatMap((_, at) => (at < index && labelled(at) ? [at] : []))}
+                shown={rows.flatMap((_, at) => (labelled(at) ? [at] : []))}
                 edit={(part) => edit(index, part)}
                 continueWith={(source, on) => continueWith(index, source, on)}
               />

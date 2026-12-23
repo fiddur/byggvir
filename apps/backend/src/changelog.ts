@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 33,
+    date: '2026-12-23',
+    title: { sv: 'Steg som pågår samtidigt', en: 'Steps that go on at the same time' },
+    text: {
+      sv: 'I översikten kan du nu välja att ett steg pågår samtidigt som ett annat, även ett som står längre ner i texten. Då hamnar de i samma kolumn, till exempel att värma nötter medan smeten rörs. Valet finns under "När börjar steget?" när du redigerar receptet.',
+      en: 'In the overview you can now choose that a step goes on at the same time as another, even one further down in the text. They then share a column, such as warming nuts while the batter is stirred. The choice is under "When does the step start?" when you edit the recipe.',
+    },
+  },
+  {
     id: 32,
     date: '2026-12-23',
     title: { sv: 'Lättare att fördela ingredienser på steg', en: 'Easier to place ingredients in steps' },

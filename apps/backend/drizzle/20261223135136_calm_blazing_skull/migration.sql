@@ -1,0 +1,1 @@
+ALTER TABLE `step` ADD `alongside_step_id` text REFERENCES step(id) ON DELETE SET NULL;

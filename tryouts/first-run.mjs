@@ -174,7 +174,7 @@ try {
   await parts
     .nth(1)
     .getByLabel('När börjar steget?')
-    .selectOption({ label: 'Medan det här pågår: 1. Värm honung och socker i 30 minuter' })
+    .selectOption({ label: 'Senare, medan det här pågår: 1. Värm honung och socker i 30 minuter' })
   const places = () =>
     page
       .locator('.overview tbody td')
@@ -183,13 +183,27 @@ try {
       )
   const later = 'Värm 2,Rör n1,Rör n1,1,Vispa1,3'
   expect((await places()) === later, 'a step can start while a longer one is still going')
+  const written = page.getByLabel('Gör så här')
+  await written.fill(
+    (await written.inputValue()).replace('Rör ner äggvitan', 'Rosta mandel i ugnen.\n\nRör ner äggvitan'),
+  )
+  await parts.nth(4).getByRole('checkbox', { name: 'mandel' }).uncheck()
+  await parts.nth(2).getByRole('checkbox', { name: 'mandel' }).check()
+  await parts.nth(2).getByLabel('Kort text').fill('Rosta')
+  await parts.nth(4).getByRole('checkbox', { name: '3. Rosta' }).check()
+  await parts
+    .nth(2)
+    .getByLabel('När börjar steget?')
+    .selectOption({ label: 'Samtidigt som: 4. Rör ner äggvitan lite i taget' })
+  const beside = 'Värm 2,Rör n1,Rör n1,1,Vispa1,2,Rosta1,3'
+  expect((await places()) === beside, 'a step can share a column with one further down in the text')
   await page.screenshot({ path: path.join(shots, 'torrone-editor.png'), fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ path: path.join(shots, 'torrone-editor-phone.png'), fullPage: true })
   await page.getByRole('button', { name: 'Spara' }).first().click()
   await page.waitForURL(/\/app\/r\//)
   await page.goto(`${base}/r/torrone`)
-  expect((await places()) === later, 'the recipe page shows the later start too')
+  expect((await places()) === beside, 'the recipe page shows the same places')
   await page.screenshot({ path: path.join(shots, 'torrone-phone.png'), fullPage: true })
   await page.setViewportSize({ width: 1100, height: 900 })
   await page.screenshot({ path: path.join(shots, 'torrone.png'), fullPage: true })
