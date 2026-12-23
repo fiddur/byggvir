@@ -241,7 +241,8 @@ const freeFromChoices = (lang: Lang, { filter, found, free_from }: FrontContent)
           <summary>${t(lang, 'more_allergies')}</summary>
           ${choices(others)}
         </details>`
-  }`
+  }
+  ${free_from.includes('gluten') ? html`<p class="gluten-note">${t(lang, 'gluten_note')}</p>` : ''}`
 }
 
 const filterForm = (lang: Lang, content: FrontContent): Html => {
@@ -643,6 +644,7 @@ const allergensSection = ({ lang, signed_in }: PageContext, recipe: Recipe): Htm
     }
     ${unchecked.length === 0 ? '' : html`<p><strong>${t(lang, 'allergens_unchecked')}:</strong> ${unchecked.join(', ')}</p>`}
     ${signed_in && unconfirmed.length > 0 ? html`<p class="unconfirmed">${t(lang, 'allergens_claim')} ${unconfirmed.map((tag) => tag.name).join(', ')}</p>` : ''}
+    ${recipe.allergens.includes('gluten') ? '' : html`<p class="gluten-note">${t(lang, 'gluten_note')}</p>`}
     <p class="small">
       ${t(lang, 'allergens_note')}
       ${signed_in ? html`<a href="/app/foods?recipe=${recipe.id}">${t(lang, 'allergens_edit')}</a>` : ''}

@@ -41,6 +41,8 @@ const sv = {
   contains: 'Innehåller',
   contains_none: 'Ingen av ingredienserna innehåller någon av de 14 vanligaste allergenerna.',
   allergens_unchecked: 'Inte kontrollerat för allergener',
+  gluten_note:
+    'Glutenfritt på den här sajten är inte anpassat för celiaki: vanlig havre räknas inte som gluten, och spår kan förekomma.',
   allergens_note: 'Utgår från ingredienserna. Läs alltid på förpackningen. Spår räknas inte med.',
   allergens_edit: 'Ändra allergener',
   allergens_claim: 'Visas inte för besökare, eftersom ingredienserna inte bekräftar det. Tagg:',
@@ -126,6 +128,8 @@ const en: Record<TextKey, string> = {
   contains: 'Contains',
   contains_none: 'None of the ingredients contains any of the 14 most common allergens.',
   allergens_unchecked: 'Not checked for allergens',
+  gluten_note:
+    'Gluten-free on this site is not suitable for celiac disease: ordinary oats are not counted as gluten, and there may be traces.',
   allergens_note: 'Worked out from the ingredients. Always read the label. Traces are not included.',
   allergens_edit: 'Change allergens',
   allergens_claim: 'Not shown to visitors, because the ingredients do not confirm it. Tag:',

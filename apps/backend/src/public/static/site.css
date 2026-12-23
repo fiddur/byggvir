@@ -518,6 +518,16 @@ main {
   color: var(--accent);
 }
 
+.gluten-note {
+  margin: 0.5rem 0 0;
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+
+.allergens .gluten-note {
+  color: var(--ink);
+}
+
 .more-filters {
   margin-top: 0.5rem;
 }
