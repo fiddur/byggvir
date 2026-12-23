@@ -14,7 +14,7 @@ describe('built-in allergens', () => {
     expect(builtInAllergens('Vetemjöl')).toEqual(known('gluten'))
     expect(builtInAllergens('osaltat smör')).toEqual(known('milk'))
     expect(builtInAllergens('laktosfri mjölk')).toEqual(known('milk'))
-    expect(builtInAllergens('japansk soja')).toEqual(known('gluten', 'soy'))
+    expect(builtInAllergens('japansk soja')).toEqual(known('soy'))
     expect(builtInAllergens('kruka färsk koriander')).toEqual(known())
     expect(builtInAllergens('muskotnöt')).toEqual(known())
   })
@@ -38,6 +38,14 @@ describe('built-in allergens', () => {
     expect(builtInAllergens('Havregryn')).toEqual(known())
     expect(builtInAllergens('iMat')).toEqual(known())
     expect(builtInAllergens('rågflingor')).toEqual(known('gluten'))
+  })
+
+  it('does not count the traces in soy sauce and malt extract as gluten, but malt and beer', () => {
+    expect(builtInAllergens('sojasås')).toEqual(known('soy'))
+    expect(builtInAllergens('maltextrakt')).toEqual(known())
+    expect(builtInAllergens('brödsirap')).toEqual(known())
+    expect(builtInAllergens('malt')).toEqual(known('gluten'))
+    expect(builtInAllergens('öl')).toEqual(known('gluten'))
   })
 
   it('believes that something is gluten-free only when it is said outright', () => {

@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 29,
+    date: '2026-12-23',
+    title: {
+      sv: 'Sojasås och maltextrakt är okej i glutenfritt',
+      en: 'Soy sauce and malt extract are fine in gluten-free',
+    },
+    text: {
+      sv: 'Recept med sojasås eller maltextrakt kan nu visas som glutenfria, eftersom mängden gluten som finns kvar är så liten. Glutenfritt här är fortfarande inte anpassat för celiaki.',
+      en: 'Recipes with soy sauce or malt extract can now be shown as gluten-free, because so little gluten is left in them. Gluten-free here is still not suitable for celiac disease.',
+    },
+  },
+  {
     id: 28,
     date: '2026-12-23',
     title: { sv: 'Glutenfritt, men inte för celiaki', en: 'Gluten-free, but not for celiac disease' },

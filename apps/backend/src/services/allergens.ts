@@ -55,7 +55,7 @@ const certain: readonly Group[] = [
   ],
   [
     [],
-    'ris, rice, basmatiris, jasminris, råris, avorioris, risnudlar, rice noodles, linser, lentils, bönor, beans, kidneybönor, kikärter, kikärtor, chickpeas, ärtor, ärter, peas, majs, corn, popcorn',
+    'ris, rundkornigt ris, rice, basmatiris, jasminris, råris, avorioris, risnudlar, rice noodles, linser, lentils, bönor, beans, kidneybönor, kikärter, kikärtor, chickpeas, ärtor, ärter, peas, majs, corn, popcorn',
   ],
   [
     [],
@@ -64,7 +64,7 @@ const certain: readonly Group[] = [
   [[], 'kakao, kakaopulver, kakaosmör, kakaonibs, cocoa, cocoa powder'],
   [
     [],
-    'kanel, kanelstång, cinnamon, ingefära, ginger, kryddnejlika, nejlika, cloves, kardemumma, kardemummakapslar, kardemummakärnor, cardamom, kryddpeppar, allspice, muskot, muskotnöt, nutmeg, kummin, kumminfrö, kumminfrön, caraway, caraway seeds, spiskummin, cumin, fänkålsfrön, fennel seeds, anis, stjärnanis, aniseed, star anise, peppar, pepper, svartpeppar, vitpeppar, rosépeppar, grönpeppar, cayennepeppar, cayenne pepper, cayenne, paprikapulver, paprika powder, chilipulver, chili powder, chiliflakes, chiliflingor, chili flakes, gurkmeja, turmeric, vitlökspulver, garlic powder, lökpulver, onion powder, korianderpulver, korianderfrön, korianderrötter, saffran, saffron, vanilj, vaniljstång, vaniljpulver, vaniljextrakt, vanilla, vanilla extract, piri piri, pomerans, pomeransskal, enbär',
+    'kanel, kanelstång, kanelstänger, cinnamon, ingefära, ginger, kryddnejlika, nejlika, cloves, kardemumma, kardemummakapslar, kardemummakärnor, cardamom, kryddpeppar, allspice, muskot, muskotnöt, nutmeg, kummin, kumminfrö, kumminfrön, caraway, caraway seeds, spiskummin, cumin, fänkålsfrön, fennel seeds, anis, stjärnanis, aniseed, star anise, peppar, pepper, svartpeppar, vitpeppar, rosépeppar, grönpeppar, cayennepeppar, cayenne pepper, cayenne, paprikapulver, paprika powder, chilipulver, chili powder, chiliflakes, chiliflingor, chili flakes, gurkmeja, turmeric, vitlökspulver, garlic powder, lökpulver, onion powder, korianderpulver, korianderfrön, korianderrötter, saffran, saffron, vanilj, vaniljstång, vaniljpulver, vaniljextrakt, vanilla, vanilla extract, piri piri, pomerans, pomeransskal, enbär',
   ],
   [[], HERBS],
   [[], dried(HERBS)],
@@ -92,8 +92,9 @@ const certain: readonly Group[] = [
 
   [
     ['gluten'],
-    'vete, vetemjöl, vetemjöl special, vetekross, krossat vete, vetekli, vetegroddar, manitobamjöl, durumvete, durumvetemjöl, mannagryn, semolina, flour, all-purpose flour, plain flour, bread flour, wheat flour, whole wheat flour, grahamsmjöl, dinkel, dinkelmjöl, dinkelsikt, spelt flour, emmermjöl, enkornsmjöl, kamutmjöl, råg, rågmjöl, rågsikt, rågkross, krossad råg, rågflingor, rye flour, korn, kornmjöl, korngryn, barley, barley flour, bulgur, couscous, matvete, seitan, vetegluten, spaghetti, makaroner, vetestärkelse, malt, maltextrakt, brödsirap, malt syrup',
+    'vete, vetemjöl, vetemjöl special, vetekross, krossat vete, vetekli, vetegroddar, manitobamjöl, durumvete, durumvetemjöl, mannagryn, semolina, flour, all-purpose flour, plain flour, bread flour, wheat flour, whole wheat flour, grahamsmjöl, dinkel, dinkelmjöl, dinkelsikt, spelt flour, emmermjöl, enkornsmjöl, kamutmjöl, råg, rågmjöl, rågsikt, rågkross, krossad råg, rågflingor, rye flour, korn, kornmjöl, korngryn, barley, barley flour, bulgur, couscous, matvete, seitan, vetegluten, spaghetti, makaroner, vetestärkelse, malt',
   ],
+  [[], 'maltextrakt, malt extract, malt syrup, brödsirap'],
   [
     [],
     'havre, havregryn, havremjöl, havrekli, havrekross, rolled oats, oats, oat flour, havredryck, havremjölk, oat milk, havregrädde, imat, havrefraiche',
@@ -124,7 +125,7 @@ const certain: readonly Group[] = [
     ['soy'],
     'tofu, silkestofu, tempeh, sojabönor, edamame, sojamjölk, sojadryck, soy milk, sojafraiche, sojagrädde, sojamjöl, sojaprotein',
   ],
-  [['soy', 'gluten'], 'soja, sojasås, soy sauce, ketjap manis'],
+  [['soy'], 'soja, sojasås, soy sauce, ketjap manis'],
   [
     ['fish'],
     'fisk, fish, lax, laxfilé, laxfiléer, salmon, torsk, torskfilé, torskrygg, cod, sej, sejfilé, kolja, hoki, spätta, rödspätta, gös, gösfilé, abborre, röding, forell, makrill, sardiner, tonfisk, tuna, ansjovis, sardeller, anchovies, strömming, fisksås, fish sauce',

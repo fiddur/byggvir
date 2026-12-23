@@ -97,7 +97,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
           .array(allergenSchema)
           .optional()
           .describe(
-            'Only recipes where every ingredient has been assessed and none contains these allergens. Use this for allergies, not tags. Gluten-free here is relaxed and not for celiac disease: ordinary oats are not counted as gluten. Say so whenever you call a recipe gluten-free.',
+            'Only recipes where every ingredient has been assessed and none contains these allergens. Use this for allergies, not tags. Gluten-free here is relaxed and not for celiac disease: ordinary oats, soy sauce and malt extract are not counted as gluten. Say so whenever you call a recipe gluten-free.',
           ),
         limit: z.number().int().min(1).max(500).optional(),
       },
@@ -120,7 +120,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'get_recipe',
     {
       description:
-        'One whole recipe by id or slug: ingredients as structured rows, steps, categories, tags, base recipe and variations. g_per_dl is what 1 dl of the food usually weighs, when known. allergens is what the recipe contains, worked out from its ingredients. free_from is what it is free from, and is empty as long as any ingredient has allergens_assessed false; never call a recipe free from anything else. Traces are not covered. Gluten-free here is relaxed and not for celiac disease: ordinary oats are not counted as gluten. Say so whenever you call a recipe gluten-free. For editors share_url is the link to give someone: for a private recipe or a draft it carries a key that lets anyone with the link read it. The same as GET /api/recipes/:id.',
+        'One whole recipe by id or slug: ingredients as structured rows, steps, categories, tags, base recipe and variations. g_per_dl is what 1 dl of the food usually weighs, when known. allergens is what the recipe contains, worked out from its ingredients. free_from is what it is free from, and is empty as long as any ingredient has allergens_assessed false; never call a recipe free from anything else. Traces are not covered. Gluten-free here is relaxed and not for celiac disease: ordinary oats, soy sauce and malt extract are not counted as gluten. Say so whenever you call a recipe gluten-free. For editors share_url is the link to give someone: for a private recipe or a draft it carries a key that lets anyone with the link read it. The same as GET /api/recipes/:id.',
       inputSchema: { id: z.string().optional(), slug: z.string().optional() },
       annotations: reading,
     },
