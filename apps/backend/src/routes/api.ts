@@ -4,9 +4,11 @@ import {
   categoryInputSchema,
   categoryPatchSchema,
   changelogSeenSchema,
+  foodInputSchema,
   foodPatchSchema,
   googleSettingsSchema,
   importUrlSchema,
+  ingredientCheckSchema,
   inviteInputSchema,
   ratingInputSchema,
   recipeInputSchema,
@@ -21,7 +23,7 @@ import type { Viewer } from '../http.ts'
 import { bodyOf, fail, viewerOf } from '../http.ts'
 import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } from '../services/accounts.ts'
 import { getChangelog, markChangelogSeen } from '../services/changelog.ts'
-import { listFoods, updateFood } from '../services/foods.ts'
+import { addFood, checkIngredients, listFoods, updateFood } from '../services/foods.ts'
 import { getGoogleSettings, removeGoogleSettings, setGoogleSettings } from '../services/google.ts'
 import { removeIcon, removeLogo, storeIcon, storeImage, storeLogo } from '../services/images.ts'
 import { importFromUrl } from '../services/import-url.ts'
@@ -207,6 +209,22 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
   app.get('/api/foods', (request, reply) =>
     editor(request, reply) === undefined ? reply : { foods: listFoods(db) },
   )
+
+  app.post('/api/foods', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    const body = bodyOf(foodInputSchema, request)
+
+    return body === undefined ? fail(reply, 400, 'invalid') : addFood(db, body)
+  })
+
+  app.post('/api/foods/check', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    const body = bodyOf(ingredientCheckSchema, request)
+
+    return body === undefined ? fail(reply, 400, 'invalid') : { hints: checkIngredients(db, body) }
+  })
 
   app.patch<Id>('/api/foods/:id', (request, reply) => {
     if (editor(request, reply) === undefined) return reply

@@ -38,6 +38,10 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   ratings by the people who sign in.
 - Ingredients are written as plain lines ("2 dl vetemjöl, siktat") and read into amount, unit, food and
   note. What was written is kept as it was.
+- The editor hints below the ingredients when a name looks like a misspelling of a food in the collection or
+  of a common one, when a food is new, and when one measured by volume has no known weight. Nothing is
+  changed or blocked; a name confirmed as right is not asked about again. Assistants get the same through
+  `check_ingredients`.
 - Import from a web address: the server fetches the page itself, reads the recipe from the page's
   structured data when there is any, and always saves a draft together with a copy of the page text, so the
   recipe survives if the source goes away. The source is credited and linked.

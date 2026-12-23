@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 25,
+    date: '2026-12-23',
+    title: { sv: 'Hjälp med felstavade ingredienser', en: 'Help with misspelled ingredients' },
+    text: {
+      sv: 'När du skriver ingredienser säger Byggvir till om ett namn ser felstavat ut, och du kan rätta det med ett tryck. Du ser också vilka ingredienser som är nya i samlingen, och kan fylla i vad 1 dl väger om det saknas. Du skriver precis som förut.',
+      en: 'When you write ingredients, Byggvir tells you if a name looks misspelled, and you can correct it with one tap. You also see which ingredients are new to the collection, and can fill in what 1 dl weighs if that is missing. You write just as before.',
+    },
+  },
+  {
     id: 24,
     date: '2026-12-23',
     title: { sv: 'Bilder och rubriker på startsidan', en: 'Pictures and headings on the front page' },
