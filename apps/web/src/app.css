@@ -554,3 +554,32 @@ h1.small {
 .markdown-preview.short {
   min-height: 8rem;
 }
+
+.overview-steps li + li {
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.overview-steps .step-text {
+  margin: 0;
+}
+
+.overview-steps small {
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.overview-steps details {
+  flex-basis: 100%;
+}
+
+.overview-steps summary {
+  padding: 0.3rem 0;
+  color: var(--accent);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.overview-steps details .chips {
+  margin-top: 0.4rem;
+}

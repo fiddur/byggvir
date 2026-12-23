@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { carriedRows, guessOverview, overviewOf, summaryParts } from './overview.ts'
 
 const rows = (count: number) => Array.from({ length: count }, () => ({ is_header: false }))
-const step = (summary: string | null, ingredients: number[], builds_on: number[] = []) => ({
-  summary,
-  ingredients,
-  builds_on,
-})
+const step = (
+  summary: string | null,
+  ingredients: number[],
+  builds_on: number[] = [],
+  starts_during: number | null = null,
+) => ({ summary, ingredients, builds_on, starts_during })
 
 describe('overviewOf', () => {
   it('puts parallel mixes in one column and spans what combines them', () => {
@@ -63,6 +64,34 @@ describe('overviewOf', () => {
     expect(found?.rows.map((_, index) => width(index))).toEqual([3, 3, 3, 3, 3, 3])
   })
 
+  it('starts a step to the right of a longer one that is still going', () => {
+    const found = overviewOf(rows(6), [
+      step('Värm och rör', [0, 1]),
+      step('Vispa', [2, 3], [], 0),
+      step('Rör ner', [], [0, 1]),
+      step('Nötter', [4, 5], [2]),
+    ])
+
+    expect(found?.columns).toBe(4)
+    expect(found?.rows.map((row) => row.cells.map((cell) => [cell.step, cell.column, cell.colspan]))).toEqual(
+      [
+        [
+          [0, 0, 2],
+          [2, 2, 1],
+          [3, 3, 1],
+        ],
+        [],
+        [
+          [null, 0, 1],
+          [1, 1, 1],
+        ],
+        [],
+        [[null, 0, 3]],
+        [],
+      ],
+    )
+  })
+
   it('needs two labelled steps with something in them', () => {
     expect(overviewOf(rows(2), [step('Rör', [0, 1]), step(null, [], [0])])).toBeUndefined()
     expect(overviewOf(rows(2), [step('Ugn', []), step('Rör', [0, 1])])).toBeUndefined()
@@ -89,6 +118,15 @@ describe('guessOverview', () => {
       'Grädda i 10 min',
       null,
     ])
+  })
+
+  it('lets a step that says meanwhile start during the one before', () => {
+    const found = guessOverview(foods, [
+      { text: 'Rör löken i 40 minuter.', ingredients: [0] },
+      { text: 'Rosta under tiden.', ingredients: [1] },
+    ])
+
+    expect(found.map((entry) => entry.starts_during)).toEqual([null, 0])
   })
 
   it('shortens a long sentence at its first comma', () => {

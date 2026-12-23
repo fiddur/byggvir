@@ -149,6 +149,52 @@ try {
   await page.screenshot({ path: path.join(shots, 'hints.png') })
 
   await page.goto(`${base}/app/new`)
+  await page.getByLabel('Titel').fill('Torrone')
+  await page
+    .getByLabel('Ingredienser')
+    .fill('410 g honung\n250 g socker\n2 äggvita\n150 g mandel\n1 ml salt\n5 ml vaniljpulver')
+  await page
+    .getByLabel('Gör så här')
+    .fill(
+      'Värm honung och socker i 30 minuter.\n\nVispa äggvita och salt fluffigt.\n\nRör ner äggvitan lite i taget.\n\nRör ner vaniljpulver och mandel.',
+    )
+  const parts = page.locator('.overview-steps > li')
+  await parts.nth(0).getByRole('checkbox', { name: 'honung' }).check()
+  await parts.nth(1).getByText('Används i andra steg (1)').click()
+  await parts.nth(1).getByRole('checkbox', { name: '410 g honung (steg 1)' }).waitFor()
+  await parts.nth(0).getByRole('checkbox', { name: 'socker' }).check()
+  await parts.nth(1).getByRole('checkbox', { name: 'äggvita' }).check()
+  await parts.nth(1).getByRole('checkbox', { name: 'salt' }).check()
+  await parts.nth(3).getByRole('checkbox', { name: 'mandel' }).check()
+  await parts.nth(3).getByRole('checkbox', { name: 'vaniljpulver' }).check()
+  await page.getByRole('button', { name: 'Gör en översikt' }).click()
+  await parts.nth(2).getByRole('checkbox', { name: '1. Värm' }).check()
+  await parts.nth(2).getByRole('checkbox', { name: '2. Vispa' }).check()
+  await parts.nth(3).getByRole('checkbox', { name: '3. Rör ner' }).check()
+  await parts
+    .nth(1)
+    .getByLabel('När börjar steget?')
+    .selectOption({ label: 'Medan det här pågår: 1. Värm honung och socker i 30 minuter' })
+  const places = () =>
+    page
+      .locator('.overview tbody td')
+      .evaluateAll((cells) =>
+        cells.map((cell) => `${cell.textContent.trim().slice(0, 5)}${cell.colSpan}`).join(),
+      )
+  const later = 'Värm 2,Rör n1,Rör n1,1,Vispa1,3'
+  expect((await places()) === later, 'a step can start while a longer one is still going')
+  await page.screenshot({ path: path.join(shots, 'torrone-editor.png'), fullPage: true })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({ path: path.join(shots, 'torrone-editor-phone.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Spara' }).first().click()
+  await page.waitForURL(/\/app\/r\//)
+  await page.goto(`${base}/r/torrone`)
+  expect((await places()) === later, 'the recipe page shows the later start too')
+  await page.screenshot({ path: path.join(shots, 'torrone-phone.png'), fullPage: true })
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await page.screenshot({ path: path.join(shots, 'torrone.png'), fullPage: true })
+
+  await page.goto(`${base}/app/new`)
   await page.getByLabel('Titel').fill('Pepparkakor')
   await page.getByLabel('Portioner', { exact: true }).fill('')
   await page
@@ -166,9 +212,9 @@ try {
     page.locator('.overview tbody td').evaluateAll((cells) => cells.map((cell) => cell.rowSpan).join())
   expect((await spans()) === '4,7,7,7,1,2', 'the suggested overview puts three mixes side by side')
   const card = page.locator('.overview-steps > li').nth(3)
-  await card.getByLabel('2. Vispa vispgrädde').uncheck()
+  await card.getByRole('checkbox', { name: '2. Vispa vispgrädde' }).uncheck()
   expect((await spans()) !== '4,7,7,7,1,2', 'the preview follows a change')
-  await card.getByLabel('2. Vispa vispgrädde').check()
+  await card.getByRole('checkbox', { name: '2. Vispa vispgrädde' }).check()
   await steps.fill((await steps.inputValue()).replace('Rör ihop allt.', 'Rör ihop allt väl.'))
   expect((await spans()) === '4,7,7,7,1,2', 'editing the text of a step keeps its place in the table')
   await page.setViewportSize({ width: 390, height: 844 })

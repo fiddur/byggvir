@@ -4,6 +4,7 @@ export interface OverviewStep {
   summary: string | null
   ingredients: number[]
   builds_on: number[]
+  starts_during: number | null
 }
 
 export interface OverviewCell {
@@ -37,6 +38,8 @@ export const summaryParts = (summary: string): { main: string; detail: string } 
 interface Node {
   step: number
   column: number
+  end: number
+  overlapped: boolean
   sources: Node[]
   own: number[]
 }
@@ -46,6 +49,7 @@ export const overviewOf = (
   steps: OverviewStep[],
 ): Overview | undefined => {
   const usedIngredients = new Set<number>()
+  const placed = new Map<number, Node>()
   const loose = new Map<number, Node>()
   const before: number[] = []
   let count = 0
@@ -65,18 +69,32 @@ export const overviewOf = (
 
     for (const index of own) usedIngredients.add(index)
     for (const node of sources) loose.delete(node.step)
-    const column = sources.length === 0 ? 0 : Math.max(...sources.map((node) => node.column)) + 1
-    loose.set(step, { step, column, sources, own })
+    const running =
+      entry.starts_during === null || entry.builds_on.includes(entry.starts_during)
+        ? undefined
+        : placed.get(entry.starts_during)
+    const column = Math.max(
+      ...sources.map((node) => node.end + 1),
+      running === undefined ? 0 : running.column + 1,
+    )
+    if (running !== undefined && loose.has(running.step)) {
+      running.overlapped = true
+      running.end = Math.max(running.end, column)
+    }
+    for (const node of sources) if (node.overlapped) node.end = column - 1
+    const node = { step, column, end: column, overlapped: false, sources, own }
+    placed.set(step, node)
+    loose.set(step, node)
     count += 1
   })
 
   if (count < 2) return undefined
 
   const roots = [...loose.values()]
-  const columns = Math.max(...roots.map((node) => node.column)) + 1
+  const columns = Math.max(...roots.map((node) => node.end)) + 1
   const toneOf = (node: Node): OverviewCell['tone'] => {
     if (node.column === 0) return 1
-    if (node.column === columns - 1) return 4
+    if (node.end === columns - 1) return 4
 
     return node.column === 1 ? 2 : 3
   }
@@ -95,10 +113,15 @@ export const overviewOf = (
   const rowsOf = (node: Node): OverviewRow[] =>
     withCell(
       [
-        ...node.sources.flatMap((source) => upTo(rowsOf(source), source.column + 1, node.column)),
+        ...node.sources.flatMap((source) => upTo(rowsOf(source), source.end + 1, node.column)),
         ...upTo(plain(node.own), 0, node.column),
       ],
-      { step: node.step, column: node.column, colspan: 1, tone: toneOf(node) },
+      {
+        step: node.step,
+        column: node.column,
+        colspan: node.end - node.column + 1,
+        tone: toneOf(node),
+      },
     )
 
   const unused = ingredients.flatMap((row, index) =>
@@ -109,7 +132,7 @@ export const overviewOf = (
     before,
     columns,
     rows: [
-      ...roots.flatMap((node) => upTo(rowsOf(node), node.column + 1, columns)),
+      ...roots.flatMap((node) => upTo(rowsOf(node), node.end + 1, columns)),
       ...upTo(plain(unused), 0, columns),
     ],
   }
@@ -144,7 +167,7 @@ export const guessOverview = (
 
   return steps.map((entry, step) => {
     if (/^\s*[*•-]\s/m.test(entry.text)) {
-      return { summary: null, ingredients: entry.ingredients, builds_on: [] }
+      return { summary: null, ingredients: entry.ingredients, builds_on: [], starts_during: null }
     }
 
     const own = linked
@@ -159,7 +182,14 @@ export const guessOverview = (
       loose = [...loose.filter((index) => !builds_on.includes(index)), step]
     }
 
-    return { summary: shortened(entry.text), ingredients: own, builds_on }
+    const meanwhile = step > 0 && builds_on.length === 0 && /under tiden|meanwhile/i.test(entry.text)
+
+    return {
+      summary: shortened(entry.text),
+      ingredients: own,
+      builds_on,
+      starts_during: meanwhile ? step - 1 : null,
+    }
   })
 }
 

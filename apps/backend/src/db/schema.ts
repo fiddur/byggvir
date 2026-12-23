@@ -219,6 +219,9 @@ export const step = sqliteTable(
     minutes: integer('minutes'),
     base_step_id: text('base_step_id').references((): AnySQLiteColumn => step.id, { onDelete: 'set null' }),
     summary: text('summary'),
+    during_step_id: text('during_step_id').references((): AnySQLiteColumn => step.id, {
+      onDelete: 'set null',
+    }),
   },
   (table) => [index('step_recipe_idx').on(table.recipe_id, table.position)],
 )

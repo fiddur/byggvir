@@ -76,6 +76,10 @@ const stepDrafts = (recipe: Recipe): StepDraft[] => {
             builds_on: row.builds_on.flatMap(
               (number) => numbers.get(recipe.steps[number - 1]?.id ?? '') ?? [],
             ),
+            starts_during:
+              row.starts_during === null
+                ? null
+                : (numbers.get(recipe.steps[row.starts_during - 1]?.id ?? '') ?? null),
             image_ids: row.image_ids,
           }
     }),
@@ -143,6 +147,7 @@ const stepRows = (text: string, rows: StepDraft[], loaded: Step[]): StepInput[] 
       summary: textOrNull(row?.summary ?? ''),
       ingredient_numbers: (row?.ingredients ?? []).map((at) => at + 1),
       builds_on: (row?.builds_on ?? []).map((at) => at + 1),
+      starts_during: row === undefined || row.starts_during === null ? null : row.starts_during + 1,
       image_ids: row?.image_ids ?? [],
     }
   })
