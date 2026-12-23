@@ -74,6 +74,40 @@ describe('app', () => {
     expect(body).toContain('&lt;b&gt;.<br>')
   })
 
+  it('shows the ingredients of a step with it, unless the step takes them all', async () => {
+    const deps = testDeps()
+    const ingredients = [{ text: '410 g honung' }, { text: '2 äggvita' }, { text: '1 dl socker' }]
+    const make = (title: string, numbers: number[][]) =>
+      createRecipe(
+        deps,
+        recipeInputSchema.parse({
+          title,
+          is_public: true,
+          ingredients,
+          steps: numbers.map((ingredient_numbers) => ({ text: 'Rör.', ingredient_numbers })),
+        }),
+        null,
+      )
+    make('Nougat', [[1, 3], [2, 3], []])
+    make('Sallad', [[1, 2, 3], []])
+    const app = buildApp(deps)
+    const lines = async (slug: string) =>
+      [
+        ...(await app.inject({ url: `/r/${slug}` })).body.matchAll(/class="step-ingredients">(.*?)<\/p>/gs),
+      ].map((match) =>
+        (match[1] ?? '')
+          .replaceAll(/<[^>]*>/g, '')
+          .replaceAll(/\s+/g, ' ')
+          .trim(),
+      )
+
+    const [first, second, ...rest] = await lines('nougat')
+    expect(first).toMatch(/^410 g.* honung · socker$/)
+    expect(second).toBe('2 äggvita · socker')
+    expect(rest).toEqual([])
+    expect(await lines('sallad')).toEqual([])
+  })
+
   it('does not show private recipes to visitors', async () => {
     const app = seeded()
 
