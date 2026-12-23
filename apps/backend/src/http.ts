@@ -89,3 +89,6 @@ export const bodyOf = <Schema extends z.ZodType>(
 
   return parsed.success ? parsed.data : undefined
 }
+
+export const queryTexts = (value: unknown): string[] =>
+  [value].flat().flatMap((entry: unknown) => (typeof entry === 'string' && entry !== '' ? [entry] : []))

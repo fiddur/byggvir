@@ -211,12 +211,78 @@ describe('app', () => {
     for (let count = 1; count <= 12; count += 1) add(`Limpa ${count}`)
     const small = await front()
     expect(cards(small)).toBe(12)
-    expect(small).toContain('class="chip" href="/c/brod"')
+    expect(small).toMatch(/name="category"\s+value="brod"/)
 
     add('Limpa 13')
     const large = await front()
     expect(cards(large)).toBe(24)
     expect(large).toContain('href="/recipes"')
+  })
+
+  it('filters the front page on words, categories and tags together', async () => {
+    const deps = testDeps()
+    const add = (title: string, categories: string[], tags: string[], is_public = true) =>
+      createRecipe(
+        deps,
+        recipeInputSchema.parse({ title, is_public, categories, tags, ingredients: [{ text: '2 dl Ägg' }] }),
+        null,
+      )
+    add('Mandelbröd', ['Bakverk'], ['glutenfritt'])
+    add('Limpa', ['Bakverk'], ['eget'])
+    add('Glögg', ['Drycker', 'Jul'], ['glutenfritt', 'eget'])
+    add('Hemligt bröd', ['Bakverk'], ['glutenfritt', 'dolt'], false)
+    const app = buildApp(deps)
+    const front = async (search: string) =>
+      (await app.inject({ url: `/${search}`, headers: { 'accept-language': 'sv' } })).body
+    const titles = (body: string) =>
+      [...body.matchAll(/class="card-title">([^<]*)/g)].map((match) => match[1]).toSorted()
+    const box = (body: string, value: string) =>
+      new RegExp(`value="${value}"([^>]*)/>`).exec(body)?.[1]?.trim()
+
+    const tagged = await front('?tag=glutenfritt')
+    expect(titles(tagged)).toEqual(['Glögg', 'Mandelbröd'])
+    expect(tagged).toContain('2 recept')
+    expect(tagged).toContain('rel="canonical" href="http://localhost:3000/"')
+    expect(box(tagged, 'glutenfritt')).toBe('checked')
+    expect(tagged).not.toContain('dolt')
+
+    const both = await front('?tag=glutenfritt&category=bakverk')
+    expect(titles(both)).toEqual(['Mandelbröd'])
+    expect(box(both, 'eget')).toBe('disabled')
+    expect(titles(await front('?tag=glutenfritt&tag=eget'))).toEqual(['Glögg'])
+
+    expect(titles(await front('?q=%C3%84GG+limp'))).toEqual(['Limpa'])
+    expect(titles(await front('?q=jul'))).toEqual(['Glögg'])
+    expect(titles(await front('?q=finns+inte'))).toEqual([])
+    expect(titles(await front('?tag=okand'))).toHaveLength(3)
+  })
+
+  it('sends old search and tag addresses to the filters', async () => {
+    const deps = testDeps()
+    createRecipe(
+      deps,
+      recipeInputSchema.parse({ title: 'Limpa', is_public: true, tags: ['Råg & vete'] }),
+      null,
+    )
+    const app = buildApp(deps)
+    const target = async (url: string) => (await app.inject({ url })).headers.location
+
+    expect(await target('/search?q=r%C3%A5g+%26+vete')).toBe('/?q=r%C3%A5g+%26+vete')
+    expect(await target('/search')).toBe('/')
+    expect(await target('/t/rag-vete')).toBe('/?tag=rag-vete')
+    expect((await app.inject({ url: '/t/annat' })).statusCode).toBe(404)
+  })
+
+  it('takes several tags over the API', async () => {
+    const deps = testDeps()
+    const add = (title: string, tags: string[]) =>
+      createRecipe(deps, recipeInputSchema.parse({ title, is_public: true, tags }), null)
+    add('En', ['a'])
+    add('Två', ['a', 'b'])
+    const { recipes } = (await buildApp(deps).inject({ url: '/api/recipes?tag=a&tag=b' })).json()
+
+    expect(recipes).toHaveLength(1)
+    expect(recipes[0].title).toBe('Två')
   })
 
   it('refuses writes without a sign-in', async () => {
