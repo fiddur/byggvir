@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 30,
+    date: '2026-12-23',
+    title: { sv: 'Ingredienserna vid varje steg', en: 'The ingredients at each step' },
+    text: {
+      sv: 'Recepten visar nu vilka ingredienser som hör till varje steg, med mängder som följer med när du ändrar antalet portioner.',
+      en: 'Recipes now show which ingredients belong to each step, with amounts that follow when you change the number of servings.',
+    },
+  },
+  {
     id: 29,
     date: '2026-12-23',
     title: {

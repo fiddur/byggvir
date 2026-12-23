@@ -586,6 +586,28 @@ const stepText = (lang: Lang, recipe: Recipe, step: Step, number: number): Html 
   return html`${text}${extra}`
 }
 
+const stepIngredients = (
+  context: PageContext,
+  recipe: Recipe,
+  step: Step,
+  subRecipes: Map<string, string>,
+): Html | '' => {
+  const all = recipe.ingredients.filter((row) => !row.is_header)
+  const rows = all.filter((row) => step.ingredient_ids.includes(row.id))
+  if (rows.length === 0 || rows.length === all.length) return ''
+
+  const isShared = (row: Ingredient) =>
+    recipe.steps.filter((other) => other.ingredient_ids.includes(row.id)).length > 1
+  const entry = (row: Ingredient): Html =>
+    isShared(row)
+      ? html`<span>${row.food ?? row.text}</span>`
+      : html`<span data-row="${ingredientData(row)}">${ingredientText(context, row, subRecipes)}</span>`
+
+  return html`<p class="step-ingredients">
+    ${rows.map((row, index) => html`${index === 0 ? '' : ' · '}${entry(row)}`)}
+  </p>`
+}
+
 const stepPictures = (lang: Lang, step: Step, number: number): Html | '' =>
   step.image_ids.length === 0
     ? ''
@@ -733,7 +755,7 @@ export const recipePage = (
         <section class="steps">
           <h2>${t(lang, 'steps')}</h2>
           <ol>
-            ${recipe.steps.map((row, index) => html`<li id="steg-${index + 1}">${stepText(lang, recipe, row, index + 1)}${stepPictures(lang, row, index + 1)}</li>`)}
+            ${recipe.steps.map((row, index) => html`<li id="steg-${index + 1}">${stepIngredients(context, recipe, row, sub_recipes)}${stepText(lang, recipe, row, index + 1)}${stepPictures(lang, row, index + 1)}</li>`)}
           </ol>
         </section>
       </div>

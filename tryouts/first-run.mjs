@@ -197,8 +197,9 @@ try {
   await page.getByRole('button', { name: 'Fler' }).click()
   expect(
     (await page.locator('.overview .qty').first().textContent()) === '840 g' &&
+      (await page.locator('.step-ingredients .qty').first().textContent()) === '840 g' &&
       (await page.locator('.ingredients .qty').first().textContent()) === '840 g',
-    'two batches scale both the table and the list',
+    'two batches scale the table, the list and the steps',
   )
   await page.getByRole('button', { name: 'Färre' }).click()
   await page.screenshot({ path: path.join(shots, 'overview.png'), fullPage: true })

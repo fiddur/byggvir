@@ -821,6 +821,12 @@ main {
   margin: 0.15rem 0 0.6rem;
 }
 
+.steps li .step-ingredients {
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--line);
+  font-size: 0.95rem;
+}
+
 .timer {
   padding: 0.05rem 0.55rem 0.05rem 0.4rem;
   border: 1px solid var(--accent);
