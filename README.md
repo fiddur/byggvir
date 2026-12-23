@@ -32,7 +32,7 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   requires on labels, from a built-in table that an editor can override per food under Ingredients in the app,
   or over the API or MCP. A recipe lists what it contains and which ingredients it comes from, and is only
   called free from something when every ingredient has been assessed. Gluten-free is relaxed and not meant for
-  celiac disease: ordinary oats do not count as gluten, and the site says so wherever it calls something
+  celiac disease: ordinary oats, soy sauce and malt extract do not count as gluten, and the site says so wherever it calls something
   gluten-free. It is therefore not claimed in the structured data either. Traces are not covered. Tags such as "glutenfritt" are kept but not shown on the recipe.
 - Recipes can be public or private, and can be drafts. Drafts are shared between everyone who can sign in.
 - A share icon by the title, for people who are signed in, gives the link to a recipe. For a private recipe
