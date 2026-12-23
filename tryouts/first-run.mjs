@@ -361,9 +361,30 @@ try {
   await page.goto(`${base}/`)
   await page.screenshot({ path: path.join(shots, 'front.png'), fullPage: true })
   expect(
-    (await page.locator('.masthead .chip').first().textContent()) === 'Bröd',
-    'the welcome page links to the category',
+    (await page.locator('.masthead .chip').first().textContent()).trim() === 'Bröd',
+    'the welcome page offers the category as a filter',
   )
+  const count = page.locator('#results .count')
+  await page.locator('.masthead .chip', { hasText: 'surdeg' }).click()
+  await count.filter({ hasText: '2 recept' }).waitFor()
+  expect(page.url() === `${base}/?tag=surdeg`, 'pressing a tag filters in place and keeps it in the address')
+  await page.getByRole('searchbox').last().pressSequentially('vört', { delay: 30 })
+  await count.filter({ hasText: '1 recept' }).waitFor()
+  await page.screenshot({ path: path.join(shots, 'front-filter.png') })
+  await page.locator('#results .card').click()
+  await page.waitForURL(/\/r\//)
+  await page.goBack()
+  await count.filter({ hasText: '1 recept' }).waitFor()
+  expect(
+    (await page.getByRole('searchbox').last().inputValue()) === 'vört' &&
+      (await page.getByRole('checkbox', { name: 'surdeg' }).isChecked()),
+    'going back from a recipe keeps the filter',
+  )
+  await page.getByRole('searchbox').last().fill('finns inte')
+  await count.filter({ hasText: 'Inga recept' }).waitFor()
+  await page.getByRole('link', { name: 'Rensa' }).click()
+  await count.waitFor({ state: 'detached' })
+  expect(page.url() === `${base}/`, 'clearing shows the whole front page again')
 
   await context.clearCookies()
   const anonymous = await context.newPage()
