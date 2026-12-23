@@ -44,13 +44,16 @@ describe('foods', () => {
     })
     expect(weight()).toBe(85)
 
-    expect(updateFood(deps.db, sugar?.id ?? '', 90)).toMatchObject({ g_per_dl: 90, g_per_dl_source: 'own' })
+    expect(updateFood(deps.db, sugar?.id ?? '', { g_per_dl: 90 })).toMatchObject({
+      g_per_dl: 90,
+      g_per_dl_source: 'own',
+    })
     expect(weight()).toBe(90)
 
-    updateFood(deps.db, sugar?.id ?? '', null)
+    updateFood(deps.db, sugar?.id ?? '', { g_per_dl: null })
     expect(weight()).toBe(85)
 
-    expect(updateFood(deps.db, 'missing', 90)).toBeUndefined()
+    expect(updateFood(deps.db, 'missing', { g_per_dl: 90 })).toBeUndefined()
     deleteRecipe(deps, made.id)
     expect(listFoods(deps.db)).toEqual([])
   })

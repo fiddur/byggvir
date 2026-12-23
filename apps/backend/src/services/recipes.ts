@@ -1,11 +1,19 @@
-import type { Ingredient, Named, Recipe, RecipeRef, RecipeSummary, Step } from '@byggvir/shared'
+import type { Allergen, Ingredient, Named, Recipe, RecipeRef, RecipeSummary, Step } from '@byggvir/shared'
 import type { IngredientInput, RecipeData, RecipePatch, StepInput } from '@byggvir/shared/schemas'
 import type { SQL } from 'drizzle-orm'
 
-import { foldText, parseIngredientLine, slugify } from '@byggvir/shared'
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import {
+  allergenClaim,
+  allergenIds,
+  foldText,
+  parseIngredientLine,
+  slugify,
+  typedClaims,
+} from '@byggvir/shared'
+import { and, asc, desc, eq, inArray, isNull, ne, notInArray, or, sql } from 'drizzle-orm'
 
 import type { Database, Transaction } from '../db/client.ts'
+import type { Assessment } from './allergens.ts'
 
 import {
   category,
@@ -24,6 +32,7 @@ import {
   tag,
 } from '../db/schema.ts'
 import { newId } from '../tokens.ts'
+import { assessRow, combined } from './allergens.ts'
 import { builtInDensity } from './densities.ts'
 
 type Reader = Database | Transaction
@@ -34,6 +43,7 @@ export interface ListQuery {
   q?: string
   category_slugs?: string[]
   tag_slugs?: string[]
+  free_from?: Allergen[]
   limit?: number
   offset?: number
 }
@@ -93,6 +103,7 @@ const summaries = (db: Reader, rows: RecipeRow[]): RecipeSummary[] => {
       .map((row) => [row.recipe_id, row] as const),
   )
 
+  const held = allergenRows(db, ids)
   const named = ({ id, name, slug }: Named): Named => ({ id, name, slug })
 
   return rows.map((row) => ({
@@ -108,36 +119,126 @@ const summaries = (db: Reader, rows: RecipeRow[]): RecipeSummary[] => {
     rating_count: ratings.get(row.id)?.count ?? 0,
     categories: (categories.get(row.id) ?? []).map(named),
     tags: (tags.get(row.id) ?? []).map(named),
+    ...recipeAllergens(held, row.id),
     created_at: row.created_at,
     updated_at: row.updated_at,
   }))
 }
 
+interface AllergenRow {
+  id: string
+  recipe_id: string
+  text: string
+  food: string | null
+  note: string | null
+  own: Allergen[] | null
+  sub_recipe_id: string | null
+}
+
+const allergenRows = (db: Reader, ids: string[], held: Map<string, AllergenRow[]> = new Map()) => {
+  const missing = [...new Set(ids)].filter((id) => !held.has(id))
+  if (missing.length === 0) return held
+
+  for (const id of missing) held.set(id, [])
+  const rows = db
+    .select({
+      id: ingredient.id,
+      recipe_id: ingredient.recipe_id,
+      text: ingredient.original_text,
+      food: food.name,
+      note: ingredient.note,
+      own: food.allergens,
+      sub_recipe_id: ingredient.sub_recipe_id,
+    })
+    .from(ingredient)
+    .leftJoin(food, eq(food.id, ingredient.food_id))
+    .where(and(inArray(ingredient.recipe_id, missing), eq(ingredient.is_header, false)))
+    .all()
+  for (const row of rows) held.get(row.recipe_id)?.push(row)
+
+  return allergenRows(
+    db,
+    rows.flatMap((row) => row.sub_recipe_id ?? []),
+    held,
+  )
+}
+
+const assessIn = (
+  held: Map<string, AllergenRow[]>,
+  row: AllergenRow,
+  path: readonly string[] = [row.recipe_id],
+): Assessment => {
+  const inner = row.sub_recipe_id === null ? [] : (held.get(row.sub_recipe_id) ?? [])
+  if (inner.length === 0) return assessRow(row.food ?? row.text, row.own, row.note)
+
+  return combined(
+    inner
+      .filter((entry) => entry.sub_recipe_id === null || !path.includes(entry.sub_recipe_id))
+      .map((entry) => assessIn(held, entry, [...path, entry.recipe_id])),
+  )
+}
+
+const recipeAllergens = (held: Map<string, AllergenRow[]>, id: string) => {
+  const rows = held.get(id) ?? []
+  const { allergens, assessed } = combined(rows.map((row) => assessIn(held, row)))
+
+  return {
+    allergens,
+    free_from: assessed && rows.length > 0 ? allergenIds.filter((entry) => !allergens.includes(entry)) : [],
+  }
+}
+
 const isCopy = sql`(coalesce(${recipe.source_url}, '') <> '' or coalesce(${recipe.source_name}, '') <> '') and coalesce(${recipe.source_relation}, 'copy') = 'copy'`
 
-const containing = (word: string): SQL | undefined => {
+const claimTags = (db: Reader): string[] =>
+  db
+    .select({ id: tag.id, name: tag.name })
+    .from(tag)
+    .all()
+    .filter((row) => allergenClaim(row.name) !== undefined)
+    .map((row) => row.id)
+
+const idsFreeFrom = (db: Reader, typed: Allergen[]): string[] => {
+  const ids = db
+    .select({ id: recipe.id })
+    .from(recipe)
+    .where(isNull(recipe.deleted_at))
+    .all()
+    .map((row) => row.id)
+  const held = allergenRows(db, ids)
+
+  return ids.filter((id) => {
+    const { free_from } = recipeAllergens(held, id)
+
+    return typed.some((entry) => free_from.includes(entry))
+  })
+}
+
+const containing = (db: Reader, word: string): SQL | undefined => {
+  const typed = typedClaims(word)
   const like = `%${foldText(word).replaceAll(/[%_]/g, '')}%`
 
   return or(
     sql`fold(${recipe.title}) like ${like}`,
     sql`fold(${recipe.description}) like ${like}`,
     sql`exists (select 1 from ${ingredient} where ${ingredient.recipe_id} = ${recipe.id} and fold(${ingredient.original_text}) like ${like})`,
-    sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and fold(${tag.name}) like ${like})`,
+    sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and ${notInArray(tag.id, claimTags(db))} and fold(${tag.name}) like ${like})`,
     sql`exists (select 1 from ${recipeCategory} join ${category} on ${category.id} = ${recipeCategory.category_id} where ${recipeCategory.recipe_id} = ${recipe.id} and fold(${category.name}) like ${like})`,
+    typed.length === 0 ? undefined : inArray(recipe.id, idsFreeFrom(db, typed)),
   )
 }
 
-const matching = (q: string): (SQL | undefined)[] =>
+const matching = (db: Reader, q: string): (SQL | undefined)[] =>
   q
     .split(/\s+/)
     .filter((word) => word !== '')
-    .map(containing)
+    .map((word) => containing(db, word))
 
 export const listRecipes = (db: Reader, query: ListQuery): RecipeSummary[] => {
   const conditions = [
     visible(query.editor),
     query.copies === false ? sql`not (${isCopy})` : undefined,
-    ...matching(query.q ?? ''),
+    ...matching(db, query.q ?? ''),
     ...(query.category_slugs ?? []).map(
       (slug) =>
         sql`exists (select 1 from ${recipeCategory} join ${category} on ${category.id} = ${recipeCategory.category_id} where ${recipeCategory.recipe_id} = ${recipe.id} and ${category.slug} = ${slug})`,
@@ -148,16 +249,20 @@ export const listRecipes = (db: Reader, query: ListQuery): RecipeSummary[] => {
     ),
   ]
 
-  const rows = db
+  const free_from = query.free_from ?? []
+  const limit = Math.min(query.limit ?? 200, 500)
+  const offset = query.offset ?? 0
+  const matches = db
     .select()
     .from(recipe)
     .where(and(...conditions))
     .orderBy(desc(recipe.created_at), asc(recipe.id))
-    .limit(Math.min(query.limit ?? 200, 500))
-    .offset(query.offset ?? 0)
-    .all()
 
-  return summaries(db, rows)
+  if (free_from.length === 0) return summaries(db, matches.limit(limit).offset(offset).all())
+
+  return summaries(db, matches.all())
+    .filter((entry) => free_from.every((id) => entry.free_from.includes(id)))
+    .slice(offset, offset + limit)
 }
 
 const refs = (db: Reader, condition: SQL | undefined): RecipeRef[] =>
@@ -168,8 +273,11 @@ const refs = (db: Reader, condition: SQL | undefined): RecipeRef[] =>
     .orderBy(asc(recipe.title))
     .all()
 
-const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] =>
-  db
+const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] => {
+  const held = allergenRows(db, [recipeId])
+  const assessments = new Map((held.get(recipeId) ?? []).map((row) => [row.id, assessIn(held, row)] as const))
+
+  return db
     .select({
       id: ingredient.id,
       position: ingredient.position,
@@ -192,7 +300,10 @@ const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] =>
     .map((row) => ({
       ...row,
       g_per_dl: row.is_header ? null : (row.g_per_dl ?? builtInDensity(row.food, row.note)),
+      allergens: assessments.get(row.id)?.allergens ?? [],
+      allergens_assessed: row.is_header || (assessments.get(row.id)?.assessed ?? false),
     }))
+}
 
 const stepsOf = (db: Reader, recipeId: string): Step[] => {
   const rows = db.select().from(step).where(eq(step.recipe_id, recipeId)).orderBy(asc(step.position)).all()

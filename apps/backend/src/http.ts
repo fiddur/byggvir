@@ -1,6 +1,8 @@
-import type { Account } from '@byggvir/shared'
+import type { Account, Allergen } from '@byggvir/shared'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { z } from 'zod'
+
+import { allergenIds } from '@byggvir/shared'
 
 import type { Deps } from './deps.ts'
 
@@ -92,3 +94,9 @@ export const bodyOf = <Schema extends z.ZodType>(
 
 export const queryTexts = (value: unknown): string[] =>
   [value].flat().flatMap((entry: unknown) => (typeof entry === 'string' && entry !== '' ? [entry] : []))
+
+export const readAllergens = (value: unknown): Allergen[] => {
+  const wanted = new Set(queryTexts(value))
+
+  return allergenIds.filter((id) => wanted.has(id))
+}

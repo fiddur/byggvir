@@ -1,4 +1,5 @@
 import type {
+  Allergen,
   Category,
   Ingredient,
   Lang,
@@ -13,8 +14,11 @@ import type {
 import type { SiteSettings } from '@byggvir/shared/schemas'
 
 import {
+  allergenClaim,
+  allergenName,
   formatMinutes,
   formatServings,
+  freeFromName,
   measureModes,
   measureText,
   overviewOf,
@@ -167,15 +171,17 @@ export interface Filter {
   q: string
   categories: string[]
   tags: string[]
+  free_from: Allergen[]
 }
 
-export const isFiltered = ({ q, categories, tags }: Filter): boolean =>
-  q !== '' || categories.length > 0 || tags.length > 0
+export const isFiltered = ({ q, categories, tags, free_from }: Filter): boolean =>
+  q !== '' || categories.length > 0 || tags.length > 0 || free_from.length > 0
 
-const filterPath = ({ q, categories, tags }: Filter): string => {
+const filterPath = ({ q, categories, tags, free_from }: Filter): string => {
   const search = new URLSearchParams(q === '' ? {} : { q })
   for (const slug of categories) search.append('category', slug)
   for (const slug of tags) search.append('tag', slug)
+  for (const id of free_from) search.append('free_from', id)
 
   return search.size === 0 ? '/' : `/?${search}`
 }
@@ -183,7 +189,7 @@ const filterPath = ({ q, categories, tags }: Filter): string => {
 interface Choices {
   name: string
   label: string
-  entries: Named[]
+  entries: { slug: string; name: string }[]
   chosen: string[]
   available: Set<string> | undefined
 }
@@ -211,8 +217,37 @@ const filterChips = ({ name, label, entries, chosen, available }: Choices): Html
 const slugsOf = (found: RecipeSummary[] | null, key: 'categories' | 'tags'): Set<string> | undefined =>
   found === null ? undefined : new Set(found.flatMap((recipe) => recipe[key].map((entry) => entry.slug)))
 
-const filterForm = (lang: Lang, { filter, found, categories, tags }: FrontContent): Html =>
-  html`<form class="search wide filters" action="/" role="search" autocomplete="off">
+const MAIN_FREE_FROM: readonly Allergen[] = ['gluten', 'milk', 'egg', 'nuts']
+
+const freeFromChoices = (lang: Lang, { filter, found, free_from }: FrontContent): Html => {
+  const choices = (ids: Allergen[]): Html | '' =>
+    filterChips({
+      name: 'free_from',
+      label: t(lang, 'free_from'),
+      entries: ids.map((id) => ({ slug: id, name: freeFromName(id, lang) })),
+      chosen: filter.free_from,
+      available: found === null ? undefined : new Set(found.flatMap((recipe) => recipe.free_from)),
+    })
+  const others = free_from.filter((id) => !MAIN_FREE_FROM.includes(id))
+
+  return html`${choices(free_from.filter((id) => MAIN_FREE_FROM.includes(id)))}
+  ${
+    others.length === 0
+      ? ''
+      : html`<details
+          class="more-filters"
+          ${others.some((id) => filter.free_from.includes(id)) ? raw('open') : ''}
+        >
+          <summary>${t(lang, 'more_allergies')}</summary>
+          ${choices(others)}
+        </details>`
+  }`
+}
+
+const filterForm = (lang: Lang, content: FrontContent): Html => {
+  const { filter, found, categories, tags } = content
+
+  return html`<form class="search wide filters" action="/" role="search" autocomplete="off">
     <input
       type="search"
       name="q"
@@ -229,6 +264,7 @@ const filterForm = (lang: Lang, { filter, found, categories, tags }: FrontConten
       chosen: filter.categories,
       available: slugsOf(found, 'categories'),
     })}
+    ${freeFromChoices(lang, content)}
     ${filterChips({
       name: 'tag',
       label: t(lang, 'tags'),
@@ -238,6 +274,7 @@ const filterForm = (lang: Lang, { filter, found, categories, tags }: FrontConten
     })}
     <p class="filter-status" role="status" data-failed="${t(lang, 'filter_failed')}"></p>
   </form>`
+}
 
 const foundSection = (context: PageContext, found: RecipeSummary[]): Html => {
   const { lang } = context
@@ -286,6 +323,7 @@ export interface FrontContent {
   shows_all: boolean
   categories: Named[]
   tags: Named[]
+  free_from: Allergen[]
   filter: Filter
   found: RecipeSummary[] | null
 }
@@ -564,6 +602,54 @@ const stepPictures = (lang: Lang, step: Step, number: number): Html | '' =>
         )}
       </div>`
 
+const freeFromChips = (lang: Lang, recipe: Recipe): Html | '' => {
+  const shown = recipe.free_from.filter((id) => MAIN_FREE_FROM.includes(id))
+
+  return shown.length === 0
+    ? ''
+    : html`<span class="chips"
+        >${shown.map((id) => html`<a class="chip" href="/?free_from=${id}">${freeFromName(id, lang)}</a>`)}</span
+      >`
+}
+
+const allergensSection = ({ lang, signed_in }: PageContext, recipe: Recipe): Html | '' => {
+  const rows = recipe.ingredients.filter((row) => !row.is_header)
+  if (rows.length === 0) return ''
+
+  const nameOf = (row: Ingredient) => row.food ?? row.text
+  const unchecked = [...new Set(rows.filter((row) => !row.allergens_assessed).map(nameOf))]
+  const unconfirmed = recipe.tags.filter((tag) => {
+    const claim = allergenClaim(tag.name)
+
+    return claim !== undefined && !recipe.free_from.includes(claim)
+  })
+
+  return html`<div class="allergens">
+    ${
+      recipe.allergens.length === 0
+        ? unchecked.length > 0
+          ? ''
+          : html`<p>${t(lang, 'contains_none')}</p>`
+        : html`<p>
+              <strong>${t(lang, 'contains')}:</strong>
+            </p>
+            <ul>
+              ${recipe.allergens.map((id) => {
+                const from = [...new Set(rows.filter((row) => row.allergens.includes(id)).map(nameOf))]
+
+                return html`<li><strong>${allergenName(id, lang)}</strong> (${from.join(', ')})</li>`
+              })}
+            </ul>`
+    }
+    ${unchecked.length === 0 ? '' : html`<p><strong>${t(lang, 'allergens_unchecked')}:</strong> ${unchecked.join(', ')}</p>`}
+    ${signed_in && unconfirmed.length > 0 ? html`<p class="unconfirmed">${t(lang, 'allergens_claim')} ${unconfirmed.map((tag) => tag.name).join(', ')}</p>` : ''}
+    <p class="small">
+      ${t(lang, 'allergens_note')}
+      ${signed_in ? html`<a href="/app/foods?recipe=${recipe.id}">${t(lang, 'allergens_edit')}</a>` : ''}
+    </p>
+  </div>`
+}
+
 export interface RecipeView {
   sub_recipes: Map<string, string>
   query: string
@@ -623,7 +709,7 @@ export const recipePage = (
       ${sourceLine(lang, recipe)}
       <div class="meta">
         ${stars(lang, recipe.rating, recipe.rating_count)} ${times(lang, recipe)}
-        ${chips('/c/', recipe.categories)}
+        ${chips('/c/', recipe.categories)} ${freeFromChips(lang, recipe)}
         ${context.signed_in ? html`<a class="chip edit" href="/app/r/${recipe.id}">${t(lang, 'edit')}</a>` : ''}
       </div>
       ${
@@ -640,6 +726,7 @@ export const recipePage = (
           <ul>
             ${recipe.ingredients.map((row) => ingredientRow(context, row, sub_recipes))}
           </ul>
+          ${allergensSection(context, recipe)}
         </section>
         <section class="steps">
           <h2>${t(lang, 'steps')}</h2>
@@ -658,7 +745,10 @@ export const recipePage = (
               </ul>
             </section>`
       }
-      ${chips('/?tag=', recipe.tags)}
+      ${chips(
+        '/?tag=',
+        recipe.tags.filter((tag) => allergenClaim(tag.name) === undefined),
+      )}
     </article>`,
   )
 }

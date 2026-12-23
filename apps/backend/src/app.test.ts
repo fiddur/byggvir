@@ -227,10 +227,10 @@ describe('app', () => {
         recipeInputSchema.parse({ title, is_public, categories, tags, ingredients: [{ text: '2 dl Ägg' }] }),
         null,
       )
-    add('Mandelbröd', ['Bakverk'], ['glutenfritt'])
+    add('Mandelbröd', ['Bakverk'], ['favorit'])
     add('Limpa', ['Bakverk'], ['eget'])
-    add('Glögg', ['Drycker', 'Jul'], ['glutenfritt', 'eget'])
-    add('Hemligt bröd', ['Bakverk'], ['glutenfritt', 'dolt'], false)
+    add('Glögg', ['Drycker', 'Jul'], ['favorit', 'eget'])
+    add('Hemligt bröd', ['Bakverk'], ['favorit', 'dolt'], false)
     const app = buildApp(deps)
     const front = async (search: string) =>
       (await app.inject({ url: `/${search}`, headers: { 'accept-language': 'sv' } })).body
@@ -239,22 +239,60 @@ describe('app', () => {
     const box = (body: string, value: string) =>
       new RegExp(`value="${value}"([^>]*)/>`).exec(body)?.[1]?.trim()
 
-    const tagged = await front('?tag=glutenfritt')
+    const tagged = await front('?tag=favorit')
     expect(titles(tagged)).toEqual(['Glögg', 'Mandelbröd'])
     expect(tagged).toContain('2 recept')
     expect(tagged).toContain('rel="canonical" href="http://localhost:3000/"')
-    expect(box(tagged, 'glutenfritt')).toBe('checked')
+    expect(box(tagged, 'favorit')).toBe('checked')
     expect(tagged).not.toContain('dolt')
 
-    const both = await front('?tag=glutenfritt&category=bakverk')
+    const both = await front('?tag=favorit&category=bakverk')
     expect(titles(both)).toEqual(['Mandelbröd'])
     expect(box(both, 'eget')).toBe('disabled')
-    expect(titles(await front('?tag=glutenfritt&tag=eget'))).toEqual(['Glögg'])
+    expect(titles(await front('?tag=favorit&tag=eget'))).toEqual(['Glögg'])
 
     expect(titles(await front('?q=%C3%84GG+limp'))).toEqual(['Limpa'])
     expect(titles(await front('?q=jul'))).toEqual(['Glögg'])
     expect(titles(await front('?q=finns+inte'))).toEqual([])
     expect(titles(await front('?tag=okand'))).toHaveLength(3)
+  })
+
+  it('filters on what a recipe is free from, never on tags or on unknown ingredients', async () => {
+    const deps = testDeps()
+    const add = (title: string, text: string, tags: string[] = []) =>
+      createRecipe(
+        deps,
+        recipeInputSchema.parse({ title, is_public: true, tags, ingredients: [{ text }] }),
+        null,
+      )
+    add('Bovetegröt', '2 dl bovete')
+    add('Limpa', '5 dl vetemjöl', ['glutenfritt'])
+    add('Buljong', '1 msk buljongpulver', ['glutenfritt'])
+    const app = buildApp(deps)
+    const front = async (search: string) =>
+      (await app.inject({ url: `/${search}`, headers: { 'accept-language': 'sv' } })).body
+    const titles = (body: string) =>
+      [...body.matchAll(/class="card-title">([^<]*)/g)].map((match) => match[1]).toSorted()
+
+    expect(titles(await front('?free_from=gluten'))).toEqual(['Bovetegröt'])
+    expect(titles(await front('?q=glutenfritt'))).toEqual(['Bovetegröt'])
+    expect(titles(await front('?q=glutenf'))).toEqual(['Bovetegröt'])
+    expect(titles(await front('?q=sojaf'))).toEqual(['Bovetegröt', 'Limpa'])
+    expect(titles(await front('?q=soja'))).toEqual([])
+    const all = await front('')
+    expect(all).toContain('name="free_from"')
+    expect(all).not.toContain('name="tag"')
+
+    const listed = await app.inject('/api/recipes?free_from=gluten&free_from=milk')
+    expect(listed.json<{ recipes: { title: string }[] }>().recipes.map((entry) => entry.title)).toEqual([
+      'Bovetegröt',
+    ])
+    expect((await app.inject('/api/recipes?free_from=nonsense')).statusCode).toBe(400)
+    expect((await app.inject('/t/glutenfritt')).headers.location).toBe('/?free_from=gluten')
+
+    const page = (await app.inject({ url: '/r/limpa', headers: { 'accept-language': 'sv' } })).body
+    expect(page).toContain('<strong>gluten</strong> (vetemjöl)')
+    expect(page).not.toContain('glutenfritt')
   })
 
   it('sends old search and tag addresses to the filters', async () => {

@@ -1,3 +1,4 @@
+import type { Allergen } from './allergens.ts'
 import type { Lang } from './units.ts'
 
 export interface Ingredient {
@@ -11,6 +12,8 @@ export interface Ingredient {
   food: string | null
   note: string | null
   g_per_dl: number | null
+  allergens: Allergen[]
+  allergens_assessed: boolean
   base_ingredient_id: string | null
   sub_recipe_id: string | null
 }
@@ -20,6 +23,8 @@ export interface Food {
   name: string
   g_per_dl: number | null
   g_per_dl_source: 'own' | 'built_in' | null
+  allergens: Allergen[]
+  allergens_source: 'own' | 'built_in' | null
   recipe_count: number
 }
 
@@ -73,6 +78,8 @@ export interface RecipeSummary extends RecipeRef {
   rating_count: number
   categories: Named[]
   tags: Named[]
+  allergens: Allergen[]
+  free_from: Allergen[]
   created_at: string
   updated_at: string
 }

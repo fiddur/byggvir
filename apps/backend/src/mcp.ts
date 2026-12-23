@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import {
+  allergenSchema,
   categoryInputSchema,
   changelogSeenSchema,
   foodInputSchema,
@@ -92,17 +93,24 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
           .union([z.string(), z.array(z.string()).max(20)])
           .optional()
           .describe('Tag slug, or several'),
+        free_from: z
+          .array(allergenSchema)
+          .optional()
+          .describe(
+            'Only recipes where every ingredient has been assessed and none contains these allergens. Use this for allergies, not tags',
+          ),
         limit: z.number().int().min(1).max(500).optional(),
       },
       annotations: reading,
     },
-    ({ q, category, tag, limit }) =>
+    ({ q, category, tag, free_from, limit }) =>
       answer(
         listRecipes(db, {
           editor,
           ...(q === undefined ? {} : { q }),
           category_slugs: [category ?? []].flat(),
           tag_slugs: [tag ?? []].flat(),
+          free_from: free_from ?? [],
           ...(limit === undefined ? {} : { limit }),
         }).map(linked),
       ),
@@ -112,7 +120,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'get_recipe',
     {
       description:
-        'One whole recipe by id or slug: ingredients as structured rows, steps, categories, tags, base recipe and variations. g_per_dl is what 1 dl of the food usually weighs, when known. For editors share_url is the link to give someone: for a private recipe or a draft it carries a key that lets anyone with the link read it. The same as GET /api/recipes/:id.',
+        'One whole recipe by id or slug: ingredients as structured rows, steps, categories, tags, base recipe and variations. g_per_dl is what 1 dl of the food usually weighs, when known. allergens is what the recipe contains, worked out from its ingredients. free_from is what it is free from, and is empty as long as any ingredient has allergens_assessed false; never call a recipe free from anything else. Traces are not covered. For editors share_url is the link to give someone: for a private recipe or a draft it carries a key that lets anyone with the link read it. The same as GET /api/recipes/:id.',
       inputSchema: { id: z.string().optional(), slug: z.string().optional() },
       annotations: reading,
     },
@@ -152,7 +160,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'list_foods',
     {
       description:
-        'All foods used as ingredients, with the weight of 1 dl used to convert between weight and volume, and where it comes from: own (set here), built_in, or null when unknown. The same as GET /api/foods.',
+        'All foods used as ingredients, with the weight of 1 dl used to convert between weight and volume, and where it comes from: own (set here), built_in, or null when unknown. allergens lists what the food contains; allergens_source is null when nobody has assessed it, and the list may then be incomplete. The same as GET /api/foods.',
       annotations: reading,
     },
     () => (viewer === undefined ? refuse(SIGN_IN) : answer(listFoods(db))),
@@ -162,14 +170,14 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'update_food',
     {
       description:
-        'Set what 1 dl of a food weighs, for every recipe that uses it. A recipe row that states both measures keeps its own. The same as PATCH /api/foods/:id.',
+        'Set what 1 dl of a food weighs, which allergens it contains, or both, for every recipe that uses it. What is left out is kept. A recipe row that states both measures keeps its own weight. Set allergens only from what the person or the label says, and never guess: recipes are shown as free from an allergen based on it. The same as PATCH /api/foods/:id.',
       inputSchema: { id: z.string(), ...foodPatchSchema.shape },
       annotations: { ...writing, idempotentHint: true },
     },
-    ({ id, g_per_dl }) => {
+    ({ id, ...patch }) => {
       if (viewer === undefined) return refuse(SIGN_IN)
 
-      const changed = updateFood(db, id, g_per_dl)
+      const changed = updateFood(db, id, patch)
 
       return changed === undefined ? refuse('No such food.') : answer(changed)
     },

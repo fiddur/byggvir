@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import {
+  allergenSchema,
   categoryInputSchema,
   categoryPatchSchema,
   changelogSeenSchema,
@@ -56,6 +57,7 @@ interface ListQuerystring {
   q?: unknown
   category?: unknown
   tag?: unknown
+  free_from?: unknown
   limit?: string
   offset?: string
 }
@@ -83,8 +85,10 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     return viewer
   }
 
-  app.get<{ Querystring: ListQuerystring }>('/api/recipes', (request) => {
+  app.get<{ Querystring: ListQuerystring }>('/api/recipes', (request, reply) => {
     const { q, category, tag, limit, offset } = request.query
+    const free_from = z.array(allergenSchema).safeParse(queryTexts(request.query.free_from))
+    if (!free_from.success) return fail(reply, 400, 'invalid')
 
     return {
       recipes: listRecipes(db, {
@@ -92,6 +96,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
         q: queryTexts(q).join(' '),
         category_slugs: queryTexts(category),
         tag_slugs: queryTexts(tag),
+        free_from: free_from.data,
         ...(limit === undefined ? {} : { limit: Number(limit) || 200 }),
         ...(offset === undefined ? {} : { offset: Number(offset) || 0 }),
       }),
@@ -232,7 +237,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     const body = bodyOf(foodPatchSchema, request)
     if (body === undefined) return fail(reply, 400, 'invalid')
 
-    return updateFood(db, request.params.id, body.g_per_dl) ?? fail(reply, 404, 'not_found')
+    return updateFood(db, request.params.id, body) ?? fail(reply, 404, 'not_found')
   })
 
   app.get('/api/categories', () => ({ categories: listCategories(db) }))

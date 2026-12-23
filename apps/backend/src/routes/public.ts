@@ -1,7 +1,7 @@
 import type { Lang, Named } from '@byggvir/shared'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { MEASURES_COOKIE, pickLang, readMeasures, t } from '@byggvir/shared'
+import { allergenClaim, allergenIds, MEASURES_COOKIE, pickLang, readMeasures, t } from '@byggvir/shared'
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -9,7 +9,7 @@ import sharp from 'sharp'
 import type { Deps } from '../deps.ts'
 import type { PageContext } from '../public/pages.ts'
 
-import { cookie, queryTexts, readCookie, viewerOf } from '../http.ts'
+import { cookie, queryTexts, readAllergens, readCookie, viewerOf } from '../http.ts'
 import { escape } from '../public/html.ts'
 import { frontPage, isFiltered, isListed, listPage, notFoundPage, recipePage } from '../public/pages.ts'
 import { iconPath, iconWithMargin, imagePath, logoPath } from '../services/images.ts'
@@ -34,6 +34,7 @@ interface FilterQuerystring {
   q?: unknown
   category?: unknown
   tag?: unknown
+  free_from?: unknown
 }
 
 type IconShape = { size: number; mask?: 'circle' | 'rounded' }
@@ -112,7 +113,13 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       }))
       .filter((row) => row.recipes.length > 0)
     const categories = rows.map((row) => row.category)
-    const tags = listTags(db, editor).filter((tag) => tag.count > 0)
+    const tags = listTags(db, editor).filter((tag) => tag.count > 0 && allergenClaim(tag.name) === undefined)
+    const all = listRecipes(db, { editor, limit: 500 })
+    const free_from = allergenIds.filter(
+      (id) =>
+        all.some((entry) => entry.free_from.includes(id)) &&
+        all.some((entry) => entry.allergens.includes(id)),
+    )
 
     const chosen = (given: unknown, entries: Named[]): string[] => {
       const wanted = new Set(queryTexts(given))
@@ -123,17 +130,18 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       q: (queryTexts(request.query.q)[0] ?? '').trim().slice(0, 100),
       categories: chosen(request.query.category, categories),
       tags: chosen(request.query.tag, tags),
+      free_from: readAllergens(request.query.free_from),
     }
-    const newest = listRecipes(db, { editor, limit: FRONT_LIMIT + 1 })
 
     return page(
       reply,
       frontPage(context, {
         rows,
-        latest: newest.slice(0, FRONT_LIMIT),
-        shows_all: newest.length <= FRONT_LIMIT,
+        latest: all.slice(0, FRONT_LIMIT),
+        shows_all: all.length <= FRONT_LIMIT,
         categories,
         tags,
+        free_from: allergenIds.filter((id) => free_from.includes(id) || filter.free_from.includes(id)),
         filter,
         found: isFiltered(filter)
           ? listRecipes(db, {
@@ -141,6 +149,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
               q: filter.q,
               category_slugs: filter.categories,
               tag_slugs: filter.tags,
+              free_from: filter.free_from,
               limit: 500,
             })
           : null,
@@ -188,7 +197,11 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     const found = listTags(db, context.signed_in).find((tag) => tag.slug === request.params.slug)
     if (found === undefined) return page(reply, notFoundPage(context, request.url), 404)
 
-    return reply.redirect(`/?${new URLSearchParams({ tag: found.slug })}`)
+    const claim = allergenClaim(found.name)
+
+    return reply.redirect(
+      `/?${new URLSearchParams(claim === undefined ? { tag: found.slug } : { free_from: claim })}`,
+    )
   })
 
   app.get<{ Params: { slug: string }; Querystring: { key?: unknown } }>('/r/:slug', (request, reply) => {

@@ -1,13 +1,14 @@
 import type { Food, IngredientHint, ParsedIngredient } from '@byggvir/shared'
-import type { FoodInput, IngredientCheckInput, IngredientInput } from '@byggvir/shared/schemas'
+import type { FoodInput, FoodPatch, IngredientCheckInput, IngredientInput } from '@byggvir/shared/schemas'
 
-import { defaultMeasures, foldText, showMeasures, unitById } from '@byggvir/shared'
+import { allergenIds, defaultMeasures, foldText, showMeasures, unitById } from '@byggvir/shared'
 import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 
 import type { Database, Transaction } from '../db/client.ts'
 import type { KnownNames } from './spelling.ts'
 
 import { food, ingredient, recipe } from '../db/schema.ts'
+import { builtInAllergens } from './allergens.ts'
 import { builtInDensity } from './densities.ts'
 import { foodNames } from './food-names.ts'
 import { foodIdFor, resolvedIngredient } from './recipes.ts'
@@ -19,6 +20,7 @@ const select = (db: Database | Transaction, id?: string): Food[] =>
       id: food.id,
       name: food.name,
       g_per_dl: food.g_per_dl,
+      allergens: food.allergens,
       recipe_count: sql<number>`(select count(distinct ${ingredient.recipe_id}) from ${ingredient} join ${recipe} on ${recipe.id} = ${ingredient.recipe_id} where ${ingredient.food_id} = ${food.id} and ${ingredient.is_header} = 0 and ${recipe.deleted_at} is null)`,
     })
     .from(food)
@@ -29,13 +31,31 @@ const select = (db: Database | Transaction, id?: string): Food[] =>
       const built_in = builtInDensity(row.name, null)
       const source = row.g_per_dl !== null ? 'own' : built_in !== null ? 'built_in' : null
 
-      return { ...row, g_per_dl: row.g_per_dl ?? built_in, g_per_dl_source: source }
+      const known = builtInAllergens(row.name)
+
+      return {
+        ...row,
+        g_per_dl: row.g_per_dl ?? built_in,
+        g_per_dl_source: source,
+        allergens: row.allergens ?? known.allergens,
+        allergens_source: row.allergens !== null ? 'own' : known.assessed ? 'built_in' : null,
+      }
     })
 
 export const listFoods = (db: Database): Food[] => select(db).filter((row) => row.recipe_count > 0)
 
-export const updateFood = (db: Database, id: string, g_per_dl: number | null): Food | undefined => {
-  db.update(food).set({ g_per_dl }).where(eq(food.id, id)).run()
+export const updateFood = (
+  db: Database,
+  id: string,
+  { g_per_dl, allergens }: FoodPatch,
+): Food | undefined => {
+  const changes = {
+    ...(g_per_dl === undefined ? {} : { g_per_dl }),
+    ...(allergens === undefined
+      ? {}
+      : { allergens: allergens === null ? null : allergenIds.filter((entry) => allergens.includes(entry)) }),
+  }
+  if (Object.keys(changes).length > 0) db.update(food).set(changes).where(eq(food.id, id)).run()
 
   return select(db, id)[0]
 }
@@ -82,7 +102,9 @@ const collection = (db: Database, recipeId: string | undefined): Collection => {
     .from(food)
     .all()
     .map((row) => ({ ...row, key: foldText(row.name), count: counts.get(row.id) ?? 0 }))
-  const trusted = foods.filter((row) => row.spelling_ok || row.g_per_dl !== null || row.count >= OFTEN)
+  const trusted = foods.filter(
+    (row) => row.spelling_ok || row.g_per_dl !== null || row.allergens !== null || row.count >= OFTEN,
+  )
 
   return {
     used: new Map(foods.map((row) => [row.key, row.count])),
