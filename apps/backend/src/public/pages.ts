@@ -395,7 +395,7 @@ const measuresControl = ({ lang, measures, signed_in }: PageContext, recipe: Rec
       />
       g</label
     >
-    ${signed_in ? html`<a class="quiet" href="/app/foods">${t(lang, 'measures_edit')}</a>` : ''}
+    ${signed_in ? html`<a class="quiet" href="/app/foods?recipe=${recipe.id}">${t(lang, 'measures_edit')}</a>` : ''}
     <p class="estimated" ${estimated ? '' : raw('hidden')}>${t(lang, 'measures_estimated')}</p>
   </div>`
 }
