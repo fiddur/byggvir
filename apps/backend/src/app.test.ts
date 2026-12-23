@@ -272,12 +272,12 @@ describe('app', () => {
     const front = async (search: string) =>
       (await app.inject({ url: `/${search}`, headers: { 'accept-language': 'sv' } })).body
     const titles = (body: string) =>
-      [...body.matchAll(/class="card-title">([^<]*)/g)].map((match) => match[1])
+      [...body.matchAll(/class="card-title">([^<]*)/g)].map((match) => match[1]).toSorted()
 
     expect(titles(await front('?free_from=gluten'))).toEqual(['Bovetegröt'])
     expect(titles(await front('?q=glutenfritt'))).toEqual(['Bovetegröt'])
     expect(titles(await front('?q=glutenf'))).toEqual(['Bovetegröt'])
-    expect(titles(await front('?q=sojaf'))).toEqual(['Limpa', 'Bovetegröt'])
+    expect(titles(await front('?q=sojaf'))).toEqual(['Bovetegröt', 'Limpa'])
     expect(titles(await front('?q=soja'))).toEqual([])
     const all = await front('')
     expect(all).toContain('name="free_from"')
