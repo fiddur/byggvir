@@ -42,6 +42,16 @@ describe('parseIngredientLine', () => {
     expect(parseIngredientLine('1½ tsk salt')).toMatchObject({ amount: 1.5, unit: 'tsk', food: 'salt' })
   })
 
+  it.each([
+    ['1/2 dl senap', 0.5, null, 'dl', 'senap'],
+    ['ca 3/4 dl socker', 0.75, null, 'dl', 'socker'],
+    ['1 1/2 dl mjölk', 1.5, null, 'dl', 'mjölk'],
+    ['1/2-1 tsk salt', 0.5, 1, 'tsk', 'salt'],
+    ['1/2 citron', 0.5, null, null, 'citron'],
+  ])('reads the slash fraction in %s', (text, amount, amount_max, unit, food) => {
+    expect(parseIngredientLine(text)).toMatchObject({ amount, amount_max, unit, food })
+  })
+
   it('keeps a countable food without a unit', () => {
     expect(parseIngredientLine('3 ägg')).toMatchObject({ amount: 3, unit: null, food: 'ägg' })
   })

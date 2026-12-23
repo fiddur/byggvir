@@ -10,6 +10,7 @@ describe('splitTimes', () => {
     ['låt vila minst 10 minuter.', '10 minuter', 600],
     ['grädda nere i ugnen 10 min.', '10 min', 600],
     ['Grädda 200° varmluft, 3½–5 minuter', '3½–5 minuter', 210],
+    ['Låt jäsa 1/2 timme', '1/2 timme', 1800],
     ['i ugnen i 40–50 minuter, tills', '40–50 minuter', 2400],
     ['är **85°**, ca 1 timme 25 minuter.', '1 timme 25 minuter', 5100],
     ['ca 1 h 40 min', '1 h 40 min', 6000],
