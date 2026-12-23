@@ -1,16 +1,20 @@
-import type { Food } from '@byggvir/shared'
-import type { FoodPatch } from '@byggvir/shared/schemas'
+import type { Food, IngredientHint, ParsedIngredient } from '@byggvir/shared'
+import type { FoodInput, FoodPatch, IngredientCheckInput, IngredientInput } from '@byggvir/shared/schemas'
 
-import { allergenIds } from '@byggvir/shared'
-import { asc, eq, sql } from 'drizzle-orm'
+import { allergenIds, defaultMeasures, foldText, showMeasures, unitById } from '@byggvir/shared'
+import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 
-import type { Database } from '../db/client.ts'
+import type { Database, Transaction } from '../db/client.ts'
+import type { KnownNames } from './spelling.ts'
 
 import { food, ingredient, recipe } from '../db/schema.ts'
 import { builtInAllergens } from './allergens.ts'
 import { builtInDensity } from './densities.ts'
+import { foodNames } from './food-names.ts'
+import { foodIdFor, resolvedIngredient } from './recipes.ts'
+import { casedLike, checkName } from './spelling.ts'
 
-const select = (db: Database, id?: string): Food[] =>
+const select = (db: Database | Transaction, id?: string): Food[] =>
   db
     .select({
       id: food.id,
@@ -54,4 +58,111 @@ export const updateFood = (
   if (Object.keys(changes).length > 0) db.update(food).set(changes).where(eq(food.id, id)).run()
 
   return select(db, id)[0]
+}
+
+export const addFood = (db: Database, { name, g_per_dl }: FoodInput): Food | undefined =>
+  db.transaction((tx) => {
+    const id = foodIdFor(tx, name)
+    if (id === null) return undefined
+
+    tx.update(food)
+      .set({ spelling_ok: true, ...(g_per_dl === undefined ? {} : { g_per_dl }) })
+      .where(eq(food.id, id))
+      .run()
+
+    return select(tx, id)[0]
+  })
+
+const OFTEN = 2
+
+interface Collection {
+  used: Map<string, number>
+  weights: Map<string, number>
+  names: KnownNames
+}
+
+const collection = (db: Database, recipeId: string | undefined): Collection => {
+  const uses = db
+    .select({ food_id: ingredient.food_id, count: sql<number>`count(distinct ${ingredient.recipe_id})` })
+    .from(ingredient)
+    .innerJoin(recipe, eq(recipe.id, ingredient.recipe_id))
+    .where(
+      and(
+        isNotNull(ingredient.food_id),
+        eq(ingredient.is_header, false),
+        isNull(recipe.deleted_at),
+        recipeId === undefined ? undefined : ne(recipe.id, recipeId),
+      ),
+    )
+    .groupBy(ingredient.food_id)
+    .all()
+  const counts = new Map(uses.map((row) => [row.food_id, row.count]))
+  const foods = db
+    .select()
+    .from(food)
+    .all()
+    .map((row) => ({ ...row, key: foldText(row.name), count: counts.get(row.id) ?? 0 }))
+  const trusted = foods.filter(
+    (row) => row.spelling_ok || row.g_per_dl !== null || row.allergens !== null || row.count >= OFTEN,
+  )
+
+  return {
+    used: new Map(foods.map((row) => [row.key, row.count])),
+    weights: new Map(
+      foods.flatMap((row) => (row.g_per_dl === null ? [] : [[row.key, row.g_per_dl] as const])),
+    ),
+    names: new Map([
+      ...foodNames.map((name) => [name, { name, weight: 0 }] as const),
+      ...trusted.map((row) => [row.key, { name: row.name, weight: row.count }] as const),
+    ]),
+  }
+}
+
+const correctionOf = (
+  text: string,
+  written: string,
+  near: string | null,
+): Pick<IngredientHint, 'suggestion' | 'corrected'> => {
+  const at = text.toLowerCase().indexOf(written.toLowerCase())
+  if (near === null || at === -1) return { suggestion: null, corrected: null }
+
+  const suggestion = casedLike(near, written)
+
+  return { suggestion, corrected: text.slice(0, at) + suggestion + text.slice(at + written.length) }
+}
+
+const lacksWeight = (parts: ParsedIngredient, g_per_dl: number | null): boolean =>
+  parts.amount !== null &&
+  parts.amount > 0 &&
+  unitById(parts.unit)?.kind === 'volume' &&
+  showMeasures({ ...parts, g_per_dl }, 1, defaultMeasures, 'sv').also === ''
+
+const hintFor = (
+  input: IngredientInput,
+  row: number,
+  { used, weights, names }: Collection,
+): IngredientHint[] => {
+  const parts = resolvedIngredient(input)
+  const written = parts.food?.trim() ?? ''
+  if (parts.is_header || written === '') return []
+
+  const { known, suggestion: near } = checkName(written, names)
+  const correction = correctionOf(input.text, written, near)
+  const hint = { row, text: input.text, food: written, ...correction }
+  if (correction.corrected !== null) return [{ ...hint, is_new: false, needs_weight: false }]
+
+  const key = foldText(written)
+  const is_new = !known && (used.get(key) ?? 0) === 0
+  const needs_weight = lacksWeight(parts, weights.get(key) ?? builtInDensity(written, parts.note))
+
+  return is_new || needs_weight ? [{ ...hint, is_new, needs_weight }] : []
+}
+
+export const checkIngredients = (
+  db: Database,
+  { ingredients, recipe_id }: IngredientCheckInput,
+): IngredientHint[] => {
+  const held = collection(db, recipe_id)
+
+  return ingredients.flatMap((input, row) => hintFor(input, row, held))
 }

@@ -325,6 +325,41 @@ h1.small {
   margin: 0.15rem 0 0;
 }
 
+.ingredient-hints {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ingredient-hints:empty {
+  display: none;
+}
+
+.ingredient-hints .misspelled {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--tone-1);
+}
+
+.ingredient-hints .misspelled .grow {
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+
+.ingredient-hints .choices {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ingredient-hints summary {
+  padding: 0.3rem 0;
+  cursor: pointer;
+}
+
 .conflicts {
   display: grid;
   gap: 0.2rem;

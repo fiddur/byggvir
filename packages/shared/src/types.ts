@@ -28,6 +28,16 @@ export interface Food {
   recipe_count: number
 }
 
+export interface IngredientHint {
+  row: number
+  text: string
+  food: string
+  suggestion: string | null
+  corrected: string | null
+  is_new: boolean
+  needs_weight: boolean
+}
+
 export interface Step {
   id: string
   position: number

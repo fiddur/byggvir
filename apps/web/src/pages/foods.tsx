@@ -30,7 +30,7 @@ const allergenText = (food: Food, say: Say, lang: Lang): string =>
 const weightText = ({ g_per_dl }: Food, lang: Lang): string =>
   g_per_dl === null ? '' : String(g_per_dl).replace('.', lang === 'sv' ? ',' : '.')
 
-const readWeight = (text: string): number | null | undefined => {
+export const readWeight = (text: string): number | null | undefined => {
   const typed = text.trim().replace(/\s*g$/i, '').replace(',', '.')
   if (typed === '') return null
 

@@ -2,12 +2,21 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
-    id: 26,
+    id: 27,
     date: '2026-12-23',
     title: { sv: 'Allergener från ingredienserna', en: 'Allergens from the ingredients' },
     text: {
       sv: 'Varje recept visar nu vilka allergener det innehåller och vilka ingredienser de kommer från. Glutenfritt, mjölkproteinfritt, äggfritt och nötfritt visas av sig självt, men först när alla ingredienser är kontrollerade, och går att filtrera på på startsidan. Under Ingredienser, som tidigare hette Mått, kan du ange vad en ingrediens innehåller.',
       en: 'Every recipe now shows which allergens it contains and which ingredients they come from. Gluten-free, milk protein-free, egg-free and nut-free are shown by themselves, but only once all ingredients have been checked, and can be used as filters on the front page. Under Ingredients, formerly Measures, you can say what an ingredient contains.',
+    },
+  },
+  {
+    id: 26,
+    date: '2026-12-23',
+    title: { sv: 'Hjälp med felstavade ingredienser', en: 'Help with misspelled ingredients' },
+    text: {
+      sv: 'När du skriver ingredienser säger Byggvir till om ett namn ser felstavat ut, och du kan rätta det med ett tryck. Du ser också vilka ingredienser som är nya i samlingen, och kan fylla i vad 1 dl väger om det saknas. Du skriver precis som förut.',
+      en: 'When you write ingredients, Byggvir tells you if a name looks misspelled, and you can correct it with one tap. You also see which ingredients are new to the collection, and can fill in what 1 dl weighs if that is missing. You write just as before.',
     },
   },
   {

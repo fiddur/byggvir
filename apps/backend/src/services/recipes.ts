@@ -464,7 +464,7 @@ const freeNameSlug = (tx: Reader, table: typeof category | typeof tag, name: str
   return `${wanted}-${newId()}`
 }
 
-const foodIdFor = (tx: Reader, name: string | null): string | null => {
+export const foodIdFor = (tx: Reader, name: string | null): string | null => {
   const trimmed = name?.trim() ?? ''
   if (trimmed === '') return null
 
@@ -519,7 +519,7 @@ const tagIdFor = (tx: Reader, name: string): string => {
   return id
 }
 
-const resolved = (input: IngredientInput) => {
+export const resolvedIngredient = (input: IngredientInput) => {
   const parsed = parseIngredientLine(input.text)
   const given = input.food !== undefined || input.amount !== undefined || input.unit !== undefined
 
@@ -550,7 +550,7 @@ const writeIngredients = (
   const ids = new Map<number, string>()
 
   rows.forEach((input, position) => {
-    const parts = resolved(input)
+    const parts = resolvedIngredient(input)
     const values = {
       position,
       is_header: parts.is_header,
