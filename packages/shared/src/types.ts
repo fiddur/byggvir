@@ -47,6 +47,7 @@ export interface Step {
   base_step_id: string | null
   summary: string | null
   builds_on: number[]
+  starts_during: number | null
   image_ids: string[]
 }
 

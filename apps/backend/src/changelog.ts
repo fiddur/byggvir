@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 32,
+    date: '2026-12-23',
+    title: { sv: 'Lättare att fördela ingredienser på steg', en: 'Easier to place ingredients in steps' },
+    text: {
+      sv: 'När du redigerar ett recept ser du under varje steg vilka ingredienser som hör dit, och kan välja även dem som används i andra steg. I översikten kan ett steg börja medan ett annat pågår, till exempel att vispa äggvita medan sockerlagen kokar.',
+      en: 'When you edit a recipe you see under each step which ingredients belong to it, and can also pick those used in other steps. In the overview a step can start while another is going on, such as whisking egg whites while the syrup boils.',
+    },
+  },
+  {
     id: 31,
     date: '2026-12-23',
     title: { sv: 'Bilder och länkar i beskrivningen', en: 'Pictures and links in the description' },

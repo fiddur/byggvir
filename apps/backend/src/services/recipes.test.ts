@@ -64,6 +64,28 @@ describe('recipes', () => {
     expect(after?.tags.map((entry) => entry.name)).toEqual(['surdeg'])
   })
 
+  it('remembers which step is going when another starts', () => {
+    const deps = testDeps()
+    const steps = [
+      { text: 'Rör.', starts_during: 1 },
+      { text: 'Vispa.', starts_during: 1 },
+      { text: 'Baka.' },
+    ]
+    const made = createRecipe(deps, bread({ steps }), null)
+    const [first, second, third] = made.steps
+
+    expect(made.steps.map((row) => row.starts_during)).toEqual([null, 1, null])
+
+    const moved = updateRecipe(
+      deps,
+      made.id,
+      recipePatchSchema.parse({
+        steps: [third, first, second].map((row) => ({ id: row?.id, text: row?.text })),
+      }),
+    )
+    expect(moved?.steps.map((row) => row.starts_during)).toEqual([null, null, 2])
+  })
+
   it('links steps to rows and earlier steps by number, and keeps the links of steps that move', () => {
     const deps = testDeps()
     const made = createRecipe(

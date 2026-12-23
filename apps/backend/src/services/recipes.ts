@@ -349,6 +349,7 @@ const stepsOf = (db: Reader, recipeId: string): Step[] => {
     base_step_id: row.base_step_id,
     ingredient_ids: links.filter((link) => link.step_id === row.id).map((link) => link.ingredient_id),
     summary: row.summary,
+    starts_during: rows.slice(0, index).findIndex((earlier) => earlier.id === row.during_step_id) + 1 || null,
     builds_on: rows
       .slice(0, index)
       .flatMap((earlier, at) =>
@@ -621,6 +622,17 @@ const writeStepImages = (tx: Transaction, stepId: string, imageIds: string[]): v
     .run()
 }
 
+const writeOverlaps = (tx: Transaction, rows: StepInput[], ids: string[]): void => {
+  rows.forEach((input, position) => {
+    const id = ids[position]
+    if (input.starts_during === undefined || id === undefined) return
+
+    const number = input.starts_during
+    const during_step_id = number !== null && number <= position ? (ids[number - 1] ?? null) : null
+    tx.update(step).set({ during_step_id }).where(eq(step.id, id)).run()
+  })
+}
+
 const stepValues = (input: StepInput, position: number) => ({
   position,
   text: input.text,
@@ -678,6 +690,7 @@ const writeSteps = (tx: Transaction, recipeId: string, rows: StepInput[]): void 
   })
 
   writeSources(tx, rows, ids)
+  writeOverlaps(tx, rows, ids)
 
   const gone = [...existing].filter((id) => !kept.has(id))
   if (gone.length > 0) tx.delete(step).where(inArray(step.id, gone)).run()
@@ -918,6 +931,7 @@ export const createVariation = (
         base_step_id: row.id,
         summary: row.summary,
         builds_on: row.builds_on,
+        starts_during: row.starts_during,
         image_ids: row.image_ids,
         ingredient_numbers: base.ingredients.flatMap((entry, index) =>
           row.ingredient_ids.includes(entry.id) ? [index + 1] : [],

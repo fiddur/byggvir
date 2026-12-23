@@ -73,6 +73,16 @@ export const stepInputSchema = z
       .describe(
         'Numbers of the earlier steps whose result goes into this step; the first step is 1. Leave it empty when the step starts something of its own',
       ),
+    starts_during: z
+      .number()
+      .int()
+      .min(1)
+      .max(200)
+      .nullable()
+      .optional()
+      .describe(
+        'Number of an earlier step that is still going when this step starts. The overview table then shows this step further right, below the longer one. Not for a step that builds on that step',
+      ),
     image_ids: z
       .array(id)
       .max(20)

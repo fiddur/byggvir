@@ -412,6 +412,7 @@ const overviewFor = (recipe: Recipe): Overview | undefined =>
         step.ingredient_ids.includes(row.id) ? [index] : [],
       ),
       builds_on: step.builds_on.map((number) => number - 1),
+      starts_during: step.starts_during === null ? null : step.starts_during - 1,
     })),
   )
 
@@ -430,7 +431,8 @@ const overviewSection = (
     step === null
       ? html`<td class="wait" colspan="${colspan}" rowspan="${rowspan}"></td>`
       : html`<td
-          class="tone-${tone}${column === 0 ? ' first' : ''}${column > 0 && rowspan > 3 ? ' tall' : ''}"
+          class="tone-${tone}${column > 0 && rowspan > 3 ? ' tall' : ' level'}"
+          colspan="${colspan}"
           rowspan="${rowspan}"
           style="--rows: ${rowspan}"
         >

@@ -9,10 +9,17 @@ export interface StepDraft {
   summary: string
   ingredients: number[]
   builds_on: number[]
+  starts_during: number | null
   image_ids: string[]
 }
 
-export const blankStep: StepDraft = { summary: '', ingredients: [], builds_on: [], image_ids: [] }
+export const blankStep: StepDraft = {
+  summary: '',
+  ingredients: [],
+  builds_on: [],
+  starts_during: null,
+  image_ids: [],
+}
 
 export const linesOf = (text: string): string[] =>
   text
@@ -43,7 +50,14 @@ export const followSteps = (rows: StepDraft[], before: string, after: string): S
 
     return row === undefined
       ? blankStep
-      : { ...row, builds_on: moved(row.builds_on, origins).filter((at) => at < index) }
+      : {
+          ...row,
+          builds_on: moved(row.builds_on, origins).filter((at) => at < index),
+          starts_during:
+            row.starts_during === null
+              ? null
+              : (moved([row.starts_during], origins).find((at) => at < index) ?? null),
+        }
   })
 }
 
@@ -76,7 +90,8 @@ const Preview = ({ lines, rows }: { lines: { text: string; is_header: boolean }[
     ) : (
       <td
         key={step}
-        class={`tone-${tone}${column === 0 ? ' first' : ''}${column > 0 && rowspan > 3 ? ' tall' : ''}`}
+        class={`tone-${tone}${column > 0 && rowspan > 3 ? ' tall' : ' level'}`}
+        colSpan={colspan}
         rowSpan={rowspan}
         style={`--rows: ${rowspan}`}
       >
@@ -110,6 +125,137 @@ const Preview = ({ lines, rows }: { lines: { text: string; is_header: boolean }[
         </table>
       </div>
     </div>
+  )
+}
+
+interface IngredientProps {
+  say: Shared['say']
+  lines: { text: string; is_header: boolean }[]
+  rows: StepDraft[]
+  index: number
+  change: (ingredients: number[]) => void
+}
+
+const StepIngredients = ({ say, lines, rows, index, change }: IngredientProps) => {
+  const held = rows[index]?.ingredients ?? []
+  const elsewhere = (line: number): number[] =>
+    rows.flatMap((row, at) => (at !== index && row.ingredients.includes(line) ? [at + 1] : []))
+  const all = lines.flatMap((line, at) => (line.is_header ? [] : [at]))
+  const near = all.filter((at) => held.includes(at) || elsewhere(at).length === 0)
+  const far = all.filter((at) => !near.includes(at))
+
+  const chip = (at: number) => {
+    const others = elsewhere(at)
+
+    return (
+      <label class="check" key={at}>
+        <input
+          type="checkbox"
+          checked={held.includes(at)}
+          onChange={(event) => change(toggled(held, at, event.currentTarget.checked))}
+        />
+        <span>
+          {lines[at]?.text}
+          {others.length === 0 ? null : (
+            <small>
+              {' '}
+              ({say('in_step')} {others.join(', ')})
+            </small>
+          )}
+        </span>
+      </label>
+    )
+  }
+
+  return (
+    <fieldset>
+      <legend>{say('step_ingredients')}</legend>
+      {near.map(chip)}
+      {near.length === 0 ? <span class="help">{say('step_ingredients_none')}</span> : null}
+      {far.length === 0 ? null : (
+        <details>
+          <summary>
+            {say('step_ingredients_elsewhere')} ({far.length})
+          </summary>
+          <div class="chips">{far.map(chip)}</div>
+        </details>
+      )}
+    </fieldset>
+  )
+}
+
+interface PlaceProps {
+  say: Shared['say']
+  rows: StepDraft[]
+  index: number
+  earlier: number[]
+  edit: (part: Partial<StepDraft>) => void
+  continueWith: (source: number, on: boolean) => void
+}
+
+const StepPlace = ({ say, rows, index, earlier, edit, continueWith }: PlaceProps) => {
+  const row = rows[index] ?? blankStep
+  const nameOf = (at: number) => `${at + 1}. ${summaryParts(rows[at]?.summary ?? '').main}`
+  const usedBy = (at: number) =>
+    rows.findIndex((entry, other) => other !== index && entry.builds_on.includes(at))
+  const running = earlier.filter((at) => !row.builds_on.includes(at))
+
+  return (
+    <>
+      <label>
+        {say('overview_summary')}
+        <input
+          type="text"
+          maxLength={120}
+          placeholder={say('overview_summary_example')}
+          value={row.summary}
+          onInput={(event) => edit({ summary: event.currentTarget.value })}
+        />
+      </label>
+      {row.summary.trim() === '' || earlier.length === 0 ? null : (
+        <fieldset>
+          <legend>{say('overview_builds_on')}</legend>
+          {earlier.map((at) => (
+            <label class="check from-step" key={at}>
+              <input
+                type="checkbox"
+                checked={row.builds_on.includes(at)}
+                onChange={(event) => continueWith(at, event.currentTarget.checked)}
+              />
+              <span>
+                {nameOf(at)}
+                {usedBy(at) === -1 ? null : (
+                  <small>
+                    {' '}
+                    ({say('in_step')} {usedBy(at) + 1})
+                  </small>
+                )}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {row.summary.trim() === '' || running.length === 0 ? null : (
+        <label>
+          {say('overview_when')}
+          <select
+            value={row.starts_during === null ? '' : String(row.starts_during)}
+            onChange={(event) =>
+              edit({
+                starts_during: event.currentTarget.value === '' ? null : Number(event.currentTarget.value),
+              })
+            }
+          >
+            <option value="">{say('overview_at_once')}</option>
+            {running.map((at) => (
+              <option key={at} value={String(at)}>
+                {say('overview_during')} {nameOf(at)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </>
   )
 }
 
@@ -147,105 +293,74 @@ export const OverviewEditor = ({ say, ingredients, steps, rows, change }: Props)
     change(rows.map((row, at) => (at === index ? { ...row, ...part } : row)))
 
   const labelled = (index: number) => (rows[index]?.summary ?? '').trim() !== ''
-  const takenBefore = (kind: 'ingredients' | 'builds_on', value: number, index: number) =>
-    rows.some((row, at) => at !== index && labelled(at) && row[kind].includes(value))
+  const continueWith = (index: number, source: number, on: boolean) =>
+    change(
+      rows.map((row, at) => {
+        if (at === index) {
+          return {
+            ...row,
+            builds_on: toggled(row.builds_on, source, on),
+            starts_during: on && row.starts_during === source ? null : row.starts_during,
+          }
+        }
 
-  if (blocks.length < 2 || lines.length === 0) return null
+        return on ? { ...row, builds_on: toggled(row.builds_on, source, false) } : row
+      }),
+    )
+
+  if (blocks.length === 0 || !lines.some((line) => !line.is_header)) return null
 
   return (
     <div class="panel stack">
-      <strong>{say('overview')}</strong>
-      <p class="help">
-        {say('overview_help')} {started ? say('overview_split') : ''}
-      </p>
-      {started ? (
+      {blocks.length < 2 ? null : (
         <>
-          {overviewOf(lines, rows) === undefined ? (
+          <strong>{say('overview')}</strong>
+          <p class="help">{started ? say('overview_split') : say('overview_help')}</p>
+          {!started || overviewOf(lines, rows) !== undefined ? null : (
             <p class="help">{say('overview_empty')}</p>
-          ) : (
-            <Preview lines={lines} rows={rows} />
           )}
-          <ol class="overview-steps">
-            {blocks.map((text, index) => {
-              const row = rows[index] ?? blankStep
-              const sources = rows.flatMap((_, at) =>
-                at < index &&
-                labelled(at) &&
-                (row.builds_on.includes(at) || !takenBefore('builds_on', at, index))
-                  ? [at]
-                  : [],
-              )
-              const own = lines.flatMap((line, at) =>
-                !line.is_header && (row.ingredients.includes(at) || !takenBefore('ingredients', at, index))
-                  ? [at]
-                  : [],
-              )
-
-              return (
-                <li key={index}>
-                  <p class="help">
-                    {index + 1}. {text.length > 90 ? `${text.slice(0, 90)}…` : text}
-                  </p>
-                  <label>
-                    {say('overview_summary')}
-                    <input
-                      type="text"
-                      maxLength={120}
-                      placeholder={say('overview_summary_example')}
-                      value={row.summary}
-                      onInput={(event) => edit(index, { summary: event.currentTarget.value })}
-                    />
-                  </label>
-                  {!labelled(index) || sources.length + own.length === 0 ? null : (
-                    <fieldset>
-                      <legend>{say('overview_inputs')}</legend>
-                      {sources.map((at) => (
-                        <label class="check from-step" key={`step-${at}`}>
-                          <input
-                            type="checkbox"
-                            checked={row.builds_on.includes(at)}
-                            onChange={(event) =>
-                              edit(index, {
-                                builds_on: toggled(row.builds_on, at, event.currentTarget.checked),
-                              })
-                            }
-                          />
-                          {at + 1}. {summaryParts(rows[at]?.summary ?? '').main}
-                        </label>
-                      ))}
-                      {own.map((at) => (
-                        <label class="check" key={`row-${at}`}>
-                          <input
-                            type="checkbox"
-                            checked={row.ingredients.includes(at)}
-                            onChange={(event) =>
-                              edit(index, {
-                                ingredients: toggled(row.ingredients, at, event.currentTarget.checked),
-                              })
-                            }
-                          />
-                          {lines[at]?.text}
-                        </label>
-                      ))}
-                    </fieldset>
-                  )}
-                </li>
-              )
-            })}
-          </ol>
+          {started ? <Preview lines={lines} rows={rows} /> : null}
           <div>
-            <button type="button" onClick={() => change(rows.map((row) => ({ ...row, summary: '' })))}>
-              {say('overview_remove')}
-            </button>
+            {started ? (
+              <button type="button" onClick={() => change(rows.map((row) => ({ ...row, summary: '' })))}>
+                {say('overview_remove')}
+              </button>
+            ) : (
+              <button type="button" onClick={start}>
+                {say('overview_start')}
+              </button>
+            )}
           </div>
         </>
-      ) : (
-        <div>
-          <button type="button" onClick={start}>
-            {say('overview_start')}
-          </button>
-        </div>
       )}
+      <strong>{say('step_parts')}</strong>
+      <p class="help">{say('step_parts_help')}</p>
+      <ol class="overview-steps">
+        {blocks.map((text, index) => (
+          <li key={index}>
+            <p class="step-text">
+              <b>{index + 1}.</b> {text.length > 120 ? `${text.slice(0, 120)}…` : text}
+            </p>
+            <StepIngredients
+              say={say}
+              lines={lines}
+              rows={rows}
+              index={index}
+              change={(held) => edit(index, { ingredients: held })}
+            />
+            {started ? (
+              <StepPlace
+                say={say}
+                rows={rows}
+                index={index}
+                earlier={rows.flatMap((_, at) => (at < index && labelled(at) ? [at] : []))}
+                edit={(part) => edit(index, part)}
+                continueWith={(source, on) => continueWith(index, source, on)}
+              />
+            ) : null}
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }

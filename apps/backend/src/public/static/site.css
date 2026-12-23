@@ -1093,6 +1093,7 @@ html:has(.overview) {
 }
 
 .overview tbody .wait {
+  min-width: 3.5rem;
   background: none;
 }
 
@@ -1156,7 +1157,11 @@ html:has(.overview) {
     font-size: 0.88rem;
   }
 
-  .overview tbody .first {
+  .overview tbody .wait {
+    min-width: 0;
+  }
+
+  .overview tbody .level {
     width: 4.2rem;
   }
 
