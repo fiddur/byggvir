@@ -95,7 +95,7 @@ const certain: readonly Group[] = [
     'vete, vetemjöl, vetemjöl special, vetekross, krossat vete, vetekli, vetegroddar, manitobamjöl, durumvete, durumvetemjöl, mannagryn, semolina, flour, all-purpose flour, plain flour, bread flour, wheat flour, whole wheat flour, grahamsmjöl, dinkel, dinkelmjöl, dinkelsikt, spelt flour, emmermjöl, enkornsmjöl, kamutmjöl, råg, rågmjöl, rågsikt, rågkross, krossad råg, rågflingor, rye flour, korn, kornmjöl, korngryn, barley, barley flour, bulgur, couscous, matvete, seitan, vetegluten, spaghetti, makaroner, vetestärkelse, malt, maltextrakt, brödsirap, malt syrup',
   ],
   [
-    ['gluten'],
+    [],
     'havre, havregryn, havremjöl, havrekli, havrekross, rolled oats, oats, oat flour, havredryck, havremjölk, oat milk, havregrädde, imat, havrefraiche',
   ],
   [['gluten'], 'öl, julöl, porter, stout, folköl, lättöl, mörkt öl, ljust öl, beer, svagdricka'],

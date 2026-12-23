@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 28,
+    date: '2026-12-23',
+    title: { sv: 'Glutenfritt, men inte för celiaki', en: 'Gluten-free, but not for celiac disease' },
+    text: {
+      sv: 'Vanlig havre räknas inte längre som gluten. På startsidan och i recepten står det nu tydligt att glutenfritt här inte är anpassat för celiaki.',
+      en: 'Ordinary oats are no longer counted as gluten. The front page and the recipes now say clearly that gluten-free here is not suitable for celiac disease.',
+    },
+  },
+  {
     id: 27,
     date: '2026-12-23',
     title: { sv: 'Allergener från ingredienserna', en: 'Allergens from the ingredients' },

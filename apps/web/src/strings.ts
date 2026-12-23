@@ -6,7 +6,7 @@ const sv = {
   foods: 'Ingredienser',
   foods_title: 'Ingredienser',
   foods_help:
-    'Här står vad 1 dl av varje ingrediens väger, och vilka allergener den innehåller. Det gäller i alla recept. Vikten används för att räkna om mellan vikt och volym. Har receptet både vikt och volym på raden gäller det som står där. Ett recept visas som till exempel glutenfritt först när alla dess ingredienser är kontrollerade.',
+    'Här står vad 1 dl av varje ingrediens väger, och vilka allergener den innehåller. Det gäller i alla recept. Vikten används för att räkna om mellan vikt och volym. Har receptet både vikt och volym på raden gäller det som står där. Ett recept visas som till exempel glutenfritt först när alla dess ingredienser är kontrollerade. Vanlig havre räknas inte som gluten, så glutenfritt här är inte anpassat för celiaki.',
   foods_filter: 'Sök ingrediens',
   foods_in: 'Ingredienser i',
   foods_show_all: 'Visa alla ingredienser',
@@ -213,7 +213,7 @@ const en: Record<Key, string> = {
   foods: 'Ingredients',
   foods_title: 'Ingredients',
   foods_help:
-    'What 1 dl of each ingredient weighs, and which allergens it contains. This applies in every recipe. The weight is used to convert between weight and volume. When a recipe line has both, what it says there is used. A recipe is shown as gluten-free, for example, only once all its ingredients have been checked.',
+    'What 1 dl of each ingredient weighs, and which allergens it contains. This applies in every recipe. The weight is used to convert between weight and volume. When a recipe line has both, what it says there is used. A recipe is shown as gluten-free, for example, only once all its ingredients have been checked. Ordinary oats are not counted as gluten, so gluten-free here is not suitable for celiac disease.',
   foods_filter: 'Find an ingredient',
   foods_in: 'Ingredients in',
   foods_show_all: 'Show all ingredients',

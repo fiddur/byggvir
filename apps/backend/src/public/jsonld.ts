@@ -54,7 +54,6 @@ export const recipeJsonLd = (
     prepTime: duration(recipe.prep_minutes),
     cookTime: duration(recipe.cook_minutes),
     totalTime: duration(total(recipe)),
-    suitableForDiet: recipe.free_from.includes('gluten') ? 'https://schema.org/GlutenFreeDiet' : undefined,
     recipeCategory: recipe.categories.length === 0 ? undefined : recipe.categories.map((entry) => entry.name),
     keywords: tags.length === 0 ? undefined : tags.map((entry) => entry.name).join(', '),
     recipeIngredient: recipe.ingredients.filter((row) => !row.is_header).map(ingredientLine),

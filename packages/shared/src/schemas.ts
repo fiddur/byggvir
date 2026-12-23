@@ -163,7 +163,7 @@ export const foodPatchSchema = z.object({
     .nullable()
     .optional()
     .describe(
-      'Every allergen the food contains. An empty list says that it has been checked and contains none of them; null goes back to the built-in assessment',
+      'Every allergen the food contains. An empty list says that it has been checked and contains none of them. Ordinary oats are not counted as gluten; null goes back to the built-in assessment',
     ),
 })
 

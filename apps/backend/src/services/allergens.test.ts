@@ -34,11 +34,17 @@ describe('built-in allergens', () => {
     expect(builtInAllergens('tonfisk i olja')).toEqual(known('fish'))
   })
 
+  it('does not count ordinary oats as gluten, but every other gluten grain', () => {
+    expect(builtInAllergens('Havregryn')).toEqual(known())
+    expect(builtInAllergens('iMat')).toEqual(known())
+    expect(builtInAllergens('rågflingor')).toEqual(known('gluten'))
+  })
+
   it('believes that something is gluten-free only when it is said outright', () => {
-    expect(builtInAllergens('glutenfria havregryn')).toEqual(known())
+    expect(builtInAllergens('glutenfritt vetemjöl')).toEqual(known())
     expect(builtInAllergens('glutenfri mjölmix')).toEqual(unsure())
-    expect(assessRow('havregryn', null, 'glutenfria')).toEqual(known())
-    expect(assessRow('havregryn', null, 'gärna glutenfria')).toEqual(known('gluten'))
+    expect(assessRow('vetemjöl', null, 'glutenfritt')).toEqual(known())
+    expect(assessRow('vetemjöl', null, 'gärna glutenfritt')).toEqual(known('gluten'))
   })
 
   it('reads the note', () => {
