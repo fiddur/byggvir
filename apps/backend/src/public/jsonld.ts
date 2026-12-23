@@ -1,6 +1,7 @@
 import type { Recipe } from '@byggvir/shared'
 
 import { allergenClaim, formatQuantity } from '@byggvir/shared'
+import { markdownText } from '@byggvir/shared/markdown'
 
 const duration = (minutes: number | null): string | undefined =>
   minutes === null ? undefined : `PT${minutes}M`
@@ -41,7 +42,7 @@ export const recipeJsonLd = (
     '@id': url,
     url,
     name: recipe.title,
-    description: recipe.description === '' ? undefined : recipe.description,
+    description: markdownText(recipe.description) || undefined,
     inLanguage: lang,
     image: recipe.image_id === null ? undefined : [`${base}/img/${recipe.image_id}.jpg`],
     datePublished: recipe.created_at.slice(0, 10),

@@ -49,10 +49,11 @@ interface Props {
   label: string
   say: Say
   value: string
+  short?: boolean
   change: (value: string) => void
 }
 
-export const MarkdownField = ({ label, say, value, change }: Props) => {
+export const MarkdownField = ({ label, say, value, short = false, change }: Props) => {
   const id = useId()
   const box = useRef<HTMLTextAreaElement>(null)
   const latest = useRef(value)
@@ -160,7 +161,7 @@ export const MarkdownField = ({ label, say, value, change }: Props) => {
         </div>
         <div id={`${id}-panel`} role="tabpanel">
           {previewing ? (
-            <div class="markdown-preview">
+            <div class={short ? 'markdown-preview short' : 'markdown-preview'}>
               {value.trim() === '' ? (
                 <p class="help">{say('markdown_empty')}</p>
               ) : (
@@ -170,7 +171,7 @@ export const MarkdownField = ({ label, say, value, change }: Props) => {
           ) : (
             <textarea
               id={id}
-              class="tall"
+              class={short ? '' : 'tall'}
               ref={box}
               maxLength={20_000}
               value={value}

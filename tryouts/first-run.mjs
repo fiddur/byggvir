@@ -67,7 +67,14 @@ try {
 
   await page.getByRole('link', { name: 'Nytt recept' }).click()
   await page.getByLabel('Titel').fill('Surdegsbröd med råg')
-  await page.getByLabel('Beskrivning').fill('Ett saftigt bröd som håller länge.')
+  await page
+    .getByRole('textbox', { name: 'Beskrivning' })
+    .fill('Ett **saftigt** bröd som håller länge.\n\n- Gott med ost\n- Går att frysa')
+  await page.screenshot({ path: path.join(shots, 'description-write.png') })
+  await page.getByRole('tab', { name: 'Förhandsgranska' }).click()
+  await page.locator('.markdown-preview strong', { hasText: 'saftigt' }).waitFor()
+  await page.getByRole('tab', { name: 'Skriv' }).click()
+  expect(true, 'the description is written as markdown and can be previewed')
   await page.getByLabel('Portioner', { exact: true }).fill('2')
   await page.getByLabel('Enhet för portioner').fill('bröd')
   await page

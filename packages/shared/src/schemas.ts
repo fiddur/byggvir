@@ -86,7 +86,7 @@ export const stepInputSchema = z
 
 const recipeFields = {
   title: z.string().trim().min(1).max(200),
-  description: longText,
+  description: longText.describe('Markdown; raw HTML is shown as text'),
   servings: z.number().min(0).max(10_000).nullable(),
   servings_text: shortText.nullable().describe('What a serving is, e.g. "bröd" or "bitar"'),
   prep_minutes: minutes,

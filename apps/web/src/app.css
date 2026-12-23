@@ -550,3 +550,7 @@ h1.small {
   min-height: 16rem;
   padding: 0.7rem;
 }
+
+.markdown-preview.short {
+  min-height: 8rem;
+}

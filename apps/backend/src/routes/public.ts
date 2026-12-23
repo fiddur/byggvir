@@ -2,6 +2,7 @@ import type { Lang, Named } from '@byggvir/shared'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { allergenClaim, allergenIds, MEASURES_COOKIE, pickLang, readMeasures, t } from '@byggvir/shared'
+import { markdownText } from '@byggvir/shared/markdown'
 import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -280,7 +281,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     const recipes = listRecipes(db, { editor: false, limit: 30 })
     const entries = recipes.map(
       (entry) =>
-        `<entry><id>${config.public_url}/r/${entry.slug}</id><title>${escape(entry.title)}</title><link href="${config.public_url}/r/${entry.slug}"/><published>${entry.created_at}</published><updated>${entry.updated_at}</updated><summary>${escape(entry.description)}</summary></entry>`,
+        `<entry><id>${config.public_url}/r/${entry.slug}</id><title>${escape(entry.title)}</title><link href="${config.public_url}/r/${entry.slug}"/><published>${entry.created_at}</published><updated>${entry.updated_at}</updated><summary>${escape(markdownText(entry.description))}</summary></entry>`,
     )
 
     return reply
