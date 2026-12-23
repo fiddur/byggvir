@@ -350,6 +350,7 @@ const stepsOf = (db: Reader, recipeId: string): Step[] => {
     ingredient_ids: links.filter((link) => link.step_id === row.id).map((link) => link.ingredient_id),
     summary: row.summary,
     starts_during: rows.slice(0, index).findIndex((earlier) => earlier.id === row.during_step_id) + 1 || null,
+    alongside: rows.findIndex((other) => other.id === row.alongside_step_id) + 1 || null,
     builds_on: rows
       .slice(0, index)
       .flatMap((earlier, at) =>
@@ -623,13 +624,24 @@ const writeStepImages = (tx: Transaction, stepId: string, imageIds: string[]): v
 }
 
 const writeOverlaps = (tx: Transaction, rows: StepInput[], ids: string[]): void => {
-  rows.forEach((input, position) => {
-    const id = ids[position]
-    if (input.starts_during === undefined || id === undefined) return
+  const idOf = (number: number | null, allowed: (number: number) => boolean): string | null =>
+    number !== null && allowed(number) ? (ids[number - 1] ?? null) : null
 
-    const number = input.starts_during
-    const during_step_id = number !== null && number <= position ? (ids[number - 1] ?? null) : null
-    tx.update(step).set({ during_step_id }).where(eq(step.id, id)).run()
+  rows.forEach(({ starts_during, alongside }, position) => {
+    const id = ids[position]
+    if (id === undefined || (starts_during === undefined && alongside === undefined)) return
+
+    tx.update(step)
+      .set({
+        ...(starts_during === undefined
+          ? {}
+          : { during_step_id: idOf(starts_during, (number) => number <= position) }),
+        ...(alongside === undefined
+          ? {}
+          : { alongside_step_id: idOf(alongside, (number) => number !== position + 1) }),
+      })
+      .where(eq(step.id, id))
+      .run()
   })
 }
 
@@ -932,6 +944,7 @@ export const createVariation = (
         summary: row.summary,
         builds_on: row.builds_on,
         starts_during: row.starts_during,
+        alongside: row.alongside,
         image_ids: row.image_ids,
         ingredient_numbers: base.ingredients.flatMap((entry, index) =>
           row.ingredient_ids.includes(entry.id) ? [index + 1] : [],

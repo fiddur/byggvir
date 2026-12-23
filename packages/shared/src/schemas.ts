@@ -83,6 +83,16 @@ export const stepInputSchema = z
       .describe(
         'Number of an earlier step that is still going when this step starts. The overview table then shows this step further right, below the longer one. Not for a step that builds on that step',
       ),
+    alongside: z
+      .number()
+      .int()
+      .min(1)
+      .max(200)
+      .nullable()
+      .optional()
+      .describe(
+        'Number of another step, earlier or later in the text, that goes on at the same time as this one. The overview table then shows both in the same column. Ignored when one of them builds on the other',
+      ),
     image_ids: z
       .array(id)
       .max(20)

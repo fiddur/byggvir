@@ -8,7 +8,8 @@ const step = (
   ingredients: number[],
   builds_on: number[] = [],
   starts_during: number | null = null,
-) => ({ summary, ingredients, builds_on, starts_during })
+  alongside: number | null = null,
+) => ({ summary, ingredients, builds_on, starts_during, alongside })
 
 describe('overviewOf', () => {
   it('puts parallel mixes in one column and spans what combines them', () => {
@@ -90,6 +91,52 @@ describe('overviewOf', () => {
         [],
       ],
     )
+  })
+
+  it('puts a step in the same column as one that comes later in the text', () => {
+    const found = overviewOf(rows(6), [
+      step('Värm och rör', [0]),
+      step('Vispa', [1]),
+      step('Värm nötterna', [2, 3], [], null, 3),
+      step('Rör ner äggvitan', [], [0, 1]),
+      step('Rör ner nötter', [4], [2, 3]),
+    ])
+
+    expect(found?.columns).toBe(3)
+    expect(
+      found?.rows.map((row) => [row.ingredient, ...row.cells.map((cell) => [cell.step, cell.column])]),
+    ).toEqual([
+      [0, [0, 0], [3, 1], [4, 2]],
+      [1, [1, 0]],
+      [2, [null, 0], [2, 1]],
+      [3],
+      [4, [null, 0]],
+      [5, [null, 0]],
+    ])
+  })
+
+  it('moves the earlier of two parallel steps when the other one has to wait', () => {
+    const found = overviewOf(rows(3), [
+      step('Koka', [0]),
+      step('Sila', [], [0]),
+      step('Rosta', [1], [], null, 1),
+      step('Hacka', [2], [], null, 2),
+    ])
+
+    expect(
+      found?.rows.flatMap((row) => row.cells.filter((cell) => cell.step !== null).map((cell) => cell.column)),
+    ).toEqual([0, 1, 1, 1])
+  })
+
+  it('ignores a parallel step that builds on this one', () => {
+    const plainly = overviewOf(rows(2), [step('Vispa', [0]), step('Vänd', [1], [0]), step('Baka', [], [1])])
+    const tangled = overviewOf(rows(2), [
+      step('Vispa', [0], [], null, 2),
+      step('Vänd', [1], [0], null, 0),
+      step('Baka', [], [1], null, 0),
+    ])
+
+    expect(tangled).toEqual(plainly)
   })
 
   it('needs two labelled steps with something in them', () => {

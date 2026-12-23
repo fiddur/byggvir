@@ -86,6 +86,26 @@ describe('recipes', () => {
     expect(moved?.steps.map((row) => row.starts_during)).toEqual([null, null, 2])
   })
 
+  it('remembers a step that goes on at the same time, also one further down', () => {
+    const deps = testDeps()
+    const steps = [{ text: 'Rosta.', alongside: 2 }, { text: 'Rör.', alongside: 2 }, { text: 'Blanda.' }]
+    const made = createRecipe(deps, bread({ steps }), null)
+
+    expect(made.steps.map((row) => row.alongside)).toEqual([2, null, null])
+
+    const moved = updateRecipe(
+      deps,
+      made.id,
+      recipePatchSchema.parse({
+        steps: made.steps.toReversed().map((row) => ({ id: row.id, text: row.text })),
+      }),
+    )
+    expect(moved?.steps.map((row) => row.alongside)).toEqual([null, null, 2])
+
+    const variation = createVariation(deps, made.id, 'Variant', person(deps, 'a1'))
+    expect(variation?.steps.map((row) => row.alongside)).toEqual([null, null, 2])
+  })
+
   it('links steps to rows and earlier steps by number, and keeps the links of steps that move', () => {
     const deps = testDeps()
     const made = createRecipe(

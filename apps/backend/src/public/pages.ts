@@ -413,6 +413,7 @@ const overviewFor = (recipe: Recipe): Overview | undefined =>
       ),
       builds_on: step.builds_on.map((number) => number - 1),
       starts_during: step.starts_during === null ? null : step.starts_during - 1,
+      alongside: step.alongside === null ? null : step.alongside - 1,
     })),
   )
 
