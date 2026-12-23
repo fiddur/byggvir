@@ -459,7 +459,7 @@ try {
   const logo = process.env.LOGO
   if (logo !== undefined) {
     await page.goto(`${base}/app/settings`)
-    await page.locator('input[type="file"]').nth(0).setInputFiles(logo)
+    await page.locator('label', { hasText: 'Välj logotyp' }).locator('input').setInputFiles(logo)
     await page.locator('img[src^="/logo.png"]').waitFor()
     await page.goto(`${base}/`)
     await page.locator('img.logo').waitFor()
@@ -484,7 +484,7 @@ try {
   const icon = process.env.ICON
   if (icon !== undefined) {
     await page.goto(`${base}/app/settings`)
-    await page.locator('input[type="file"]').nth(1).setInputFiles(icon)
+    await page.locator('label', { hasText: 'Välj ikon' }).locator('input').setInputFiles(icon)
     await page.locator('img[src^="/icon-192.png"]').waitFor()
     const svg = await fetch(`${base}/icon.svg`).then((r) => r.text())
     expect(svg.includes('data:image/png;base64,'), 'an uploaded icon replaces the favicon')
@@ -578,6 +578,42 @@ try {
   await page.getByText('Provassistent').waitFor()
   expect(true, 'the assistant is listed under connected apps')
   await page.screenshot({ path: path.join(shots, 'settings.png'), fullPage: true })
+
+  const introBox = page
+    .getByLabel('Introduktion på startsidan', { exact: true })
+    .and(page.locator('textarea'))
+  await introBox.fill('# Välkommen till vårt kök\n\nHär samlar vi recept från gården.\n\nDet goda brödet')
+  await introBox.evaluate((node) => node.setSelectionRange(node.value.length - 15, node.value.length - 7))
+  await page.getByRole('button', { name: 'Fetstil' }).click()
+  await introBox.evaluate((node) => node.setSelectionRange(node.value.length, node.value.length))
+  await page
+    .locator('.markdown-tools input[type=file]')
+    .setInputFiles(
+      ['a', 'b'].map((name) => ({ name: `${name}.jpg`, mimeType: 'image/jpeg', buffer: picture })),
+    )
+  await page.waitForFunction(() =>
+    /(!\[\]\(\/img\/\w+\.jpg\)\s*){2}$/.test(document.querySelector('textarea').value),
+  )
+  await page.keyboard.type('Nybakat')
+  await page.screenshot({ path: path.join(shots, 'intro-write.png') })
+  await page.getByRole('tab', { name: 'Förhandsgranska' }).click()
+  await page.locator('.markdown-preview img[alt="Nybakat"]').waitFor()
+  expect(
+    (await page.locator('.markdown-preview h2').textContent()) === 'Välkommen till vårt kök',
+    'the introduction is written as markdown with pictures and can be previewed',
+  )
+  await page.screenshot({ path: path.join(shots, 'intro-preview.png') })
+  const siteForm = page.locator('form', { hasText: 'Introduktion på startsidan' })
+  await siteForm.getByRole('button', { name: 'Spara', exact: true }).click()
+  await siteForm.getByText('Sparat', { exact: true }).waitFor()
+  const front = await context.newPage()
+  await front.goto(`${base}/`)
+  await front.locator('.masthead img[alt="Nybakat"]').waitFor()
+  expect((await front.locator('.masthead .intro strong').count()) === 1, 'and shows on the front page')
+  await front.screenshot({ path: path.join(shots, 'intro-front.png') })
+  await front.setViewportSize({ width: 390, height: 800 })
+  await front.screenshot({ path: path.join(shots, 'intro-front-phone.png') })
+  await front.close()
 
   await page.getByText(`${base}/api/auth/google/callback`).waitFor()
   expect(

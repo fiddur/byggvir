@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 24,
+    date: '2026-12-23',
+    title: { sv: 'Bilder och rubriker på startsidan', en: 'Pictures and headings on the front page' },
+    text: {
+      sv: 'Introduktionen på startsidan kan nu ha rubriker, fetstil, listor, länkar och bilder. Administratören skriver den under Inställningar, där det finns knappar för formateringen och en förhandsgranskning.',
+      en: 'The introduction on the front page can now have headings, bold text, lists, links and pictures. The administrator writes it under Settings, with buttons for the formatting and a preview.',
+    },
+  },
+  {
     id: 23,
     date: '2026-12-23',
     title: { sv: 'Kopia eller ändrat recept', en: 'Copied or altered recipe' },

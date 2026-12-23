@@ -24,6 +24,7 @@ import {
   t,
   unitById,
 } from '@byggvir/shared'
+import { markdownHtml, markdownText } from '@byggvir/shared/markdown'
 
 import type { Html } from './html.ts'
 
@@ -202,7 +203,7 @@ export const frontPage = (context: PageContext, content: FrontContent): string =
     context,
     {
       title: site.site_name,
-      description: site.intro,
+      description: markdownText(site.intro),
       path: '/',
       front: true,
       ...(context.logo_url === null ? {} : { image: `${context.base}${context.logo_url}` }),
@@ -210,7 +211,7 @@ export const frontPage = (context: PageContext, content: FrontContent): string =
     html`<section class="${context.logo_url === null ? 'masthead' : 'masthead with-logo'}">
         <div class="welcome">
           <h1>${empty ? site.site_name : t(lang, 'welcome')}</h1>
-          ${site.intro.trim() === '' ? '' : html`<div class="intro">${paragraphs(site.intro)}</div>`}
+          ${site.intro.trim() === '' ? '' : html`<div class="intro prose">${raw(markdownHtml(site.intro))}</div>`}
         </div>
         ${empty ? html`<p class="empty-note">${t(lang, 'empty_site')}</p>` : searchForm(lang)}
         ${
