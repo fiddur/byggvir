@@ -34,6 +34,14 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
+  if (url.pathname === '/' && url.search !== '') {
+    if (request.mode === 'navigate') {
+      event.respondWith(fetch(request).catch(async () => (await caches.match('/')) ?? Response.error()))
+    }
+
+    return
+  }
+
   event.respondWith(
     fetch(request)
       .then((response) => keep(request, response))

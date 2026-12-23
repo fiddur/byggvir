@@ -20,7 +20,7 @@ import { z } from 'zod'
 import type { Deps } from '../deps.ts'
 import type { Viewer } from '../http.ts'
 
-import { bodyOf, fail, viewerOf } from '../http.ts'
+import { bodyOf, fail, queryTexts, viewerOf } from '../http.ts'
 import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } from '../services/accounts.ts'
 import { getChangelog, markChangelogSeen } from '../services/changelog.ts'
 import { addFood, checkIngredients, listFoods, updateFood } from '../services/foods.ts'
@@ -53,9 +53,9 @@ import {
 } from '../services/site.ts'
 
 interface ListQuerystring {
-  q?: string
-  category?: string
-  tag?: string
+  q?: unknown
+  category?: unknown
+  tag?: unknown
   limit?: string
   offset?: string
 }
@@ -89,9 +89,9 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     return {
       recipes: listRecipes(db, {
         editor: viewerOf(request, deps) !== undefined,
-        ...(q === undefined ? {} : { q }),
-        ...(category === undefined ? {} : { category_slug: category }),
-        ...(tag === undefined ? {} : { tag_slug: tag }),
+        q: queryTexts(q).join(' '),
+        category_slugs: queryTexts(category),
+        tag_slugs: queryTexts(tag),
         ...(limit === undefined ? {} : { limit: Number(limit) || 200 }),
         ...(offset === undefined ? {} : { offset: Number(offset) || 0 }),
       }),

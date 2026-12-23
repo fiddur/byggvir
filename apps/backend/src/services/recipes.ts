@@ -32,8 +32,8 @@ export interface ListQuery {
   copies?: boolean
   editor: boolean
   q?: string
-  category_slug?: string
-  tag_slug?: string
+  category_slugs?: string[]
+  tag_slugs?: string[]
   limit?: number
   offset?: number
 }
@@ -115,28 +115,37 @@ const summaries = (db: Reader, rows: RecipeRow[]): RecipeSummary[] => {
 
 const isCopy = sql`(coalesce(${recipe.source_url}, '') <> '' or coalesce(${recipe.source_name}, '') <> '') and coalesce(${recipe.source_relation}, 'copy') = 'copy'`
 
-const matching = (q: string): SQL | undefined => {
-  const like = `%${foldText(q).replaceAll(/[%_]/g, '')}%`
+const containing = (word: string): SQL | undefined => {
+  const like = `%${foldText(word).replaceAll(/[%_]/g, '')}%`
 
   return or(
     sql`fold(${recipe.title}) like ${like}`,
     sql`fold(${recipe.description}) like ${like}`,
     sql`exists (select 1 from ${ingredient} where ${ingredient.recipe_id} = ${recipe.id} and fold(${ingredient.original_text}) like ${like})`,
     sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and fold(${tag.name}) like ${like})`,
+    sql`exists (select 1 from ${recipeCategory} join ${category} on ${category.id} = ${recipeCategory.category_id} where ${recipeCategory.recipe_id} = ${recipe.id} and fold(${category.name}) like ${like})`,
   )
 }
+
+const matching = (q: string): (SQL | undefined)[] =>
+  q
+    .split(/\s+/)
+    .filter((word) => word !== '')
+    .map(containing)
 
 export const listRecipes = (db: Reader, query: ListQuery): RecipeSummary[] => {
   const conditions = [
     visible(query.editor),
     query.copies === false ? sql`not (${isCopy})` : undefined,
-    query.q === undefined || query.q.trim() === '' ? undefined : matching(query.q.trim()),
-    query.category_slug === undefined
-      ? undefined
-      : sql`exists (select 1 from ${recipeCategory} join ${category} on ${category.id} = ${recipeCategory.category_id} where ${recipeCategory.recipe_id} = ${recipe.id} and ${category.slug} = ${query.category_slug})`,
-    query.tag_slug === undefined
-      ? undefined
-      : sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and ${tag.slug} = ${query.tag_slug})`,
+    ...matching(query.q ?? ''),
+    ...(query.category_slugs ?? []).map(
+      (slug) =>
+        sql`exists (select 1 from ${recipeCategory} join ${category} on ${category.id} = ${recipeCategory.category_id} where ${recipeCategory.recipe_id} = ${recipe.id} and ${category.slug} = ${slug})`,
+    ),
+    ...(query.tag_slugs ?? []).map(
+      (slug) =>
+        sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and ${tag.slug} = ${slug})`,
+    ),
   ]
 
   const rows = db

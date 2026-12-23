@@ -50,6 +50,7 @@ interface Head {
   image?: string
   extra?: Html
   front?: boolean
+  canonical?: string
 }
 
 const layout = (context: PageContext, head: Head, body: Html): string => {
@@ -66,7 +67,7 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>${title}</title>
         ${head.description === undefined || head.description === '' ? '' : html`<meta name="description" content="${head.description.slice(0, 300)}" />`}
-        <link rel="canonical" href="${base}${head.path}" />
+        <link rel="canonical" href="${base}${head.canonical ?? head.path}" />
         <meta property="og:title" content="${head.title}" />
         <meta property="og:site_name" content="${site.site_name}" />
         <meta property="og:url" content="${base}${head.path}" />
@@ -92,7 +93,7 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
               height="28"
             /><span class="brand-name">${site.site_name}</span></a
           >
-          <form class="search" action="/search" role="search">
+          <form class="search" action="/" role="search">
             <input
               type="search"
               name="q"
@@ -162,16 +163,108 @@ export interface FrontRow {
   recipes: RecipeSummary[]
 }
 
-const searchForm = (lang: Lang, query = ''): Html =>
-  html`<form class="search wide" action="/search" role="search">
+export interface Filter {
+  q: string
+  categories: string[]
+  tags: string[]
+}
+
+export const isFiltered = ({ q, categories, tags }: Filter): boolean =>
+  q !== '' || categories.length > 0 || tags.length > 0
+
+const filterPath = ({ q, categories, tags }: Filter): string => {
+  const search = new URLSearchParams(q === '' ? {} : { q })
+  for (const slug of categories) search.append('category', slug)
+  for (const slug of tags) search.append('tag', slug)
+
+  return search.size === 0 ? '/' : `/?${search}`
+}
+
+interface Choices {
+  name: string
+  label: string
+  entries: Named[]
+  chosen: string[]
+  available: Set<string> | undefined
+}
+
+const filterChips = ({ name, label, entries, chosen, available }: Choices): Html | '' =>
+  entries.length === 0
+    ? ''
+    : html`<div class="chips" role="group" aria-label="${label}">
+        ${entries.map(({ slug, name: text }) => {
+          const checked = chosen.includes(slug)
+          const dead = !checked && available !== undefined && !available.has(slug)
+
+          return html`<label class="chip ${name}"
+            ><input
+              type="checkbox"
+              name="${name}"
+              value="${slug}"
+              ${checked ? raw('checked') : ''}
+              ${dead ? raw('disabled') : ''}
+            />${text}</label
+          >`
+        })}
+      </div>`
+
+const slugsOf = (found: RecipeSummary[] | null, key: 'categories' | 'tags'): Set<string> | undefined =>
+  found === null ? undefined : new Set(found.flatMap((recipe) => recipe[key].map((entry) => entry.slug)))
+
+const filterForm = (lang: Lang, { filter, found, categories, tags }: FrontContent): Html =>
+  html`<form class="search wide filters" action="/" role="search" autocomplete="off">
     <input
       type="search"
       name="q"
-      value="${query}"
+      value="${filter.q}"
+      maxlength="100"
+      enterkeyhint="search"
       placeholder="${t(lang, 'search_placeholder')}"
       aria-label="${t(lang, 'search')}"
     />
+    ${filterChips({
+      name: 'category',
+      label: t(lang, 'categories'),
+      entries: categories,
+      chosen: filter.categories,
+      available: slugsOf(found, 'categories'),
+    })}
+    ${filterChips({
+      name: 'tag',
+      label: t(lang, 'tags'),
+      entries: tags,
+      chosen: filter.tags,
+      available: slugsOf(found, 'tags'),
+    })}
+    <p class="filter-status" role="status" data-failed="${t(lang, 'filter_failed')}"></p>
   </form>`
+
+const foundSection = (context: PageContext, found: RecipeSummary[]): Html => {
+  const { lang } = context
+  const count = `${found.length} ${t(lang, found.length === 1 ? 'recipe_found' : 'recipes_found')}`
+
+  return html`<section class="row">
+    <div class="row-head">
+      <h2 class="count">${found.length === 0 ? t(lang, 'no_results') : count}</h2>
+      <a class="quiet clear" href="/">${t(lang, 'clear_filter')}</a>
+    </div>
+    <div class="grid">${found.map((recipe) => card(context, recipe))}</div>
+  </section>`
+}
+
+const categoryRow = (context: PageContext, { category, recipes }: FrontRow): Html =>
+  html`<section class="row">
+    <div class="row-head">
+      <h2><a href="/c/${category.slug}">${category.name}</a></h2>
+      <a
+        class="quiet"
+        href="/c/${category.slug}"
+        aria-label="${t(context.lang, 'show_all')}: ${category.name}"
+        >${t(context.lang, 'show_all')}</a
+      >
+    </div>
+    <div class="strip">${recipes.map((recipe) => card(context, recipe))}</div>
+  </section>`
 
 const latestSection = (context: PageContext, latest: RecipeSummary[], showsAll: boolean): Html =>
   showsAll
@@ -191,68 +284,44 @@ export interface FrontContent {
   rows: FrontRow[]
   latest: RecipeSummary[]
   shows_all: boolean
+  categories: Named[]
   tags: Named[]
+  filter: Filter
+  found: RecipeSummary[] | null
 }
 
 export const frontPage = (context: PageContext, content: FrontContent): string => {
   const { lang, site } = context
-  const { rows, latest, shows_all, tags } = content
+  const { rows, latest, shows_all, filter, found } = content
   const empty = latest.length === 0
+  const masthead = [
+    'masthead',
+    ...(context.logo_url === null ? [] : ['with-logo']),
+    ...(isFiltered(filter) ? ['filtered'] : []),
+  ].join(' ')
 
   return layout(
     context,
     {
       title: site.site_name,
       description: markdownText(site.intro),
-      path: '/',
+      path: filterPath(filter),
+      canonical: '/',
       front: true,
       ...(context.logo_url === null ? {} : { image: `${context.base}${context.logo_url}` }),
     },
-    html`<section class="${context.logo_url === null ? 'masthead' : 'masthead with-logo'}">
+    html`<section class="${masthead}">
         <div class="welcome">
           <h1>${empty ? site.site_name : t(lang, 'welcome')}</h1>
           ${site.intro.trim() === '' ? '' : html`<div class="intro prose">${raw(markdownHtml(site.intro))}</div>`}
         </div>
-        ${empty ? html`<p class="empty-note">${t(lang, 'empty_site')}</p>` : searchForm(lang)}
-        ${
-          rows.length === 0
-            ? ''
-            : html`<nav aria-label="${t(lang, 'categories')}">
-                ${chips(
-                  '/c/',
-                  rows.map((row) => row.category),
-                )}
-              </nav>`
-        }
+        ${empty ? html`<p class="empty-note">${t(lang, 'empty_site')}</p>` : filterForm(lang, content)}
       </section>
-      ${empty ? '' : latestSection(context, latest, shows_all)}
-      ${
-        shows_all
-          ? ''
-          : rows.map(
-              (row) =>
-                html`<section class="row">
-                  <div class="row-head">
-                    <h2><a href="/c/${row.category.slug}">${row.category.name}</a></h2>
-                    <a
-                      class="quiet"
-                      href="/c/${row.category.slug}"
-                      aria-label="${t(lang, 'show_all')}: ${row.category.name}"
-                      >${t(lang, 'show_all')}</a
-                    >
-                  </div>
-                  <div class="strip">${row.recipes.map((recipe) => card(context, recipe))}</div>
-                </section>`,
-            )
-      }
-      ${
-        tags.length === 0
-          ? ''
-          : html`<section class="row">
-              <h2>${t(lang, 'tags')}</h2>
-              ${chips('/t/', tags)}
-            </section>`
-      }`,
+      <div id="results">
+        ${found === null ? '' : foundSection(context, found)}
+        ${found !== null || empty ? '' : latestSection(context, latest, shows_all)}
+        ${found !== null || shows_all ? '' : rows.map((row) => categoryRow(context, row))}
+      </div>`,
   )
 }
 
@@ -263,15 +332,13 @@ export const listPage = (
     description,
     path,
     recipes,
-    query,
-  }: { title: string; description?: string; path: string; recipes: RecipeSummary[]; query?: string },
+  }: { title: string; description?: string; path: string; recipes: RecipeSummary[] },
 ): string =>
   layout(
     context,
     { title, path, ...(description === undefined ? {} : { description }) },
     html`<h1>${title}</h1>
       ${description === undefined || description === '' ? '' : html`<section class="intro">${paragraphs(description)}</section>`}
-      ${query === undefined ? '' : searchForm(context.lang, query)}
       ${
         recipes.length === 0
           ? html`<p class="empty-note">${t(context.lang, 'no_results')}</p>`
@@ -591,7 +658,7 @@ export const recipePage = (
               </ul>
             </section>`
       }
-      ${chips('/t/', recipe.tags)}
+      ${chips('/?tag=', recipe.tags)}
     </article>`,
   )
 }
