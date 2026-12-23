@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import {
+  allergenSchema,
   categoryInputSchema,
   categoryPatchSchema,
   changelogSeenSchema,
@@ -18,7 +19,7 @@ import { z } from 'zod'
 import type { Deps } from '../deps.ts'
 import type { Viewer } from '../http.ts'
 
-import { bodyOf, fail, viewerOf } from '../http.ts'
+import { bodyOf, fail, queryTexts, viewerOf } from '../http.ts'
 import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } from '../services/accounts.ts'
 import { getChangelog, markChangelogSeen } from '../services/changelog.ts'
 import { listFoods, updateFood } from '../services/foods.ts'
@@ -51,9 +52,10 @@ import {
 } from '../services/site.ts'
 
 interface ListQuerystring {
-  q?: string
-  category?: string
-  tag?: string
+  q?: unknown
+  category?: unknown
+  tag?: unknown
+  free_from?: unknown
   limit?: string
   offset?: string
 }
@@ -81,15 +83,18 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     return viewer
   }
 
-  app.get<{ Querystring: ListQuerystring }>('/api/recipes', (request) => {
+  app.get<{ Querystring: ListQuerystring }>('/api/recipes', (request, reply) => {
     const { q, category, tag, limit, offset } = request.query
+    const free_from = z.array(allergenSchema).safeParse(queryTexts(request.query.free_from))
+    if (!free_from.success) return fail(reply, 400, 'invalid')
 
     return {
       recipes: listRecipes(db, {
         editor: viewerOf(request, deps) !== undefined,
-        ...(q === undefined ? {} : { q }),
-        ...(category === undefined ? {} : { category_slug: category }),
-        ...(tag === undefined ? {} : { tag_slug: tag }),
+        q: queryTexts(q).join(' '),
+        category_slugs: queryTexts(category),
+        tag_slugs: queryTexts(tag),
+        free_from: free_from.data,
         ...(limit === undefined ? {} : { limit: Number(limit) || 200 }),
         ...(offset === undefined ? {} : { offset: Number(offset) || 0 }),
       }),

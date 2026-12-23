@@ -2,12 +2,21 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
-    id: 25,
+    id: 26,
     date: '2026-12-23',
     title: { sv: 'Allergener från ingredienserna', en: 'Allergens from the ingredients' },
     text: {
-      sv: 'Varje recept visar nu vilka allergener det innehåller och vilka ingredienser de kommer från. Glutenfritt, mjölkproteinfritt, äggfritt och nötfritt visas av sig självt, men först när alla ingredienser är kontrollerade. Under Ingredienser, som tidigare hette Mått, kan du ange vad en ingrediens innehåller.',
-      en: 'Every recipe now shows which allergens it contains and which ingredients they come from. Gluten-free, milk protein-free, egg-free and nut-free are shown by themselves, but only once all ingredients have been checked. Under Ingredients, formerly Measures, you can say what an ingredient contains.',
+      sv: 'Varje recept visar nu vilka allergener det innehåller och vilka ingredienser de kommer från. Glutenfritt, mjölkproteinfritt, äggfritt och nötfritt visas av sig självt, men först när alla ingredienser är kontrollerade, och går att filtrera på på startsidan. Under Ingredienser, som tidigare hette Mått, kan du ange vad en ingrediens innehåller.',
+      en: 'Every recipe now shows which allergens it contains and which ingredients they come from. Gluten-free, milk protein-free, egg-free and nut-free are shown by themselves, but only once all ingredients have been checked, and can be used as filters on the front page. Under Ingredients, formerly Measures, you can say what an ingredient contains.',
+    },
+  },
+  {
+    id: 25,
+    date: '2026-12-23',
+    title: { sv: 'Hitta recept direkt på startsidan', en: 'Find recipes right on the front page' },
+    text: {
+      sv: 'Startsidan visar nu träffarna medan du skriver i sökfältet. Under det finns kategorier och taggar, till exempel glutenfritt, som du kan trycka på och kombinera för att begränsa urvalet.',
+      en: 'The front page now shows matches while you type in the search field. Below it are categories and tags, such as gluten-free, that you can press and combine to narrow the selection.',
     },
   },
   {

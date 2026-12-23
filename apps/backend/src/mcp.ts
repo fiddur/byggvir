@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import {
+  allergenSchema,
   categoryInputSchema,
   changelogSeenSchema,
   foodPatchSchema,
@@ -75,26 +76,39 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'search_recipes',
     {
       description:
-        'List recipes, newest first, optionally filtered by free text, category slug or tag slug. Without a token only public recipes are returned. The same as GET /api/recipes.',
+        'List recipes, newest first, optionally filtered by free text, category slugs and tag slugs. A recipe must match every word and every slug given. Without a token only public recipes are returned. The same as GET /api/recipes.',
       inputSchema: {
         q: z
           .string()
           .max(100)
           .optional()
-          .describe('Words to look for in title, description, ingredients and tags'),
-        category: z.string().optional().describe('Category slug'),
-        tag: z.string().optional().describe('Tag slug'),
+          .describe('Words to look for in title, description, ingredients, tags and categories'),
+        category: z
+          .union([z.string(), z.array(z.string()).max(20)])
+          .optional()
+          .describe('Category slug, or several'),
+        tag: z
+          .union([z.string(), z.array(z.string()).max(20)])
+          .optional()
+          .describe('Tag slug, or several'),
+        free_from: z
+          .array(allergenSchema)
+          .optional()
+          .describe(
+            'Only recipes where every ingredient has been assessed and none contains these allergens. Use this for allergies, not tags',
+          ),
         limit: z.number().int().min(1).max(500).optional(),
       },
       annotations: reading,
     },
-    ({ q, category, tag, limit }) =>
+    ({ q, category, tag, free_from, limit }) =>
       answer(
         listRecipes(db, {
           editor,
           ...(q === undefined ? {} : { q }),
-          ...(category === undefined ? {} : { category_slug: category }),
-          ...(tag === undefined ? {} : { tag_slug: tag }),
+          category_slugs: [category ?? []].flat(),
+          tag_slugs: [tag ?? []].flat(),
+          free_from: free_from ?? [],
           ...(limit === undefined ? {} : { limit }),
         }).map(linked),
       ),

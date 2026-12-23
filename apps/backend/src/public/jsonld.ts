@@ -1,6 +1,6 @@
 import type { Recipe } from '@byggvir/shared'
 
-import { formatQuantity } from '@byggvir/shared'
+import { allergenClaim, formatQuantity } from '@byggvir/shared'
 
 const duration = (minutes: number | null): string | undefined =>
   minutes === null ? undefined : `PT${minutes}M`
@@ -34,6 +34,7 @@ export const recipeJsonLd = (
   lang: string,
 ): Record<string, unknown> => {
   const url = `${base}/r/${recipe.slug}`
+  const tags = recipe.tags.filter((entry) => allergenClaim(entry.name) === undefined)
   const entries = {
     '@context': 'https://schema.org',
     '@type': 'Recipe',
@@ -55,7 +56,7 @@ export const recipeJsonLd = (
     totalTime: duration(total(recipe)),
     suitableForDiet: recipe.free_from.includes('gluten') ? 'https://schema.org/GlutenFreeDiet' : undefined,
     recipeCategory: recipe.categories.length === 0 ? undefined : recipe.categories.map((entry) => entry.name),
-    keywords: recipe.tags.length === 0 ? undefined : recipe.tags.map((entry) => entry.name).join(', '),
+    keywords: tags.length === 0 ? undefined : tags.map((entry) => entry.name).join(', '),
     recipeIngredient: recipe.ingredients.filter((row) => !row.is_header).map(ingredientLine),
     recipeInstructions: recipe.steps.map((row, index) => ({
       '@type': 'HowToStep',

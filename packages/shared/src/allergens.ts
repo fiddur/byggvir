@@ -78,4 +78,18 @@ const claims = new Map(
   ),
 )
 
+export const typedClaims = (typed: string): Allergen[] => {
+  const word = foldText(typed)
+
+  return allergenIds.filter(
+    (id) =>
+      claims.get(word) === id ||
+      [sv, en].some((held) => {
+        const claim = foldText(held[id][1])
+
+        return claim.startsWith(word) && word.length > claim.replace(/(?:fritt|-free)$/, '').length
+      }),
+  )
+}
+
 export const allergenClaim = (tagName: string): Allergen | undefined => claims.get(foldText(tagName))

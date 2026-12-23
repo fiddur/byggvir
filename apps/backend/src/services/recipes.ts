@@ -2,8 +2,15 @@ import type { Allergen, Ingredient, Named, Recipe, RecipeRef, RecipeSummary, Ste
 import type { IngredientInput, RecipeData, RecipePatch, StepInput } from '@byggvir/shared/schemas'
 import type { SQL } from 'drizzle-orm'
 
-import { allergenIds, foldText, parseIngredientLine, slugify } from '@byggvir/shared'
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import {
+  allergenClaim,
+  allergenIds,
+  foldText,
+  parseIngredientLine,
+  slugify,
+  typedClaims,
+} from '@byggvir/shared'
+import { and, asc, desc, eq, inArray, isNull, ne, notInArray, or, sql } from 'drizzle-orm'
 
 import type { Database, Transaction } from '../db/client.ts'
 import type { Assessment } from './allergens.ts'
@@ -34,8 +41,9 @@ export interface ListQuery {
   copies?: boolean
   editor: boolean
   q?: string
-  category_slug?: string
-  tag_slug?: string
+  category_slugs?: string[]
+  tag_slugs?: string[]
+  free_from?: Allergen[]
   limit?: number
   offset?: number
 }
@@ -182,40 +190,79 @@ const recipeAllergens = (held: Map<string, AllergenRow[]>, id: string) => {
 
 const isCopy = sql`(coalesce(${recipe.source_url}, '') <> '' or coalesce(${recipe.source_name}, '') <> '') and coalesce(${recipe.source_relation}, 'copy') = 'copy'`
 
-const matching = (q: string): SQL | undefined => {
-  const like = `%${foldText(q).replaceAll(/[%_]/g, '')}%`
+const claimTags = (db: Reader): string[] =>
+  db
+    .select({ id: tag.id, name: tag.name })
+    .from(tag)
+    .all()
+    .filter((row) => allergenClaim(row.name) !== undefined)
+    .map((row) => row.id)
+
+const idsFreeFrom = (db: Reader, typed: Allergen[]): string[] => {
+  const ids = db
+    .select({ id: recipe.id })
+    .from(recipe)
+    .where(isNull(recipe.deleted_at))
+    .all()
+    .map((row) => row.id)
+  const held = allergenRows(db, ids)
+
+  return ids.filter((id) => {
+    const { free_from } = recipeAllergens(held, id)
+
+    return typed.some((entry) => free_from.includes(entry))
+  })
+}
+
+const containing = (db: Reader, word: string): SQL | undefined => {
+  const typed = typedClaims(word)
+  const like = `%${foldText(word).replaceAll(/[%_]/g, '')}%`
 
   return or(
     sql`fold(${recipe.title}) like ${like}`,
     sql`fold(${recipe.description}) like ${like}`,
     sql`exists (select 1 from ${ingredient} where ${ingredient.recipe_id} = ${recipe.id} and fold(${ingredient.original_text}) like ${like})`,
-    sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and fold(${tag.name}) like ${like})`,
+    sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and ${notInArray(tag.id, claimTags(db))} and fold(${tag.name}) like ${like})`,
+    sql`exists (select 1 from ${recipeCategory} join ${category} on ${category.id} = ${recipeCategory.category_id} where ${recipeCategory.recipe_id} = ${recipe.id} and fold(${category.name}) like ${like})`,
+    typed.length === 0 ? undefined : inArray(recipe.id, idsFreeFrom(db, typed)),
   )
 }
+
+const matching = (db: Reader, q: string): (SQL | undefined)[] =>
+  q
+    .split(/\s+/)
+    .filter((word) => word !== '')
+    .map((word) => containing(db, word))
 
 export const listRecipes = (db: Reader, query: ListQuery): RecipeSummary[] => {
   const conditions = [
     visible(query.editor),
     query.copies === false ? sql`not (${isCopy})` : undefined,
-    query.q === undefined || query.q.trim() === '' ? undefined : matching(query.q.trim()),
-    query.category_slug === undefined
-      ? undefined
-      : sql`exists (select 1 from ${recipeCategory} join ${category} on ${category.id} = ${recipeCategory.category_id} where ${recipeCategory.recipe_id} = ${recipe.id} and ${category.slug} = ${query.category_slug})`,
-    query.tag_slug === undefined
-      ? undefined
-      : sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and ${tag.slug} = ${query.tag_slug})`,
+    ...matching(db, query.q ?? ''),
+    ...(query.category_slugs ?? []).map(
+      (slug) =>
+        sql`exists (select 1 from ${recipeCategory} join ${category} on ${category.id} = ${recipeCategory.category_id} where ${recipeCategory.recipe_id} = ${recipe.id} and ${category.slug} = ${slug})`,
+    ),
+    ...(query.tag_slugs ?? []).map(
+      (slug) =>
+        sql`exists (select 1 from ${recipeTag} join ${tag} on ${tag.id} = ${recipeTag.tag_id} where ${recipeTag.recipe_id} = ${recipe.id} and ${tag.slug} = ${slug})`,
+    ),
   ]
 
-  const rows = db
+  const free_from = query.free_from ?? []
+  const limit = Math.min(query.limit ?? 200, 500)
+  const offset = query.offset ?? 0
+  const matches = db
     .select()
     .from(recipe)
     .where(and(...conditions))
     .orderBy(desc(recipe.created_at), asc(recipe.id))
-    .limit(Math.min(query.limit ?? 200, 500))
-    .offset(query.offset ?? 0)
-    .all()
 
-  return summaries(db, rows)
+  if (free_from.length === 0) return summaries(db, matches.limit(limit).offset(offset).all())
+
+  return summaries(db, matches.all())
+    .filter((entry) => free_from.every((id) => entry.free_from.includes(id)))
+    .slice(offset, offset + limit)
 }
 
 const refs = (db: Reader, condition: SQL | undefined): RecipeRef[] =>
