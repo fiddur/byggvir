@@ -7,7 +7,12 @@ export const shrunk = async (file: File): Promise<Blob> => {
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(bitmap.width * ratio)
     canvas.height = Math.round(bitmap.height * ratio)
-    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const drawing = canvas.getContext('2d')
+    if (drawing !== null) {
+      drawing.fillStyle = '#ffffff'
+      drawing.fillRect(0, 0, canvas.width, canvas.height)
+      drawing.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    }
     bitmap.close()
 
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9))

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'preact/hooks'
 import type { Shared } from '../main.tsx'
 
 import { api } from '../api.ts'
+import { MarkdownField } from '../markdown-field.tsx'
 import { addPasskey } from '../passkey.ts'
 import { errorText } from '../strings.ts'
 import { GooglePanel } from './google.tsx'
@@ -22,9 +23,10 @@ export const Settings = ({ me, say, reload }: Shared) => {
   const admin = me.account?.role === 'admin'
 
   const load = async () => {
-    setSite(
-      await api.get<SiteSettings & { logo_url: string | null; icon_url: string | null }>('/api/settings'),
-    )
+    const { logo_url, icon_url, ...stored } = await api.get<
+      SiteSettings & { logo_url: string | null; icon_url: string | null }
+    >('/api/settings')
+    setSite((edited) => ({ ...stored, ...edited, logo_url, icon_url }))
     setHeld(await api.get<Credentials>('/api/credentials'))
   }
 
@@ -67,16 +69,15 @@ export const Settings = ({ me, say, reload }: Shared) => {
               }}
             />
           </label>
-          <label>
-            {say('intro')}
-            <textarea
-              value={site.intro}
-              onInput={(event) => {
-                setSaved(false)
-                setSite({ ...site, intro: event.currentTarget.value })
-              }}
-            />
-          </label>
+          <MarkdownField
+            label={say('intro')}
+            say={say}
+            value={site.intro}
+            change={(intro) => {
+              setSaved(false)
+              setSite((edited) => (edited === undefined ? edited : { ...edited, intro }))
+            }}
+          />
           <label>
             {say('default_lang')}
             <select

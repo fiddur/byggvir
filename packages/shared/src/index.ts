@@ -1,4 +1,5 @@
 export * from './i18n.ts'
+export * from './markdown-syntax.ts'
 export * from './measures.ts'
 export * from './overview.ts'
 export * from './servings.ts'

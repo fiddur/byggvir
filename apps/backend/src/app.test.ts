@@ -6,6 +6,7 @@ import { account } from './db/schema.ts'
 import { createApiToken } from './services/accounts.ts'
 import { createRecipe, updateRecipe } from './services/recipes.ts'
 import { shareUrl } from './services/share.ts'
+import { setSettings } from './services/site.ts'
 import { testDeps } from './testing/harness.ts'
 
 const seeded = () => {
@@ -185,6 +186,18 @@ describe('app', () => {
     const moved = await seeded().inject({ url: '//example.org/?lang=en' })
 
     expect(moved.headers.location).toBe('/example.org/')
+  })
+
+  it('renders the introduction on the front page as markdown', async () => {
+    const deps = testDeps()
+    setSettings(deps.db, { intro: '# Hej\n\nEn **god** kaka <script>x</script>\n\n![Bröd](/img/a.jpg)' })
+    const { body } = await buildApp(deps).inject({ url: '/' })
+
+    expect(body).toContain('<h2>Hej</h2>')
+    expect(body).toContain('<strong>god</strong>')
+    expect(body).toContain('<img src="/img/a.jpg" alt="Bröd" loading="lazy">')
+    expect(body).not.toContain('<script>x')
+    expect(body).toContain('name="description" content="Hej En god kaka')
   })
 
   it('repeats recipes per category only when the front page cannot hold them all', async () => {
