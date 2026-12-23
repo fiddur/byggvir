@@ -1,0 +1,1 @@
+ALTER TABLE `recipe` ADD `source_relation` text;

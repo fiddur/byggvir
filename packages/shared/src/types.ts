@@ -67,6 +67,8 @@ export interface RecipeSummary extends RecipeRef {
   updated_at: string
 }
 
+export type SourceRelation = 'copy' | 'adapted'
+
 export interface Recipe extends RecipeSummary {
   servings: number | null
   servings_text: string | null
@@ -74,6 +76,7 @@ export interface Recipe extends RecipeSummary {
   cook_minutes: number | null
   source_url: string | null
   source_name: string | null
+  source_relation: SourceRelation | null
   ingredients: Ingredient[]
   steps: Step[]
   base: RecipeRef | null

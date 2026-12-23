@@ -157,6 +157,7 @@ export const recipe = sqliteTable(
     cook_minutes: integer('cook_minutes'),
     source_url: text('source_url'),
     source_name: text('source_name'),
+    source_relation: text('source_relation', { enum: ['copy', 'adapted'] }),
     is_public: integer('is_public', { mode: 'boolean' }).notNull().default(false),
     is_draft: integer('is_draft', { mode: 'boolean' }).notNull().default(false),
     variant_of: text('variant_of').references((): AnySQLiteColumn => recipe.id, { onDelete: 'set null' }),

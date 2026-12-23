@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 23,
+    date: '2026-12-23',
+    title: { sv: 'Kopia eller ändrat recept', en: 'Copied or altered recipe' },
+    text: {
+      sv: 'När ett recept har en källa kan du nu ange om det är en kopia eller ursprungligen därifrån men ändrat. Det syns under receptets namn. Sökmotorer ombeds att inte ta med kopior, så att de som söker hittar till källan. Recept som redan har en källa räknas som kopior tills du ändrar det.',
+      en: 'When a recipe has a source you can now say whether it is a copy, or originally from there but altered. It shows below the name of the recipe. Search engines are asked to leave copies out, so that people who search find the source. Recipes that already have a source count as copies until you change it.',
+    },
+  },
+  {
     id: 22,
     date: '2026-12-23',
     title: {

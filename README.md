@@ -41,6 +41,11 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Import from a web address: the server fetches the page itself, reads the recipe from the page's
   structured data when there is any, and always saves a draft together with a copy of the page text, so the
   recipe survives if the source goes away. The source is credited and linked.
+- A recipe with a source is either a copy or an adaptation of it (`source_relation`: `copy` or `adapted`), and
+  says so below its title. Public copies carry `noindex`, as a page tag and as a header, and are left out of the
+  sitemap, so that search engines lead to the source. A canonical link to another site is not used: Google advises
+  against it for copies and recommends `noindex`. In the structured data both name the source in `isBasedOn`, and a
+  copy also in `sameAs`. A recipe with a source counts as a copy until told otherwise. A new variation counts as adapted.
 - Sign in with a passkey or with Google. There are no passwords. New people are let in with invite links,
   which work for several people unless you limit them to one.
 - An administrator turns on Google sign-in under Settings, which shows the redirect address to register and

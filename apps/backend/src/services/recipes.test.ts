@@ -107,6 +107,20 @@ describe('recipes', () => {
     ])
   })
 
+  it('counts a recipe with a source as a copy until told otherwise, and a variation of it as adapted', () => {
+    const deps = testDeps()
+    const made = createRecipe(deps, bread({ source_name: 'Brödboken' }), null)
+    const patch = (fields: object) =>
+      updateRecipe(deps, made.id, recipePatchSchema.parse(fields))?.source_relation
+
+    expect(made.source_relation).toBe('copy')
+    expect(createVariation(deps, made.id, 'Variant', person(deps, 'a1'))?.source_relation).toBe('adapted')
+    expect(patch({ source_relation: 'adapted' })).toBe('adapted')
+    expect(patch({ title: 'Bröd' })).toBe('adapted')
+    expect(patch({ source_name: null })).toBeNull()
+    expect(createRecipe(deps, bread(), null).source_relation).toBeNull()
+  })
+
   it('keeps the pictures of a step until they are taken away, and copies them to a variation', () => {
     const deps = testDeps()
     const picture = (id: string) =>
