@@ -26,6 +26,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/app') || url.pathname === '/mcp') return
 
+  if (url.pathname.startsWith('/upload')) return
+
   if (url.pathname.startsWith('/img/') || url.pathname.startsWith('/assets/')) {
     event.respondWith(
       caches.match(request).then((hit) => hit ?? fetch(request).then((response) => keep(request, response))),

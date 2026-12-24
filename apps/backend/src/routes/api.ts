@@ -8,6 +8,7 @@ import {
   foodInputSchema,
   foodPatchSchema,
   googleSettingsSchema,
+  imageUploadInputSchema,
   importUrlSchema,
   ingredientCheckSchema,
   inviteInputSchema,
@@ -26,6 +27,7 @@ import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } 
 import { getChangelog, markChangelogSeen } from '../services/changelog.ts'
 import { addFood, checkIngredients, listFoods, updateFood } from '../services/foods.ts'
 import { getGoogleSettings, removeGoogleSettings, setGoogleSettings } from '../services/google.ts'
+import { createImageUpload, getImageUpload } from '../services/image-uploads.ts'
 import { removeIcon, removeLogo, storeIcon, storeImage, storeLogo } from '../services/images.ts'
 import { importFromUrl } from '../services/import-url.ts'
 import {
@@ -195,6 +197,25 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     const image_id = await storeImage(deps, await file.toBuffer(), viewer.account.id)
 
     return image_id === undefined ? fail(reply, 415, 'image_unreadable') : reply.code(201).send({ image_id })
+  })
+
+  app.post('/api/image-uploads', (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    const body = bodyOf(imageUploadInputSchema, request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    const made = createImageUpload(deps, body, viewer.account.id)
+
+    return made === undefined ? fail(reply, 404, 'not_found') : reply.code(201).send(made)
+  })
+
+  app.get<Id>('/api/image-uploads/:id', (request, reply) => {
+    const viewer = editor(request, reply)
+    if (viewer === undefined) return reply
+
+    return getImageUpload(deps, request.params.id, viewer.account.id) ?? fail(reply, 404, 'not_found')
   })
 
   app.post('/api/import/url', async (request, reply) => {

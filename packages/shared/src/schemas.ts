@@ -235,6 +235,10 @@ export const googleSettingsSchema = z.object({
 
 export const tokenInputSchema = z.object({ name: z.string().trim().min(1).max(100) })
 
+export const imageUploadInputSchema = z.object({
+  recipe_id: z.string().optional().describe('Makes the uploaded picture the main picture of this recipe'),
+})
+
 export const importUrlSchema = z.object({ url: z.url().max(2000) })
 
 export type FoodPatch = z.output<typeof foodPatchSchema>
