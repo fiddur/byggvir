@@ -167,6 +167,20 @@ export interface DeviceLink {
   expires_at: string
 }
 
+export interface ImageUploadLink {
+  upload_id: string
+  url: string
+  expires_at: string
+}
+
+export interface ImageUpload {
+  upload_id: string
+  status: 'waiting' | 'done' | 'expired'
+  image_id: string | null
+  recipe_id: string | null
+  expires_at: string
+}
+
 export interface DeviceLinkInfo {
   name: string
   already_signed_in: boolean

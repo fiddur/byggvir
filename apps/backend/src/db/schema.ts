@@ -147,6 +147,18 @@ export const image = sqliteTable('image', {
   created_at: text('created_at').notNull(),
 })
 
+export const imageUpload = sqliteTable('image_upload', {
+  id: text('id').primaryKey(),
+  token_hash: text('token_hash').notNull().unique(),
+  account_id: text('account_id')
+    .notNull()
+    .references(() => account.id, { onDelete: 'cascade' }),
+  recipe_id: text('recipe_id').references((): AnySQLiteColumn => recipe.id, { onDelete: 'cascade' }),
+  expires_at: text('expires_at').notNull(),
+  claimed_at: text('claimed_at'),
+  image_id: text('image_id').references(() => image.id, { onDelete: 'set null' }),
+})
+
 export const recipe = sqliteTable(
   'recipe',
   {

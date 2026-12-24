@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 35,
+    date: '2026-12-24',
+    title: {
+      sv: 'Ladda upp egna bilder via din assistent',
+      en: 'Upload your own pictures through your assistant',
+    },
+    text: {
+      sv: 'Din AI-assistent kan nu ge dig en länk där du laddar upp en bild från telefonen eller datorn, till exempel ett foto av brödet du bakat. Tidigare kunde den bara hämta bilder som redan fanns på webben. Länken fungerar en gång och gäller i en timme.',
+      en: 'Your AI assistant can now give you a link where you upload a picture from your phone or computer, such as a photo of the bread you baked. Before, it could only fetch pictures that were already on the web. The link works once and lasts for an hour.',
+    },
+  },
+  {
     id: 34,
     date: '2026-12-23',
     title: { sv: 'Bråk som 1/2 läses rätt', en: 'Fractions like 1/2 are read correctly' },

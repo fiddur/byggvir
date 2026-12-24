@@ -6,6 +6,7 @@ import {
   changelogSeenSchema,
   foodInputSchema,
   foodPatchSchema,
+  imageUploadInputSchema,
   ingredientCheckSchema,
   recipeInputSchema,
   recipePatchSchema,
@@ -20,6 +21,7 @@ import type { Viewer } from './http.ts'
 import { viewerOf } from './http.ts'
 import { getChangelog, markChangelogSeen } from './services/changelog.ts'
 import { addFood, checkIngredients, listFoods, updateFood } from './services/foods.ts'
+import { createImageUpload, getImageUpload } from './services/image-uploads.ts'
 import { storeImage } from './services/images.ts'
 import { importFromUrl, publicUrl } from './services/import-url.ts'
 import {
@@ -307,7 +309,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'set_recipe_image_from_url',
     {
       description:
-        'Fetch a picture from a URL, store a JPEG copy without location data, and make it the picture of a recipe.',
+        'Fetch a picture from a URL, store a JPEG copy without location data, and make it the picture of a recipe. For a picture that is not on the web, use create_image_upload.',
       inputSchema: { id: z.string(), url: z.url() },
       annotations: { ...writing, idempotentHint: true, openWorldHint: true },
     },
@@ -325,7 +327,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'store_image_from_url',
     {
       description:
-        'Fetch a picture from a URL and store a JPEG copy without location data, without showing it anywhere yet. Give the image_id that comes back in image_ids of a step in create_recipe or update_recipe to show it with that step. The same as POST /api/images, which takes a file.',
+        'Fetch a picture from a URL and store a JPEG copy without location data, without showing it anywhere yet. Give the image_id that comes back in image_ids of a step in create_recipe or update_recipe to show it with that step. For a picture that is not on the web, use create_image_upload. The same as POST /api/images, which takes a file.',
       inputSchema: { url: z.url() },
       annotations: { ...writing, openWorldHint: true },
     },
@@ -335,6 +337,40 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
       const stored = await storeFromUrl(url, viewer.account.id)
 
       return 'refusal' in stored ? refuse(stored.refusal) : answer(stored)
+    },
+  )
+
+  server.registerTool(
+    'create_image_upload',
+    {
+      description:
+        'Make a link for uploading one picture that is not on the web, such as a photo on a phone or a file you have. It works once, within an hour, and needs no sign-in. If you have the file and can reach the network, send it yourself: curl -T photo.jpg "<url>" answers with the image_id. Otherwise give the link to the person: it opens a page where they choose the picture; when they say it is done, get_image_upload gives the image_id. With recipe_id the picture becomes the main picture of that recipe at once. Without it, give the image_id in image_ids of a step in create_recipe or update_recipe. Make one link per picture. Never send the picture as text through a tool. The same as POST /api/image-uploads.',
+      inputSchema: imageUploadInputSchema.shape,
+      annotations: writing,
+    },
+    (input) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      const made = createImageUpload(deps, input, viewer.account.id)
+
+      return made === undefined ? refuse('No such recipe.') : answer(made)
+    },
+  )
+
+  server.registerTool(
+    'get_image_upload',
+    {
+      description:
+        'Whether a picture has arrived through a link from create_image_upload: status is waiting, done or expired, and image_id is set when done. Only your own links. The same as GET /api/image-uploads/:id.',
+      inputSchema: { upload_id: z.string() },
+      annotations: reading,
+    },
+    ({ upload_id }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      const found = getImageUpload(deps, upload_id, viewer.account.id)
+
+      return found === undefined ? refuse('No such upload link.') : answer(found)
     },
   )
 

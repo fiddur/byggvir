@@ -295,7 +295,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     reply
       .type('text/plain')
       .send(
-        `User-agent: *\nDisallow: /app/\nDisallow: /api/auth/\nSitemap: ${config.public_url}/sitemap.xml\n`,
+        `User-agent: *\nDisallow: /app/\nDisallow: /api/auth/\nDisallow: /upload/\nSitemap: ${config.public_url}/sitemap.xml\n`,
       ),
   )
 

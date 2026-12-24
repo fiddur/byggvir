@@ -6,6 +6,7 @@ import type { Deps } from '../deps.ts'
 import type { Asked } from '../services/oauth.ts'
 
 import { viewerOf } from '../http.ts'
+import { cardPage, guarded } from '../public/card-page.ts'
 import { html } from '../public/html.ts'
 import {
   checkRequest,
@@ -51,47 +52,6 @@ const texts = {
 }
 
 type Lang = keyof typeof texts
-
-const style = `
-  main.consent { max-width: 30rem; margin: 3rem auto; padding: 0 1.25rem; }
-  .consent .card { border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; background: var(--surface); }
-  .consent h1 { font-size: 1.4rem; margin: 0 0 1rem; }
-  .consent .who { color: var(--quiet); }
-  .consent .actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
-  .consent button { font: inherit; padding: 0.6rem 1.4rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: inherit; cursor: pointer; }
-  .consent button.allow { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .consent code { word-break: break-all; }
-`
-
-const page = (lang: Lang, siteName: string, title: string, body: ReturnType<typeof html>): string =>
-  html`<!doctype html>
-    <html lang="${lang}">
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="robots" content="noindex" />
-        <meta name="color-scheme" content="light dark" />
-        <title>${title} · ${siteName}</title>
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="stylesheet" href="/site.css" />
-        <style>
-          ${style}
-        </style>
-      </head>
-      <body>
-        <header class="top">
-          <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28" />${siteName}</a>
-        </header>
-        <main class="consent"><div class="card">${body}</div></main>
-      </body>
-    </html>`.html
-
-const guarded = (reply: FastifyReply): FastifyReply =>
-  reply
-    .type('text/html; charset=utf-8')
-    .header('cache-control', 'no-store')
-    .header('x-frame-options', 'DENY')
-    .header('content-security-policy', "frame-ancestors 'none'")
 
 const open = (reply: FastifyReply): FastifyReply =>
   reply.header('access-control-allow-origin', '*').header('cache-control', 'no-store')
@@ -160,7 +120,7 @@ export const registerOauthRoutes = (app: FastifyInstance, deps: Deps): void => {
       return guarded(reply)
         .code(400)
         .send(
-          page(
+          cardPage(
             lang,
             site.site_name,
             say.failed,
@@ -188,7 +148,7 @@ export const registerOauthRoutes = (app: FastifyInstance, deps: Deps): void => {
         <button type="submit" name="decision" value="deny">${say.deny}</button>
       </form>`
 
-    return guarded(reply).send(page(lang, site.site_name, say.title, body))
+    return guarded(reply).send(cardPage(lang, site.site_name, say.title, body))
   })
 
   app.post('/oauth/authorize', (request, reply) => {
@@ -205,7 +165,7 @@ export const registerOauthRoutes = (app: FastifyInstance, deps: Deps): void => {
       return guarded(reply)
         .code(400)
         .send(
-          page(
+          cardPage(
             lang,
             getSettings(db).site_name,
             say.failed,

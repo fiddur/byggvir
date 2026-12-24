@@ -12,6 +12,7 @@ import { registerApiRoutes } from './routes/api.ts'
 import { registerAuthRoutes } from './routes/auth.ts'
 import { registerOauthRoutes } from './routes/oauth.ts'
 import { registerPublicRoutes } from './routes/public.ts'
+import { registerUploadRoutes } from './routes/uploads.ts'
 
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
@@ -37,6 +38,7 @@ export const buildApp = (deps: Deps, { logger = false }: { logger?: boolean } = 
     if (
       UNSAFE.has(request.method) &&
       !TOKEN_ONLY.has(request.url.split('?')[0] ?? '') &&
+      !request.url.startsWith('/upload/') &&
       cookieAuthed &&
       !sameOrigin(request, deps)
     ) {
@@ -72,6 +74,7 @@ export const buildApp = (deps: Deps, { logger = false }: { logger?: boolean } = 
   registerOauthRoutes(app, deps)
   registerApiRoutes(app, deps)
   registerMcp(app, deps)
+  registerUploadRoutes(app, deps)
   registerPublicRoutes(app, deps)
 
   const dist = deps.config.web_dist
