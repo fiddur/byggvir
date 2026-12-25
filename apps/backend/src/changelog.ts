@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 40,
+    date: '2026-12-25',
+    title: { sv: 'E-postadressen skyddas mot spam', en: 'The email address is kept from spam' },
+    text: {
+      sv: 'Kontaktadressen på sidorna om integritet och villkor visas först när en besökare klickar på den, så att spamrobotar inte kan läsa den på sidan. Tekniska frågor hänvisas till GitHub.',
+      en: 'The contact address on the privacy and terms pages shows only when a visitor clicks for it, so that spam bots cannot read it on the page. Technical questions are pointed to GitHub.',
+    },
+  },
+  {
     id: 39,
     date: '2026-12-25',
     title: { sv: 'Välj vilka språk sajten använder', en: 'Choose which languages the site uses' },

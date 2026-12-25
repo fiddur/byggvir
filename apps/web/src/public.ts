@@ -166,6 +166,20 @@ const share = (link: HTMLAnchorElement): void => {
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>('a.share')) share(link)
 
+for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-contact]')) {
+  button.addEventListener('click', () => {
+    const address = atob(button.dataset.contact ?? '')
+      .split('')
+      .toReversed()
+      .join('')
+    const link = document.createElement('a')
+    link.href = `mailto:${address}`
+    link.textContent = address
+    button.replaceWith(link)
+    link.focus()
+  })
+}
+
 const shrinkOnScroll = (header: HTMLElement): void => {
   const logo = header.querySelector<HTMLElement>('.logo')
   const search = document.querySelector<HTMLElement>('.masthead .search')

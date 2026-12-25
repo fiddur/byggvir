@@ -288,11 +288,16 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
 
   app.get('/api/tags', (request) => ({ tags: listTags(db, viewerOf(request, deps) !== undefined) }))
 
-  app.get('/api/settings', () => ({
-    ...getSettings(db),
-    logo_url: logoUrl(db),
-    icon_url: iconVersion(db) === null ? null : `/icon-192.png?v=${iconVersion(db)}`,
-  }))
+  app.get('/api/settings', (request) => {
+    const { contact_email, ...site } = getSettings(db)
+
+    return {
+      ...site,
+      ...(viewerOf(request, deps)?.account.role === 'admin' ? { contact_email } : {}),
+      logo_url: logoUrl(db),
+      icon_url: iconVersion(db) === null ? null : `/icon-192.png?v=${iconVersion(db)}`,
+    }
+  })
 
   const adminSession = (request: FastifyRequest, reply: FastifyReply): Viewer | undefined => {
     const viewer = admin(request, reply)

@@ -318,7 +318,14 @@ describe('app', () => {
     setGoogleSettings(deps, { client_id: '1-a.apps.googleusercontent.com', client_secret: 'secret' })
     const full = await read('/privacy')
     expect(full).toContain('The site is run by Ada &lt;b&gt;.')
-    expect(full).toContain('<a href="mailto:ada@example.org">')
+    const settings = await app.inject('/api/settings')
+    for (const answer of [full, await read('/terms'), settings.body]) {
+      expect(answer).not.toContain('ada@example.org')
+      expect(answer).not.toContain('mailto:')
+    }
+    expect(full).toContain('show the email address')
+    expect(full).toMatch(/<a href="[^"]+\/issues">GitHub<\/a>/)
+    expect(settings.json()).not.toHaveProperty('contact_email')
     expect(full).toContain('When you sign in with Google')
     expect(full).toContain('comments.example.org')
   })

@@ -783,10 +783,23 @@ try {
   await page.getByLabel('Namn', { exact: true }).fill('Ada Lovelace')
   await page.getByRole('button', { name: 'Spara', exact: true }).first().click()
   await page.getByText('Sparat', { exact: true }).waitFor()
+  await page.reload()
+  await page.getByLabel('E-postadress för frågor').waitFor()
+  expect(
+    (await page.getByLabel('E-postadress för frågor').inputValue()) === 'ada@example.org',
+    'an administrator still sees the saved contact address',
+  )
   const legal = await page.context().newPage()
   await legal.goto(base)
   await legal.locator('.foot').getByRole('link', { name: 'Integritet' }).click()
   await legal.getByText('Sajten drivs av Ada Lovelace').waitFor()
+  expect(!(await legal.content()).includes('ada@example.org'), 'the contact address is not in the page')
+  await legal.getByRole('button', { name: 'visa e-postadressen' }).click()
+  expect(
+    (await legal.getByRole('link', { name: 'ada@example.org' }).getAttribute('href')) ===
+      'mailto:ada@example.org',
+    'and shows when a visitor clicks',
+  )
   await legal.screenshot({ path: path.join(shots, 'privacy.png'), fullPage: true })
   await legal.locator('.foot').getByRole('link', { name: 'Villkor' }).click()
   await legal.getByRole('heading', { name: 'Användarvillkor' }).waitFor()
