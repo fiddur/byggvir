@@ -89,12 +89,10 @@ try {
   await page.getByRole('button', { name: 'Lägg till' }).click()
   await page.getByLabel('Taggar').fill('surdeg, råg')
   await page.getByRole('button', { name: 'Spara' }).click()
-  await page.waitForURL(/\/app\/r\//)
-  await page
-    .getByRole('button', { name: 'Välj bild' })
-    .waitFor({ state: 'attached' })
-    .catch(() => {})
-  expect(true, 'a recipe is saved from the editor')
+  await page.waitForURL(`${base}/r/surdegsbrod-med-rag`)
+  expect(true, 'a recipe is saved from the editor and shown')
+  await page.getByRole('link', { name: 'Redigera', exact: true }).click()
+  await page.locator('label', { hasText: 'Välj bild' }).waitFor()
 
   const sharp = createRequire(path.join(root, 'apps/backend/package.json'))('sharp')
   const picture = await sharp({ create: { width: 1800, height: 1200, channels: 3, background: '#b5793a' } })
@@ -117,8 +115,31 @@ try {
   )
   await page.getByLabel('Publik').check()
   await page.getByLabel('Utkast').uncheck()
-  await page.getByRole('button', { name: 'Spara' }).click()
-  await page.getByText('Sparat').waitFor()
+  const held = Promise.withResolvers()
+  await page.route('**/api/recipes/*', async (route) => {
+    await held.promise
+    await route.fulfill({ status: 500, json: { error: 'failed' } })
+  })
+  const saveButton = page.locator('button[type=submit]')
+  await saveButton.click()
+  await saveButton.locator('.spinner').waitFor()
+  expect(
+    (await saveButton.isDisabled()) && (await page.locator('form[inert]').count()) === 1,
+    'the save button is off and shows a spinner while saving',
+  )
+  await saveButton.screenshot({ path: path.join(shots, 'saving.png') })
+  held.resolve()
+  await page.locator('p.error').waitFor()
+  expect(
+    (await saveButton.isEnabled()) &&
+      (await page.locator('.spinner, form[inert]').count()) === 0 &&
+      (await page.getByLabel('Titel').inputValue()) === 'Surdegsbröd med vört',
+    'a failed save keeps the editor and what was written',
+  )
+  await page.unroute('**/api/recipes/*')
+  await saveButton.click()
+  await page.waitForURL(`${base}/r/surdegsbrod-med-vort`)
+  expect(true, 'an edited recipe is shown after saving')
 
   await page.goto(`${base}/app/new`)
   await page.setViewportSize({ width: 390, height: 844 })
@@ -201,8 +222,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ path: path.join(shots, 'torrone-editor-phone.png'), fullPage: true })
   await page.getByRole('button', { name: 'Spara' }).first().click()
-  await page.waitForURL(/\/app\/r\//)
-  await page.goto(`${base}/r/torrone`)
+  await page.waitForURL(`${base}/r/torrone`)
   expect((await places()) === beside, 'the recipe page shows the same places')
   await page.screenshot({ path: path.join(shots, 'torrone-phone.png'), fullPage: true })
   await page.setViewportSize({ width: 1100, height: 900 })
@@ -253,8 +273,7 @@ try {
   await page.screenshot({ path: path.join(shots, 'step-pictures-editor-phone.png'), fullPage: true })
   await page.setViewportSize({ width: 1100, height: 900 })
   await page.getByRole('button', { name: 'Spara' }).click()
-  await page.waitForURL(/\/app\/r\//)
-  await page.goto(`${base}/r/pepparkakor`)
+  await page.waitForURL(`${base}/r/pepparkakor`)
   expect(
     (await page.locator('#steg-5 .step-pictures img').count()) === 1 &&
       (await page.locator('.steps .step-pictures img').count()) === 1,
@@ -554,8 +573,7 @@ try {
   await page.getByLabel('Receptet är').waitFor()
   await page.screenshot({ path: path.join(shots, 'source-editor.png'), fullPage: true })
   await page.getByRole('button', { name: 'Spara', exact: true }).click()
-  await page.getByText('Sparat').waitFor()
-  await page.goto(`${base}/r/surdegsbrod-med-rag`)
+  await page.waitForURL(`${base}/r/surdegsbrod-med-rag`)
   await page.getByText('Kopierat från Brödbloggen').waitFor()
   await page.screenshot({ path: path.join(shots, 'source-copy.png') })
   expect(
@@ -565,8 +583,7 @@ try {
   await page.getByRole('link', { name: 'Redigera', exact: true }).click()
   await page.getByLabel('Receptet är').selectOption('adapted')
   await page.getByRole('button', { name: 'Spara', exact: true }).click()
-  await page.getByText('Sparat').waitFor()
-  await page.goto(`${base}/r/surdegsbrod-med-rag`)
+  await page.waitForURL(`${base}/r/surdegsbrod-med-rag`)
   await page.getByText('Ursprungligen från Brödbloggen, men ändrat här').waitFor()
   await page.screenshot({ path: path.join(shots, 'source-adapted.png') })
   expect(
