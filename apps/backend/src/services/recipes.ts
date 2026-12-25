@@ -279,10 +279,18 @@ const headingOf = (text: string): string => {
   return (parsed.is_header ? parsed.food : null) ?? text
 }
 
-const withSmallName = (text: string, name: string | null): string => {
-  const at = name === null ? -1 : text.toLowerCase().indexOf(name)
+const nameAt = (text: string, name: string): number => text.toLowerCase().indexOf(name.toLowerCase())
 
-  return name === null || at === -1 ? text : text.slice(0, at) + name + text.slice(at + name.length)
+const writtenName = (text: string, name: string | null): string | null => {
+  const at = name === null ? -1 : nameAt(text, name)
+
+  return name === null || at === -1 ? name : text.slice(at, at + name.length)
+}
+
+export const respelled = (text: string, name: string): string => {
+  const at = nameAt(text, name)
+
+  return at === -1 ? text : text.slice(0, at) + name + text.slice(at + name.length)
 }
 
 const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] => {
@@ -311,8 +319,7 @@ const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] => {
     .all()
     .map((row) => ({
       ...row,
-      text: row.is_header ? row.text : withSmallName(row.text, row.food),
-      food: row.is_header ? headingOf(row.text) : row.food,
+      food: row.is_header ? headingOf(row.text) : writtenName(row.text, row.food),
       g_per_dl: row.is_header ? null : (row.g_per_dl ?? builtInDensity(row.food, row.note)),
       allergens: assessments.get(row.id)?.allergens ?? [],
       allergens_assessed: row.is_header || (assessments.get(row.id)?.assessed ?? false),
@@ -481,14 +488,32 @@ const freeNameSlug = (tx: Reader, table: typeof category | typeof tag, name: str
 }
 
 export const foodIdFor = (tx: Reader, name: string | null): string | null => {
-  const small = foldText(name ?? '')
-  if (small === '') return null
+  const trimmed = name?.trim().normalize('NFC') ?? ''
+  if (trimmed === '') return null
 
-  const found = tx.select({ id: food.id }).from(food).where(eq(food.name_key, small)).get()
+  const found = tx
+    .select({ id: food.id })
+    .from(food)
+    .where(eq(food.name_key, foldText(trimmed)))
+    .get()
   if (found !== undefined) return found.id
 
   const id = newId()
-  tx.insert(food).values({ id, name: small, name_key: small }).run()
+  tx.insert(food)
+    .values({ id, name: trimmed, name_key: foldText(trimmed) })
+    .run()
+
+  return id
+}
+
+const writtenFoodId = (tx: Reader, name: string | null): string | null => {
+  const id = foodIdFor(tx, name)
+  if (id !== null && name !== null) {
+    tx.update(food)
+      .set({ name: name.trim().normalize('NFC') })
+      .where(eq(food.id, id))
+      .run()
+  }
 
   return id
 }
@@ -568,7 +593,7 @@ const writeIngredients = (
       amount: parts.amount,
       amount_max: parts.amount_max,
       unit: parts.unit,
-      food_id: parts.is_header ? null : foodIdFor(tx, parts.food),
+      food_id: parts.is_header ? null : writtenFoodId(tx, parts.food),
       note: parts.note,
       base_ingredient_id: input.base_ingredient_id ?? null,
       sub_recipe_id: input.sub_recipe_id ?? null,

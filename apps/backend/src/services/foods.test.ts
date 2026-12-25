@@ -57,4 +57,21 @@ describe('foods', () => {
     deleteRecipe(deps, made.id)
     expect(listFoods(deps.db)).toEqual([])
   })
+
+  it('changes the capital letters of a name in every recipe, but not the name itself', () => {
+    const deps = testDeps()
+    const made = createRecipe(
+      deps,
+      recipeInputSchema.parse({ title: 'Kaka', ingredients: [{ text: '1 Äggula, från Ägghuset' }] }),
+      null,
+    )
+    const id = listFoods(deps.db)[0]?.id ?? ''
+
+    expect(updateFood(deps.db, id, { name: 'socker' })).toBe('other_name')
+    expect(updateFood(deps.db, id, { name: 'äggula' })).toMatchObject({ name: 'äggula' })
+    expect(getRecipe(deps.db, { id: made.id, editor: true })?.ingredients[0]).toMatchObject({
+      text: '1 äggula, från Ägghuset',
+      food: 'äggula',
+    })
+  })
 })

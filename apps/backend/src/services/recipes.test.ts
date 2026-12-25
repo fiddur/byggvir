@@ -256,21 +256,22 @@ describe('recipes', () => {
     ])
   })
 
-  it('shows ingredient names in small letters and leaves headings and notes as written', () => {
+  it('shows ingredient names with the letters used in that recipe', () => {
     const deps = testDeps()
-    const made = createRecipe(
+    const names = (id: string) => getRecipe(deps.db, { id, editor: true })?.ingredients.map((row) => row.food)
+    const first = createRecipe(
       deps,
-      bread({
-        ingredients: [{ text: '# Fyllning' }, { text: 'fyllning' }, { text: '2 dl Äppelmos, från Kivik' }],
-      }),
+      bread({ ingredients: [{ text: '# Fyllning' }, { text: '2 dl Socker, helst Dansukker' }] }),
       null,
     )
+    const other = createRecipe(deps, bread({ ingredients: [{ text: '1 dl Socker' }] }), null)
 
-    expect(made.ingredients.map((row) => ({ text: row.text, food: row.food, note: row.note }))).toEqual([
-      { text: '# Fyllning', food: 'Fyllning', note: null },
-      { text: 'fyllning', food: 'fyllning', note: null },
-      { text: '2 dl äppelmos, från Kivik', food: 'äppelmos', note: 'från Kivik' },
-    ])
+    updateRecipe(deps, first.id, {
+      ingredients: [{ text: '# Fyllning' }, { text: '2 dl socker, helst Dansukker' }, { text: '1 fyllning' }],
+    })
+
+    expect(names(first.id)).toEqual(['Fyllning', 'socker', 'fyllning'])
+    expect(names(other.id)).toEqual(['Socker'])
   })
 
   it('finds recipes and reuses tags and categories across the case of Å, Ä and Ö', () => {

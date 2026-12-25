@@ -4,10 +4,10 @@ export const changelog: readonly ChangelogEntry[] = [
   {
     id: 41,
     date: '2026-12-25',
-    title: { sv: 'Ingredienser med små bokstäver', en: 'Ingredients in small letters' },
+    title: { sv: 'Stora och små bokstäver i ingredienser', en: 'Capital and small letters in ingredients' },
     text: {
-      sv: 'Namn på ingredienser visas nu alltid med små bokstäver, i alla recept. Tidigare behöll sajten den stavning som användes första gången, även när du ändrade den. Rubriker i ingredienslistan ser ut som du skriver dem.',
-      en: 'Ingredient names are now always shown in small letters, in every recipe. Before, the site kept the spelling used the first time, even when you changed it. Headings in the ingredient list look the way you write them.',
+      sv: 'Receptet visar nu ingredienserna precis som du skriver dem. Tidigare behöll sajten den stavning som användes första gången, så det gick inte att ändra Socker till socker.',
+      en: 'The recipe now shows ingredients just as you write them. Before, the site kept the spelling used the first time, so Sugar could not be changed to sugar.',
     },
   },
   {

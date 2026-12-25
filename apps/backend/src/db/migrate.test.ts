@@ -7,7 +7,7 @@ import { createDb } from './client.ts'
 import { migrationsFolder, runMigrations } from './migrate.ts'
 
 describe('migrations', () => {
-  it('gives old foods a key and a name in small letters, and merges those that only differ in the case of Ä', () => {
+  it('gives old foods a key and merges those that only differ in the case of Ä', () => {
     const handle = createDb({
       url: path.join(mkdtempSync(path.join(tmpdir(), 'byggvir-migrate-')), 'db.sqlite'),
     })
@@ -26,9 +26,9 @@ describe('migrations', () => {
 
     runMigrations(handle)
 
-    expect(client.prepare('select id, name, name_key from food order by id').all()).toEqual([
-      { id: 'f1', name: 'äggula', name_key: 'äggula' },
-      { id: 'f3', name: 'mjöl', name_key: 'mjöl' },
+    expect(client.prepare('select id, name_key from food order by id').all()).toEqual([
+      { id: 'f1', name_key: 'äggula' },
+      { id: 'f3', name_key: 'mjöl' },
     ])
     expect(client.prepare("select food_id from ingredient where id = 'i1'").get()).toEqual({ food_id: 'f1' })
     handle.close()

@@ -196,8 +196,11 @@ export const Foods = ({ say, lang }: Shared) => {
   }, [recipeId])
 
   const waiting = recipeId !== undefined && recipe === undefined && failure === undefined
-  const used = recipe && new Set(recipe.ingredients.map((row) => (row.is_header ? null : row.food)))
-  const listed = waiting ? [] : (foods ?? []).filter((food) => used === undefined || used.has(food.name))
+  const used =
+    recipe && new Set(recipe.ingredients.map((row) => (row.is_header ? null : row.food?.toLowerCase())))
+  const listed = waiting
+    ? []
+    : (foods ?? []).filter((food) => used === undefined || used.has(food.name.toLowerCase()))
   const wanted = filter.trim().toLowerCase()
   const shown = listed.filter(
     (food) => (inView(food, view) || kept.includes(food.id)) && food.name.toLowerCase().includes(wanted),

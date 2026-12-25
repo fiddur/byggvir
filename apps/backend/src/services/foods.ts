@@ -11,7 +11,7 @@ import { food, ingredient, recipe } from '../db/schema.ts'
 import { builtInAllergens } from './allergens.ts'
 import { builtInDensity } from './densities.ts'
 import { foodNames } from './food-names.ts'
-import { foodIdFor, resolvedIngredient } from './recipes.ts'
+import { foodIdFor, resolvedIngredient, respelled } from './recipes.ts'
 import { casedLike, checkName } from './spelling.ts'
 
 const select = (db: Database | Transaction, id?: string): Food[] =>
@@ -44,18 +44,43 @@ const select = (db: Database | Transaction, id?: string): Food[] =>
 
 export const listFoods = (db: Database): Food[] => select(db).filter((row) => row.recipe_count > 0)
 
+const respellLines = (tx: Transaction, id: string, name: string): void => {
+  const lines = tx
+    .select({ id: ingredient.id, text: ingredient.original_text })
+    .from(ingredient)
+    .where(and(eq(ingredient.food_id, id), eq(ingredient.is_header, false)))
+    .all()
+
+  for (const line of lines) {
+    tx.update(ingredient)
+      .set({ original_text: respelled(line.text, name) })
+      .where(eq(ingredient.id, line.id))
+      .run()
+  }
+}
+
 export const updateFood = (
   db: Database,
   id: string,
-  { g_per_dl, allergens }: FoodPatch,
-): Food | undefined => {
+  { name, g_per_dl, allergens }: FoodPatch,
+): Food | 'other_name' | undefined => {
+  const held = select(db, id)[0]
+  if (held === undefined) return undefined
+  if (name !== undefined && foldText(name) !== foldText(held.name)) return 'other_name'
+
   const changes = {
+    ...(name === undefined ? {} : { name }),
     ...(g_per_dl === undefined ? {} : { g_per_dl }),
     ...(allergens === undefined
       ? {}
       : { allergens: allergens === null ? null : allergenIds.filter((entry) => allergens.includes(entry)) }),
   }
-  if (Object.keys(changes).length > 0) db.update(food).set(changes).where(eq(food.id, id)).run()
+  if (Object.keys(changes).length > 0) {
+    db.transaction((tx) => {
+      tx.update(food).set(changes).where(eq(food.id, id)).run()
+      if (name !== undefined) respellLines(tx, id, name)
+    })
+  }
 
   return select(db, id)[0]
 }
