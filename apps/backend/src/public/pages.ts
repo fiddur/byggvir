@@ -110,12 +110,15 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
         <main>${body}</main>
         <footer class="foot">
           <span
-            >${t(lang, 'built_with')} <a href="${context.source_url}">Byggvir</a> (${t(lang, 'source_code')},
-            AGPL)</span
-          >
-          <span
             ><a href="?${kept}lang=sv" rel="nofollow">Svenska</a> ·
             <a href="?${kept}lang=en" rel="nofollow">English</a></span
+          >
+          <span
+            ><a href="${context.source_url}">Byggvir</a> ©<a href="https://www.linkedin.com/in/fiddur/"
+              >Fredrik Liljegren</a
+            >
+            ${new Date().getFullYear()}
+            <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0</a></span
           >
         </footer>
         <script type="module" src="/assets/public.js?v=${context.assets_version}"></script>
