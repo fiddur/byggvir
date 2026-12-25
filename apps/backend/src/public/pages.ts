@@ -806,7 +806,7 @@ export const recipePage = (
 }
 
 export const legalPage = (context: PageContext, page: LegalPage, google: boolean): string => {
-  const { lang, site, base } = context
+  const { lang, site, base, source_url } = context
 
   return layout(
     context,
@@ -814,7 +814,7 @@ export const legalPage = (context: PageContext, page: LegalPage, google: boolean
     html`<h1>${t(lang, page)}</h1>
       <article class="legal prose">
         <p class="updated">${t(lang, 'last_updated')} ${LEGAL_UPDATED}</p>
-        ${legalBody(page, lang, { site, base, google })}
+        ${legalBody(page, lang, { site, base, source_url, google })}
       </article>`,
   )
 }

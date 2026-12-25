@@ -324,6 +324,7 @@ describe('app', () => {
       expect(answer).not.toContain('mailto:')
     }
     expect(full).toContain('show the email address')
+    expect(full).toMatch(/<a href="[^"]+\/issues">GitHub<\/a>/)
     expect(settings.json()).not.toHaveProperty('contact_email')
     expect(full).toContain('When you sign in with Google')
     expect(full).toContain('comments.example.org')

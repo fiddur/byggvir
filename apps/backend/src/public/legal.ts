@@ -12,6 +12,7 @@ export const LEGAL_UPDATED = '2026-12-25'
 interface LegalFacts {
   site: SiteSettings
   base: string
+  source_url: string
   google: boolean
 }
 
@@ -27,7 +28,14 @@ const mail = (address: string, show: string, needsScript: string): Html =>
   html`<button type="button" class="reveal" data-contact="${shuffled(address)}">${show}</button
     ><noscript> (${needsScript})</noscript>`
 
-const contactSv = ({ contact_name, contact_email }: SiteSettings): Html =>
+const isGithub = (address: string): boolean => hostOf(address) === 'github.com'
+
+const questions = (source_url: string, elsewhere: string): Html =>
+  isGithub(source_url)
+    ? html`<a href="${source_url.replace(/\/+$/, '')}/issues">GitHub</a>`
+    : html`<a href="${source_url}">${elsewhere}</a>`
+
+const contactSv = ({ site: { contact_name, contact_email }, source_url }: LegalFacts): Html =>
   html`<h2>Kontakt</h2>
     <p>
       ${
@@ -36,9 +44,10 @@ const contactSv = ({ contact_name, contact_email }: SiteSettings): Html =>
           : html`Sajten drivs av ${contact_name}.`
       }
       ${contact_email === '' ? 'Vänd dig till den som bjöd in dig.' : html`Skriv till ${mail(contact_email, 'visa e-postadressen', 'kräver JavaScript')}.`}
-    </p>`
+    </p>
+    <p>Tekniska frågor och fel i programmet tas upp på ${questions(source_url, 'sidan för källkoden')}.</p>`
 
-const contactEn = ({ contact_name, contact_email }: SiteSettings): Html =>
+const contactEn = ({ site: { contact_name, contact_email }, source_url }: LegalFacts): Html =>
   html`<h2>Contact</h2>
     <p>
       ${
@@ -47,10 +56,16 @@ const contactEn = ({ contact_name, contact_email }: SiteSettings): Html =>
           : html`The site is run by ${contact_name}.`
       }
       ${contact_email === '' ? 'Contact the person who invited you.' : html`Write to ${mail(contact_email, 'show the email address', 'needs JavaScript')}.`}
+    </p>
+    <p>
+      Technical questions and faults in the software belong on
+      ${questions(source_url, 'the source code page')}.
     </p>`
 
-const privacySv = ({ site, base, google }: LegalFacts): Html =>
-  html`<p>
+const privacySv = (facts: LegalFacts): Html => {
+  const { site, base, google } = facts
+
+  return html`<p>
       ${site.site_name} på ${hostOf(base)} är en receptsamling som alla kan läsa. Bara inbjudna personer har
       konto. Här står vilka uppgifter sajten hanterar och varför. Uppgifterna säljs inte och används inte för
       reklam, och sajten har ingen besöksstatistik eller spårning.
@@ -135,10 +150,13 @@ const privacySv = ({ site, base, google }: LegalFacts): Html =>
       Sverige
       <a href="https://www.imy.se/">Integritetsskyddsmyndigheten</a>.
     </p>
-    ${contactSv(site)}`
+    ${contactSv(facts)}`
+}
 
-const privacyEn = ({ site, base, google }: LegalFacts): Html =>
-  html`<p>
+const privacyEn = (facts: LegalFacts): Html => {
+  const { site, base, google } = facts
+
+  return html`<p>
       ${site.site_name} at ${hostOf(base)} is a recipe collection that anyone can read. Only invited people
       have an account. This page says which data the site handles and why. The data is not sold or used for
       advertising, and the site has no visitor statistics or tracking.
@@ -224,10 +242,13 @@ const privacyEn = ({ site, base, google }: LegalFacts): Html =>
       the basis of the interest in keeping the site secure. If you are not satisfied you can complain to the
       data protection authority, in Sweden <a href="https://www.imy.se/en/">Integritetsskyddsmyndigheten</a>.
     </p>
-    ${contactEn(site)}`
+    ${contactEn(facts)}`
+}
 
-const termsSv = ({ site, base }: LegalFacts): Html =>
-  html`<p>
+const termsSv = (facts: LegalFacts): Html => {
+  const { site, base } = facts
+
+  return html`<p>
       De här villkoren gäller för ${site.site_name} på ${hostOf(base)}. Genom att använda sajten godkänner du
       dem.
     </p>
@@ -272,10 +293,15 @@ const termsSv = ({ site, base }: LegalFacts): Html =>
     </p>
     <h2>Ändringar</h2>
     <p>Villkoren kan ändras. Datumet överst visar när det senast skedde.</p>
-    ${contactSv(site)}`
+    ${contactSv(facts)}`
+}
 
-const termsEn = ({ site, base }: LegalFacts): Html =>
-  html`<p>These terms apply to ${site.site_name} at ${hostOf(base)}. By using the site you agree to them.</p>
+const termsEn = (facts: LegalFacts): Html => {
+  const { site, base } = facts
+
+  return html`<p>
+      These terms apply to ${site.site_name} at ${hostOf(base)}. By using the site you agree to them.
+    </p>
     <h2>Reading and cooking</h2>
     <p>
       Anyone may read, print and cook the recipes that are public. Recipes that come from someone else name
@@ -316,7 +342,8 @@ const termsEn = ({ site, base }: LegalFacts): Html =>
     </p>
     <h2>Changes</h2>
     <p>The terms can change. The date at the top shows when they last did.</p>
-    ${contactEn(site)}`
+    ${contactEn(facts)}`
+}
 
 const bodies: Record<LegalPage, Record<Lang, (facts: LegalFacts) => Html>> = {
   privacy: { sv: privacySv, en: privacyEn },
