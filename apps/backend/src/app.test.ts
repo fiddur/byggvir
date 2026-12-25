@@ -249,6 +249,26 @@ describe('app', () => {
     expect(body).toContain('name="description" content="Hej En god kaka')
   })
 
+  it('puts the comment widget on public recipes once a comment server is set', async () => {
+    const deps = testDeps()
+    const made = createRecipe(deps, recipeInputSchema.parse({ title: 'Kladdkaka', is_public: true }), null)
+    createRecipe(deps, recipeInputSchema.parse({ title: 'Utkast', is_public: true, is_draft: true }), null)
+    const app = buildApp(deps)
+
+    expect((await app.inject({ url: '/r/kladdkaka' })).body).not.toContain('id="oratorium"')
+
+    setSettings(deps.db, { comments_url: 'https://comments.example.org/', comments_site: 'recept' })
+    const { body } = await app.inject({ url: '/r/kladdkaka' })
+
+    expect(body).toContain('src="https://comments.example.org/embed.js"')
+    expect(body).toContain('data-site="recept"')
+    expect(body).toContain(`data-page="${made.id}"`)
+
+    setSettings(deps.db, { comments_site: '' })
+
+    expect((await app.inject({ url: '/r/kladdkaka' })).body).not.toContain('id="oratorium"')
+  })
+
   it('repeats recipes per category only when the front page cannot hold them all', async () => {
     const deps = testDeps()
     const add = (title: string) =>

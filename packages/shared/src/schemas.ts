@@ -222,6 +222,16 @@ export const siteSettingsSchema = z.object({
   site_name: z.string().trim().min(1).max(100),
   intro: longText,
   default_lang: z.enum(['sv', 'en']),
+  comments_url: z
+    .string()
+    .trim()
+    .max(300)
+    .regex(/^(|https?:\/\/[a-z0-9.-]+(:\d+)?)\/*$/i),
+  comments_site: z
+    .string()
+    .trim()
+    .max(100)
+    .regex(/^[a-z0-9_-]*$/i),
 })
 
 export const googleSettingsSchema = z.object({

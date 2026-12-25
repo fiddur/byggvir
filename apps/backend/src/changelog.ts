@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 36,
+    date: '2026-12-25',
+    title: { sv: 'Kommentarer och betyg från besökare', en: 'Comments and ratings from visitors' },
+    text: {
+      sv: 'Publika recept kan nu få ett kommentarsfält längst ner, där besökare loggar in och skriver vad de tyckte. En administratör slår på det under Inställningar genom att fylla i adressen till en Oratorium-server.',
+      en: 'Public recipes can now have a comment section at the bottom, where visitors sign in and write what they thought. An admin switches it on under Settings by filling in the address of an Oratorium server.',
+    },
+  },
+  {
     id: 35,
     date: '2026-12-24',
     title: {

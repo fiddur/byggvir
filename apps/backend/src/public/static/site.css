@@ -1180,8 +1180,13 @@ html:has(.overview) {
   }
 }
 
-.variations {
+.variations,
+.comments {
   margin-top: 2rem;
+}
+
+.comments {
+  --oratorium-accent: var(--accent);
 }
 
 .banner {
