@@ -170,6 +170,15 @@ export const categoryPatchSchema = z.object(categoryFields).partial()
 export const allergenSchema = z.enum(allergenIds)
 
 export const foodPatchSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(300)
+    .optional()
+    .describe(
+      'The same name with other capital or small letters, changed in every recipe that uses the food. A different name is refused',
+    ),
   g_per_dl: z
     .number()
     .min(1)

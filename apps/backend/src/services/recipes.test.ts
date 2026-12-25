@@ -252,8 +252,26 @@ describe('recipes', () => {
     }
 
     expect(deps.db.select({ name: food.name, name_key: food.name_key }).from(food).all()).toEqual([
-      { name: 'Äggula', name_key: 'äggula' },
+      { name: 'äggula', name_key: 'äggula' },
     ])
+  })
+
+  it('shows ingredient names with the letters used in that recipe', () => {
+    const deps = testDeps()
+    const names = (id: string) => getRecipe(deps.db, { id, editor: true })?.ingredients.map((row) => row.food)
+    const first = createRecipe(
+      deps,
+      bread({ ingredients: [{ text: '# Fyllning' }, { text: '2 dl Socker, helst Dansukker' }] }),
+      null,
+    )
+    const other = createRecipe(deps, bread({ ingredients: [{ text: '1 dl Socker' }] }), null)
+
+    updateRecipe(deps, first.id, {
+      ingredients: [{ text: '# Fyllning' }, { text: '2 dl socker, helst Dansukker' }, { text: '1 fyllning' }],
+    })
+
+    expect(names(first.id)).toEqual(['Fyllning', 'socker', 'fyllning'])
+    expect(names(other.id)).toEqual(['Socker'])
   })
 
   it('finds recipes and reuses tags and categories across the case of Å, Ä and Ö', () => {

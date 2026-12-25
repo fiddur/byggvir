@@ -172,7 +172,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'update_food',
     {
       description:
-        'Set what 1 dl of a food weighs, which allergens it contains, or both, for every recipe that uses it. What is left out is kept. A recipe row that states both measures keeps its own weight. Set allergens only from what the person or the label says, and never guess: recipes are shown as free from an allergen based on it. The same as PATCH /api/foods/:id.',
+        'Set what 1 dl of a food weighs, which allergens it contains, or whether its name has capital letters, for every recipe that uses it. What is left out is kept. A recipe row that states both measures keeps its own weight. Set allergens only from what the person or the label says, and never guess: recipes are shown as free from an allergen based on it. The same as PATCH /api/foods/:id.',
       inputSchema: { id: z.string(), ...foodPatchSchema.shape },
       annotations: { ...writing, idempotentHint: true },
     },
@@ -180,6 +180,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
       if (viewer === undefined) return refuse(SIGN_IN)
 
       const changed = updateFood(db, id, patch)
+      if (changed === 'other_name') return refuse('Only the case of the letters in a name can be changed.')
 
       return changed === undefined ? refuse('No such food.') : answer(changed)
     },
