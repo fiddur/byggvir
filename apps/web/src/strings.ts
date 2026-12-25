@@ -151,7 +151,10 @@ const sv = {
   markdown_list: 'Lista',
   markdown_help:
     'Texten formateras med Markdown. Bilder kan också klistras in eller dras hit. Beskriv bilden mellan hakparenteserna, för den som inte ser den.',
-  default_lang: 'Standardspråk',
+  langs: 'Språk',
+  langs_help:
+    'Gäller hela sajten. Med ett språk visas allt på det, vad besökarens webbläsare än är inställd på. Med båda följer sajten webbläsaren, och besökaren kan byta längst ner.',
+  default_lang: 'Språk när webbläsaren vill ha något annat',
   comments: 'Kommentarer',
   comments_help:
     'Kommentarer och betyg från besökare sköts av en Oratorium-server som du kör själv. Fyll i dess adress och namnet på webbplatsen som du har lagt upp där, och lägg till den här webbplatsens adress bland de tillåtna där. Lämna tomt för att stänga av.',
@@ -381,7 +384,10 @@ const en: Record<Key, string> = {
   markdown_list: 'List',
   markdown_help:
     'The text is formatted with Markdown. Pictures can also be pasted or dropped here. Describe the picture between the square brackets, for those who cannot see it.',
-  default_lang: 'Default language',
+  langs: 'Languages',
+  langs_help:
+    "Applies to the whole site. With one language everything is shown in it, whatever the visitor's browser is set to. With both, the site follows the browser and visitors can switch at the bottom.",
+  default_lang: 'Language when the browser asks for another one',
   comments: 'Comments',
   comments_help:
     'Comments and ratings from visitors are handled by an Oratorium server that you run yourself. Fill in its address and the name of the site you added there, and add this site among the allowed addresses there. Leave empty to switch off.',

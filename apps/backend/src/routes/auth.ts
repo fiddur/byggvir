@@ -134,6 +134,7 @@ export const registerAuthRoutes = (app: FastifyInstance, deps: Deps): void => {
       needs_setup: accountCount(db) === 0,
       google_enabled: googleClient(deps) !== undefined,
       site_name: settings.site_name,
+      langs: settings.langs,
       default_lang: settings.default_lang,
       changelog_unread: viewer === undefined ? 0 : getChangelog(db, viewer.account.id).unread,
     }

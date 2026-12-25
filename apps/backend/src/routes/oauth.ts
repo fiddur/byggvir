@@ -67,7 +67,7 @@ const formOf = (body: unknown): Record<string, string | undefined> => {
 export const registerOauthRoutes = (app: FastifyInstance, deps: Deps): void => {
   const { db, config } = deps
   const metadata = metadataOf(config)
-  const langOf = (accept: string | undefined): Lang => pickLang(accept, getSettings(db).default_lang)
+  const langOf = (accept: string | undefined): Lang => pickLang(accept, getSettings(db))
 
   app.get('/.well-known/oauth-protected-resource', (_request, reply) => open(reply).send(metadata.resource))
   app.get('/.well-known/oauth-protected-resource/mcp', (_request, reply) =>

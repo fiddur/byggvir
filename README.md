@@ -14,7 +14,8 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 
 ## What it does
 
-- Public pages rendered on the server, in Swedish or English after the visitor's browser language, light or
+- Public pages rendered on the server, in Swedish, in English, or in both after
+  the visitor's browser language (an admin chooses under Settings), light or
   dark after the device. A front page with one row per category, search, category and tag pages.
 - Every recipe page carries schema.org `Recipe` structured data, and the same recipe is available as plain
   JSON at `/r/<slug>.json`. There is a sitemap and an Atom feed at `/feed.xml`.

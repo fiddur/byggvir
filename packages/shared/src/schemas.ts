@@ -221,6 +221,10 @@ export const deviceLinkSchema = z.object({ token: z.string().min(10).max(200) })
 export const siteSettingsSchema = z.object({
   site_name: z.string().trim().min(1).max(100),
   intro: longText,
+  langs: z
+    .array(z.enum(['sv', 'en']))
+    .min(1)
+    .max(2),
   default_lang: z.enum(['sv', 'en']),
   comments_url: z
     .string()

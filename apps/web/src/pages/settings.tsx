@@ -10,6 +10,7 @@ import { MarkdownField } from '../markdown-field.tsx'
 import { addPasskey } from '../passkey.ts'
 import { errorText } from '../strings.ts'
 import { GooglePanel } from './google.tsx'
+import { LanguageFields } from './language-fields.tsx'
 import { DeviceLinkPanel } from './link.tsx'
 
 export const Settings = ({ me, say, reload }: Shared) => {
@@ -78,19 +79,14 @@ export const Settings = ({ me, say, reload }: Shared) => {
               setSite((edited) => (edited === undefined ? edited : { ...edited, intro }))
             }}
           />
-          <label>
-            {say('default_lang')}
-            <select
-              value={site.default_lang}
-              onChange={(event) => {
-                setSaved(false)
-                setSite({ ...site, default_lang: event.currentTarget.value === 'en' ? 'en' : 'sv' })
-              }}
-            >
-              <option value="sv">Svenska</option>
-              <option value="en">English</option>
-            </select>
-          </label>
+          <LanguageFields
+            say={say}
+            value={site}
+            change={(chosen) => {
+              setSaved(false)
+              setSite({ ...site, ...chosen })
+            }}
+          />
           <div class="stack">
             {say('comments')}
             <p class="help">{say('comments_help')}</p>

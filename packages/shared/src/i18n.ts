@@ -184,15 +184,17 @@ export const t = (lang: Lang, key: TextKey): string => texts[lang][key]
 
 export const langs: readonly Lang[] = ['sv', 'en']
 
-export const pickLang = (accept: string | undefined, fallback: Lang): Lang => {
-  if (accept === undefined) return fallback
+export const langNames: Record<Lang, string> = { sv: 'Svenska', en: 'English' }
 
-  const wanted = accept
-    .split(',')
-    .map((part) => part.trim().slice(0, 2).toLowerCase())
-    .find((code) => code === 'sv' || code === 'en')
+export interface SiteLangs {
+  langs: readonly Lang[]
+  default_lang: Lang
+}
 
-  return wanted === 'sv' || wanted === 'en' ? wanted : fallback
+export const pickLang = (accept: string | undefined, site: SiteLangs): Lang => {
+  const wanted = (accept ?? '').split(',').map((part) => part.trim().slice(0, 2).toLowerCase())
+
+  return wanted.flatMap((code) => site.langs.filter((lang) => lang === code))[0] ?? site.default_lang
 }
 
 export const formatMinutes = (total: number, lang: Lang): string => {

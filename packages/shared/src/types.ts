@@ -116,6 +116,7 @@ export interface Me {
   needs_setup: boolean
   google_enabled: boolean
   site_name: string
+  langs: Lang[]
   default_lang: Lang
   changelog_unread: number
 }

@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 39,
+    date: '2026-12-25',
+    title: { sv: 'Välj vilka språk sajten använder', en: 'Choose which languages the site uses' },
+    text: {
+      sv: 'En administratör väljer svenska, engelska eller båda under Inställningar. Med ett språk visas hela sajten på det för alla, och språkvalet längst ner försvinner. Har du redan valt ett standardspråk är det nu det enda som används, tills du kryssar i det andra.',
+      en: 'An admin chooses Swedish, English or both under Settings. With one language the whole site is shown in it to everyone, and the language links at the bottom go away. If you had already chosen a default language, it is now the only one used until you tick the other.',
+    },
+  },
+  {
     id: 38,
     date: '2026-12-25',
     title: { sv: 'Integritetspolicy och användarvillkor', en: 'Privacy policy and terms of service' },
