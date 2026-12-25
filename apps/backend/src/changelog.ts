@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 42,
+    date: '2026-12-25',
+    title: { sv: 'Receptet visas när du har sparat', en: 'The recipe is shown once you have saved' },
+    text: {
+      sv: 'När du sparar ett recept visar knappen att det pågår, och sedan öppnas receptet så att du ser resultatet. Vill du lägga till en bild på ett nytt recept trycker du på Redigera.',
+      en: 'When you save a recipe the button shows that it is working, and then the recipe opens so that you see the result. To add a picture to a new recipe, press Edit.',
+    },
+  },
+  {
     id: 41,
     date: '2026-12-25',
     title: { sv: 'Stora och små bokstäver i ingredienser', en: 'Capital and small letters in ingredients' },

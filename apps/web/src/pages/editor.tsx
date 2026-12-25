@@ -232,7 +232,7 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
   const [draft, setDraft] = useState<Draft>(blank)
   const [categories, setCategories] = useState<Category[]>([])
   const [newCategory, setNewCategory] = useState('')
-  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState<unknown>()
   const writing = useWritingLine()
 
@@ -249,12 +249,10 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
   }, [id])
 
   const set = <Key extends keyof Draft>(key: Key, value: Draft[Key]) => {
-    setStatus('idle')
     setDraft((current) => ({ ...current, [key]: value }))
   }
 
   const writeIngredients = (edit: (text: string) => string) => {
-    setStatus('idle')
     setDraft((current) => {
       const text = edit(current.ingredients)
 
@@ -291,20 +289,18 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
   )
 
   const save = async () => {
-    setStatus('saving')
+    setSaving(true)
     setFailure(undefined)
     try {
       const body = inputOf(draft, loaded)
-      if (loaded === undefined) {
-        const made = await api.post<Recipe>('/api/recipes', body)
-        route(`/app/r/${made.id}`, true)
-      } else {
-        take(await api.patch<Recipe>(`/api/recipes/${loaded.id}`, body))
-        setStatus('saved')
-      }
+      const saved =
+        loaded === undefined
+          ? await api.post<Recipe>('/api/recipes', body)
+          : await api.patch<Recipe>(`/api/recipes/${loaded.id}`, body)
+      location.replace(`/r/${saved.slug}`)
     } catch (caught) {
       setFailure(caught)
-      setStatus('idle')
+      setSaving(false)
     }
   }
 
@@ -351,6 +347,7 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
   return (
     <form
       class="stack"
+      inert={saving}
       onSubmit={(event) => {
         event.preventDefault()
         void save()
@@ -429,7 +426,6 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
         steps={draft.steps}
         rows={draft.step_rows}
         change={(index, edit) => {
-          setStatus('idle')
           setDraft((current) => ({
             ...current,
             step_rows: current.step_rows.map((row, at) =>
@@ -521,10 +517,10 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
         </label>
       </div>
       <div class="bar">
-        <button type="submit" class="primary" disabled={status === 'saving' || draft.title.trim() === ''}>
+        <button type="submit" class="primary" disabled={saving || draft.title.trim() === ''}>
+          {saving ? <span class="spinner" aria-hidden="true" /> : null}
           {say('save')}
         </button>
-        {status === 'saved' ? <span class="ok">{say('saved')}</span> : null}
         {loaded === undefined ? null : (
           <a class="button" href={`/r/${loaded.slug}`}>
             {say('view')}
