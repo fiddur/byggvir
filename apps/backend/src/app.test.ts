@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { buildApp } from './app.ts'
 import { account } from './db/schema.ts'
 import { createApiToken } from './services/accounts.ts'
+import { setGoogleSettings } from './services/google.ts'
 import { createRecipe, updateRecipe } from './services/recipes.ts'
 import { shareUrl } from './services/share.ts'
 import { setSettings } from './services/site.ts'
@@ -247,6 +248,36 @@ describe('app', () => {
     expect(body).toContain('<img src="/img/a.jpg" alt="Bröd" loading="lazy">')
     expect(body).not.toContain('<script>x')
     expect(body).toContain('name="description" content="Hej En god kaka')
+  })
+
+  it('has privacy and terms pages that follow what the site uses', async () => {
+    const deps = testDeps()
+    const app = buildApp(deps)
+    const read = async (url: string) => (await app.inject({ url, headers: { 'accept-language': 'en' } })).body
+
+    const front = await read('/')
+    expect(front).toContain('<a href="/privacy">Privacy</a>')
+    expect(front).toContain('<a href="/terms">Terms</a>')
+    expect((await app.inject({ url: '/privacy' })).body).toContain('<h1>Integritetspolicy</h1>')
+    expect(await read('/terms')).toContain('<h1>Terms of service</h1>')
+
+    const bare = await read('/privacy')
+    expect(bare).toContain('Contact the person who invited you.')
+    expect(bare).not.toContain('When you sign in with Google')
+    expect(bare).not.toContain('<h2>Comments</h2>')
+
+    setSettings(deps.db, {
+      contact_name: 'Ada <b>',
+      contact_email: 'ada@example.org',
+      comments_url: 'https://comments.example.org',
+      comments_site: 'recept',
+    })
+    setGoogleSettings(deps, { client_id: '1-a.apps.googleusercontent.com', client_secret: 'secret' })
+    const full = await read('/privacy')
+    expect(full).toContain('The site is run by Ada &lt;b&gt;.')
+    expect(full).toContain('<a href="mailto:ada@example.org">')
+    expect(full).toContain('When you sign in with Google')
+    expect(full).toContain('comments.example.org')
   })
 
   it('puts the comment widget on public recipes once a comment server is set', async () => {

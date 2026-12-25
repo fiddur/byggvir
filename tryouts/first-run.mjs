@@ -754,6 +754,22 @@ try {
   await front.screenshot({ path: path.join(shots, 'intro-front-phone.png') })
   await front.close()
 
+  await page.getByLabel('E-postadress för frågor').fill('ada@example.org')
+  await page.getByLabel('Namn', { exact: true }).fill('Ada Lovelace')
+  await page.getByRole('button', { name: 'Spara', exact: true }).first().click()
+  await page.getByText('Sparat', { exact: true }).waitFor()
+  const legal = await page.context().newPage()
+  await legal.goto(base)
+  await legal.locator('.foot').getByRole('link', { name: 'Integritet' }).click()
+  await legal.getByText('Sajten drivs av Ada Lovelace').waitFor()
+  await legal.screenshot({ path: path.join(shots, 'privacy.png'), fullPage: true })
+  await legal.locator('.foot').getByRole('link', { name: 'Villkor' }).click()
+  await legal.getByRole('heading', { name: 'Användarvillkor' }).waitFor()
+  await legal.setViewportSize({ width: 390, height: 800 })
+  await legal.screenshot({ path: path.join(shots, 'terms-phone.png'), fullPage: true })
+  expect(true, 'the footer leads to the privacy policy and terms, with who runs the site')
+  await legal.close()
+
   await page.getByText(`${base}/api/auth/google/callback`).waitFor()
   expect(
     (await page.getByRole('link', { name: 'Koppla Google' }).count()) === 0,

@@ -232,6 +232,8 @@ export const siteSettingsSchema = z.object({
     .trim()
     .max(100)
     .regex(/^[a-z0-9_-]*$/i),
+  contact_name: z.string().trim().max(100),
+  contact_email: z.union([z.literal(''), z.email().max(200)]),
 })
 
 export const googleSettingsSchema = z.object({
