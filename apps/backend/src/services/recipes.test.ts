@@ -252,7 +252,24 @@ describe('recipes', () => {
     }
 
     expect(deps.db.select({ name: food.name, name_key: food.name_key }).from(food).all()).toEqual([
-      { name: 'Äggula', name_key: 'äggula' },
+      { name: 'äggula', name_key: 'äggula' },
+    ])
+  })
+
+  it('shows ingredient names in small letters and leaves headings and notes as written', () => {
+    const deps = testDeps()
+    const made = createRecipe(
+      deps,
+      bread({
+        ingredients: [{ text: '# Fyllning' }, { text: 'fyllning' }, { text: '2 dl Äppelmos, från Kivik' }],
+      }),
+      null,
+    )
+
+    expect(made.ingredients.map((row) => ({ text: row.text, food: row.food, note: row.note }))).toEqual([
+      { text: '# Fyllning', food: 'Fyllning', note: null },
+      { text: 'fyllning', food: 'fyllning', note: null },
+      { text: '2 dl äppelmos, från Kivik', food: 'äppelmos', note: 'från Kivik' },
     ])
   })
 

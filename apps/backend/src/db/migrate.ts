@@ -27,6 +27,10 @@ const fillFoodKeys = (client: DbHandle['client']): void => {
   }
 }
 
+const useSmallFoodNames = (client: DbHandle['client']): void => {
+  client.exec('update food set name = name_key where name <> name_key')
+}
+
 export const runMigrations = (handle: DbHandle, folder: string = migrationsFolder): void => {
   const { db, client } = handle
 
@@ -44,6 +48,7 @@ export const runMigrations = (handle: DbHandle, folder: string = migrationsFolde
 
     migrate(db, { migrationsFolder: folder })
     fillFoodKeys(client)
+    useSmallFoodNames(client)
 
     const violations = client.prepare('PRAGMA foreign_key_check').all()
     if (violations.length > 0) {

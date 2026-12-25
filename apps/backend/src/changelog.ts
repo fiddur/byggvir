@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 41,
+    date: '2026-12-25',
+    title: { sv: 'Ingredienser med små bokstäver', en: 'Ingredients in small letters' },
+    text: {
+      sv: 'Namn på ingredienser visas nu alltid med små bokstäver, i alla recept. Tidigare behöll sajten den stavning som användes första gången, även när du ändrade den. Rubriker i ingredienslistan ser ut som du skriver dem.',
+      en: 'Ingredient names are now always shown in small letters, in every recipe. Before, the site kept the spelling used the first time, even when you changed it. Headings in the ingredient list look the way you write them.',
+    },
+  },
+  {
     id: 40,
     date: '2026-12-25',
     title: { sv: 'E-postadressen skyddas mot spam', en: 'The email address is kept from spam' },
