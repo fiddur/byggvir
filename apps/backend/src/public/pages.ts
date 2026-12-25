@@ -703,6 +703,19 @@ const shareButton = (lang: Lang, url: string, title: string, hidden: boolean): H
   ></span>`
 }
 
+const commentsSection = ({ site }: PageContext, recipe: Recipe): Html | '' =>
+  site.comments_url === '' || site.comments_site === '' || !recipe.is_public || recipe.is_draft
+    ? ''
+    : html`<section class="comments">
+        <div id="oratorium"></div>
+        <script
+          async
+          src="${site.comments_url}/embed.js"
+          data-site="${site.comments_site}"
+          data-page="${recipe.id}"
+        ></script>
+      </section>`
+
 export const recipePage = (
   context: PageContext,
   recipe: Recipe,
@@ -776,6 +789,7 @@ export const recipePage = (
         '/?tag=',
         recipe.tags.filter((tag) => allergenClaim(tag.name) === undefined),
       )}
+      ${commentsSection(context, recipe)}
     </article>`,
   )
 }

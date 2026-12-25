@@ -91,6 +91,33 @@ export const Settings = ({ me, say, reload }: Shared) => {
               <option value="en">English</option>
             </select>
           </label>
+          <div class="stack">
+            {say('comments')}
+            <p class="help">{say('comments_help')}</p>
+            <label>
+              {say('comments_url')}
+              <input
+                type="url"
+                placeholder="https://oratorium.example.org"
+                value={site.comments_url}
+                onInput={(event) => {
+                  setSaved(false)
+                  setSite({ ...site, comments_url: event.currentTarget.value })
+                }}
+              />
+            </label>
+            <label>
+              {say('comments_site')}
+              <input
+                type="text"
+                value={site.comments_site}
+                onInput={(event) => {
+                  setSaved(false)
+                  setSite({ ...site, comments_site: event.currentTarget.value })
+                }}
+              />
+            </label>
+          </div>
           <div>
             {say('logo')}
             <p class="help">{say('logo_help')}</p>
