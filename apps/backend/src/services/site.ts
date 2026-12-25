@@ -15,6 +15,8 @@ const defaults: SiteSettings = {
   default_lang: 'sv',
   comments_url: '',
   comments_site: '',
+  contact_name: '',
+  contact_email: '',
 }
 
 export const getSettings = (db: Database): SiteSettings => {
@@ -33,6 +35,8 @@ export const getSettings = (db: Database): SiteSettings => {
     default_lang: lang === 'en' || lang === 'sv' ? lang : defaults.default_lang,
     comments_url: rows.get('comments_url') ?? defaults.comments_url,
     comments_site: rows.get('comments_site') ?? defaults.comments_site,
+    contact_name: rows.get('contact_name') ?? defaults.contact_name,
+    contact_email: rows.get('contact_email') ?? defaults.contact_email,
   }
 }
 

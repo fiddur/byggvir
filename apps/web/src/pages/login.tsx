@@ -12,6 +12,12 @@ type Options<Start extends (input: never) => unknown> = Parameters<Start>[0] ext
   ? Json
   : never
 
+const LegalLinks = ({ say }: Pick<Shared, 'say'>) => (
+  <p class="help">
+    <a href="/privacy">{say('privacy')}</a> · <a href="/terms">{say('terms')}</a>
+  </p>
+)
+
 export const Login = ({ me, say, reload }: Shared) => {
   const [failure, setFailure] = useState<unknown>(
     new URLSearchParams(location.search).has('error')
@@ -49,6 +55,7 @@ export const Login = ({ me, say, reload }: Shared) => {
         </a>
       ) : null}
       {failure === undefined ? null : <p class="error">{errorText(say, failure)}</p>}
+      <LegalLinks say={say} />
     </div>
   )
 }
@@ -119,6 +126,7 @@ export const Join = ({ me, say, reload }: Shared) => {
       ) : null}
       {me.needs_setup ? null : <a href="/app/">{say('have_account')}</a>}
       {failure === undefined ? null : <p class="error">{errorText(say, failure)}</p>}
+      <LegalLinks say={say} />
     </div>
   )
 }

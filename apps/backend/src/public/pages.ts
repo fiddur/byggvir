@@ -31,9 +31,11 @@ import {
 import { markdownHtml, markdownText } from '@byggvir/shared/markdown'
 
 import type { Html } from './html.ts'
+import type { LegalPage } from './legal.ts'
 
 import { html, lines, paragraphs, raw, scriptJson } from './html.ts'
 import { recipeJsonLd, webSource } from './jsonld.ts'
+import { LEGAL_UPDATED, legalBody } from './legal.ts'
 
 export interface PageContext {
   lang: Lang
@@ -118,7 +120,9 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
               >Fredrik Liljegren</a
             >
             ${new Date().getFullYear()}
-            <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0</a></span
+            <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0</a> ·
+            <a href="/privacy">${t(lang, 'privacy_link')}</a> ·
+            <a href="/terms">${t(lang, 'terms_link')}</a></span
           >
         </footer>
         <script type="module" src="/assets/public.js?v=${context.assets_version}"></script>
@@ -794,6 +798,20 @@ export const recipePage = (
       )}
       ${commentsSection(context, recipe)}
     </article>`,
+  )
+}
+
+export const legalPage = (context: PageContext, page: LegalPage, google: boolean): string => {
+  const { lang, site, base } = context
+
+  return layout(
+    context,
+    { title: t(lang, page), path: `/${page}` },
+    html`<h1>${t(lang, page)}</h1>
+      <article class="legal prose">
+        <p class="updated">${t(lang, 'last_updated')} ${LEGAL_UPDATED}</p>
+        ${legalBody(page, lang, { site, base, google })}
+      </article>`,
   )
 }
 

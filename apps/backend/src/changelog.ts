@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 38,
+    date: '2026-12-25',
+    title: { sv: 'Integritetspolicy och användarvillkor', en: 'Privacy policy and terms of service' },
+    text: {
+      sv: 'Sajten har nu en sida om vilka uppgifter den hanterar och en med villkor. Båda länkas i sidfoten och vid inloggningen. En administratör fyller i namn och e-postadress för frågor under Inställningar.',
+      en: 'The site now has a page about which data it handles and one with its terms. Both are linked in the footer and where you sign in. An admin fills in a name and an email address for questions under Settings.',
+    },
+  },
+  {
     id: 37,
     date: '2026-12-25',
     title: { sv: 'Stillsammare sidfot', en: 'A quieter footer' },

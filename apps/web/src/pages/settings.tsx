@@ -118,6 +118,37 @@ export const Settings = ({ me, say, reload }: Shared) => {
               />
             </label>
           </div>
+          <div class="stack">
+            {say('contact')}
+            <p class="help">
+              {say('contact_help')} <a href="/privacy">{say('privacy')}</a> ·{' '}
+              <a href="/terms">{say('terms')}</a>
+            </p>
+            <label>
+              {say('contact_name')}
+              <input
+                type="text"
+                maxLength={100}
+                value={site.contact_name}
+                onInput={(event) => {
+                  setSaved(false)
+                  setSite({ ...site, contact_name: event.currentTarget.value })
+                }}
+              />
+            </label>
+            <label>
+              {say('contact_email')}
+              <input
+                type="email"
+                maxLength={200}
+                value={site.contact_email}
+                onInput={(event) => {
+                  setSaved(false)
+                  setSite({ ...site, contact_email: event.currentTarget.value.trim() })
+                }}
+              />
+            </label>
+          </div>
           <div>
             {say('logo')}
             <p class="help">{say('logo_help')}</p>

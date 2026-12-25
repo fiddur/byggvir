@@ -300,6 +300,15 @@ main {
   font-size: 1.08rem;
 }
 
+.legal {
+  max-width: 44rem;
+}
+
+.legal .updated {
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
 .prose {
   overflow-wrap: anywhere;
 }

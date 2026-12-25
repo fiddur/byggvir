@@ -61,6 +61,9 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - An administrator turns on Google sign-in under Settings, which shows the redirect address to register and
   takes the client ID and secret. The secret cannot be read back, and API tokens and MCP cannot reach these
   settings.
+- Privacy policy and terms of service at `/privacy` and `/terms`, in Swedish and English, linked in the footer. They
+  describe what the site really uses: the parts about Google and comments appear when those are on. Fill in who
+  runs the site under Settings, and read the texts through before relying on them.
 - A link or QR code under Settings signs you in on another device. It works once, within 10 minutes. It is not
   offered over MCP or to API tokens, since it opens the whole account.
 - A REST API and an MCP server over the same functions, so an AI assistant can search, import and edit.

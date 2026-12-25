@@ -12,7 +12,16 @@ import type { PageContext } from '../public/pages.ts'
 
 import { cookie, queryTexts, readAllergens, readCookie, viewerOf } from '../http.ts'
 import { escape } from '../public/html.ts'
-import { frontPage, isFiltered, isListed, listPage, notFoundPage, recipePage } from '../public/pages.ts'
+import {
+  frontPage,
+  isFiltered,
+  isListed,
+  legalPage,
+  listPage,
+  notFoundPage,
+  recipePage,
+} from '../public/pages.ts'
+import { googleClient } from '../services/google.ts'
 import { iconPath, iconWithMargin, imagePath, logoPath } from '../services/images.ts'
 import {
   getRecipe,
@@ -171,6 +180,12 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     )
   })
 
+  for (const name of ['privacy', 'terms'] as const) {
+    app.get(`/${name}`, (request, reply) =>
+      page(reply, legalPage(contextFor(request), name, googleClient(deps) !== undefined)),
+    )
+  }
+
   app.get<{ Querystring: { q?: unknown } }>('/search', (request, reply) => {
     const [q = ''] = queryTexts(request.query.q)
 
@@ -262,7 +277,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
 
   app.get('/sitemap.xml', (_request, reply) => {
     const urls = [
-      `<url><loc>${config.public_url}/</loc></url>`,
+      ...['/', '/privacy', '/terms'].map((address) => `<url><loc>${config.public_url}${address}</loc></url>`),
       ...listRecipes(db, { editor: false, copies: false, limit: 500 }).map(
         (entry) =>
           `<url><loc>${config.public_url}/r/${entry.slug}</loc><lastmod>${entry.updated_at.slice(0, 10)}</lastmod></url>`,
