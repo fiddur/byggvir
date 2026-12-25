@@ -162,7 +162,7 @@ const sv = {
   comments_site: 'Webbplatsens namn i Oratorium',
   contact: 'Vem som driver sajten',
   contact_help:
-    'Visas på sidorna om integritet och villkor, som länkas längst ner på sajten. Google vill ha båda sidorna när du ställer in inloggningen.',
+    'Visas på sidorna om integritet och villkor, som länkas längst ner på sajten. E-postadressen syns först när någon klickar, så att spamrobotar inte hittar den. Google vill ha båda sidorna när du ställer in inloggningen.',
   contact_name: 'Namn',
   contact_email: 'E-postadress för frågor',
   privacy: 'Integritetspolicy',
@@ -395,7 +395,7 @@ const en: Record<Key, string> = {
   comments_site: 'Name of the site in Oratorium',
   contact: 'Who runs the site',
   contact_help:
-    'Shown on the privacy and terms pages, which are linked at the bottom of the site. Google asks for both pages when you set up its sign-in.',
+    'Shown on the privacy and terms pages, which are linked at the bottom of the site. The email address shows only when someone clicks, to keep it from spam bots. Google asks for both pages when you set up its sign-in.',
   contact_name: 'Name',
   contact_email: 'Email address for questions',
   privacy: 'Privacy policy',

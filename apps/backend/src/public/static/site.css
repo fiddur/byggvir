@@ -304,6 +304,16 @@ main {
   max-width: 44rem;
 }
 
+.legal .reveal {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .legal .updated {
   color: var(--quiet);
   font-size: 0.9rem;

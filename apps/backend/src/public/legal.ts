@@ -20,7 +20,12 @@ const hostOf = (address: string): string => new URL(address).host
 const hasComments = ({ comments_url, comments_site }: SiteSettings): boolean =>
   comments_url !== '' && comments_site !== ''
 
-const mail = (address: string): Html => html`<a href="mailto:${address}">${address}</a>`
+const shuffled = (address: string): string =>
+  Buffer.from([...address].toReversed().join('')).toString('base64')
+
+const mail = (address: string, show: string, needsScript: string): Html =>
+  html`<button type="button" class="reveal" data-contact="${shuffled(address)}">${show}</button
+    ><noscript> (${needsScript})</noscript>`
 
 const contactSv = ({ contact_name, contact_email }: SiteSettings): Html =>
   html`<h2>Kontakt</h2>
@@ -30,7 +35,7 @@ const contactSv = ({ contact_name, contact_email }: SiteSettings): Html =>
           ? 'Sajten drivs av administratören som bjuder in redaktörerna.'
           : html`Sajten drivs av ${contact_name}.`
       }
-      ${contact_email === '' ? 'Vänd dig till den som bjöd in dig.' : html`Skriv till ${mail(contact_email)}.`}
+      ${contact_email === '' ? 'Vänd dig till den som bjöd in dig.' : html`Skriv till ${mail(contact_email, 'visa e-postadressen', 'kräver JavaScript')}.`}
     </p>`
 
 const contactEn = ({ contact_name, contact_email }: SiteSettings): Html =>
@@ -41,7 +46,7 @@ const contactEn = ({ contact_name, contact_email }: SiteSettings): Html =>
           ? 'The site is run by the administrator who invites the editors.'
           : html`The site is run by ${contact_name}.`
       }
-      ${contact_email === '' ? 'Contact the person who invited you.' : html`Write to ${mail(contact_email)}.`}
+      ${contact_email === '' ? 'Contact the person who invited you.' : html`Write to ${mail(contact_email, 'show the email address', 'needs JavaScript')}.`}
     </p>`
 
 const privacySv = ({ site, base, google }: LegalFacts): Html =>
