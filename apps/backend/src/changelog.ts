@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 37,
+    date: '2026-12-25',
+    title: { sv: 'Stillsammare sidfot', en: 'A quieter footer' },
+    text: {
+      sv: 'Sidfoten på receptsidorna är nu en liten grå rad som visar vem som har gjort Byggvir och vilken licens som gäller, med länkar till källkoden och licensen. Där byter du också språk, precis som förut.',
+      en: 'The footer on the recipe pages is now one small grey line that says who made Byggvir and which licence applies, with links to the source code and the licence. You still switch language there, as before.',
+    },
+  },
+  {
     id: 36,
     date: '2026-12-25',
     title: { sv: 'Kommentarer och betyg från besökare', en: 'Comments and ratings from visitors' },

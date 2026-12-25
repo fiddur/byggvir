@@ -1204,12 +1204,19 @@ html:has(.overview) {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding-top: 1.2rem;
-  padding-bottom: 2rem;
-  border-top: 1px solid var(--line);
+  gap: 0.25rem 1.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 1rem;
   color: var(--quiet);
-  font-size: 0.85rem;
+  font-size: 0.75rem;
+}
+
+.foot a {
+  color: inherit;
+}
+
+.foot a:hover {
+  color: var(--accent);
 }
 
 @media print {
