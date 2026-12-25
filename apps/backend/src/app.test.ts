@@ -217,6 +217,49 @@ describe('app', () => {
     expect((await get(`/r/ny-sas?${key}`)).statusCode).toBe(200)
   })
 
+  it('shows only the languages the site uses', async () => {
+    const deps = testDeps()
+    const app = buildApp(deps)
+    const headers = { 'accept-language': 'en-GB,en;q=0.9', cookie: 'byggvir_lang=en' }
+    const front = async () => (await app.inject({ url: '/', headers })).body
+
+    expect(await front()).toContain('<html lang="en">')
+    expect(await front()).toContain('lang=sv')
+
+    setSettings(deps.db, { default_lang: 'sv' })
+    expect(await front()).toContain('<html lang="sv">')
+    expect(await front()).not.toContain('lang=en')
+    expect((await app.inject('/api/me')).json()).toMatchObject({ langs: ['sv'], default_lang: 'sv' })
+
+    setSettings(deps.db, { langs: ['sv', 'en'] })
+    expect(await front()).toContain('<html lang="en">')
+    expect((await app.inject({ url: '/', headers: { 'accept-language': 'de' } })).body).toContain(
+      '<html lang="sv">',
+    )
+
+    setSettings(deps.db, { langs: ['en'] })
+    expect((await app.inject({ url: '/', headers: { 'accept-language': 'sv' } })).body).toContain(
+      '<html lang="en">',
+    )
+  })
+
+  it('refuses a default language the site does not use', async () => {
+    const deps = testDeps()
+    deps.db.insert(account).values({ id: 'a', name: 'Ada', role: 'admin', created_at: '2026-12-22' }).run()
+    const token = createApiToken(deps, 'a', 'test')
+    const patch = (payload: Record<string, unknown>) =>
+      buildApp(deps).inject({
+        method: 'PATCH',
+        url: '/api/settings',
+        headers: { authorization: `Bearer ${token}` },
+        payload,
+      })
+
+    expect((await patch({ langs: [] })).statusCode).toBe(400)
+    expect((await patch({ langs: ['sv'], default_lang: 'en' })).statusCode).toBe(400)
+    expect((await patch({ langs: ['en'], default_lang: 'en' })).json()).toMatchObject({ langs: ['en'] })
+  })
+
   it('keeps the language redirect on this site', async () => {
     const moved = await seeded().inject({ url: '//example.org/?lang=en' })
 

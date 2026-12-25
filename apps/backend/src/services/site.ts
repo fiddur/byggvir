@@ -1,7 +1,7 @@
 import type { Category } from '@byggvir/shared'
 import type { CategoryInput, SiteSettings } from '@byggvir/shared/schemas'
 
-import { slugify } from '@byggvir/shared'
+import { langs, slugify } from '@byggvir/shared'
 import { and, asc, eq, ne } from 'drizzle-orm'
 
 import type { Database } from '../db/client.ts'
@@ -12,6 +12,7 @@ import { newId } from '../tokens.ts'
 const defaults: SiteSettings = {
   site_name: 'Byggvir',
   intro: '',
+  langs: [...langs],
   default_lang: 'sv',
   comments_url: '',
   comments_site: '',
@@ -27,12 +28,19 @@ export const getSettings = (db: Database): SiteSettings => {
       .all()
       .map((row) => [row.key, row.value] as const),
   )
-  const lang = rows.get('default_lang')
+  const wanted = langs.find((lang) => lang === rows.get('default_lang'))
+  const listed = rows.get('langs')?.split(',')
+  const chosen = langs.filter((lang) =>
+    listed === undefined ? wanted === undefined || lang === wanted : listed.includes(lang),
+  )
+  const used = chosen.length === 0 ? defaults.langs : chosen
+  const default_lang = wanted ?? defaults.default_lang
 
   return {
     site_name: rows.get('site_name') ?? defaults.site_name,
     intro: rows.get('intro') ?? defaults.intro,
-    default_lang: lang === 'en' || lang === 'sv' ? lang : defaults.default_lang,
+    langs: used,
+    default_lang: used.includes(default_lang) ? default_lang : (used[0] ?? defaults.default_lang),
     comments_url: rows.get('comments_url') ?? defaults.comments_url,
     comments_site: rows.get('comments_site') ?? defaults.comments_site,
     contact_name: rows.get('contact_name') ?? defaults.contact_name,
@@ -65,7 +73,8 @@ export const setIconVersion = (db: Database, value: string): void => setVersion(
 export const setSettings = (db: Database, values: Partial<SiteSettings>): SiteSettings => {
   for (const [key, value] of Object.entries(values)) {
     if (value === undefined) continue
-    const stored = key === 'comments_url' ? value.replace(/\/+$/, '') : value
+    const text = Array.isArray(value) ? value.join(',') : value
+    const stored = key === 'comments_url' ? text.replace(/\/+$/, '') : text
     db.insert(setting)
       .values({ key, value: stored })
       .onConflictDoUpdate({ target: setting.key, set: { value: stored } })

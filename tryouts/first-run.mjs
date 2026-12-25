@@ -718,6 +718,31 @@ try {
   expect(true, 'the assistant is listed under connected apps')
   await page.screenshot({ path: path.join(shots, 'settings.png'), fullPage: true })
 
+  const english = await browser.newContext({ locale: 'en-GB', viewport: { width: 1100, height: 900 } })
+  const reader = await english.newPage()
+  const langOfFront = async () => {
+    await reader.goto(`${base}/`)
+
+    return reader.locator('html').getAttribute('lang')
+  }
+  const saveSettings = async () => {
+    await page.getByRole('button', { name: 'Spara' }).first().click()
+    await page.getByText('Sparat').waitFor()
+  }
+  expect((await langOfFront()) === 'en', 'an English browser gets English when both languages are used')
+  await page.getByRole('checkbox', { name: 'English' }).uncheck()
+  await saveSettings()
+  expect(
+    (await langOfFront()) === 'sv' && (await reader.getByRole('link', { name: 'English' }).count()) === 0,
+    'and Swedish, with nothing to switch to, when only Swedish is used',
+  )
+  await reader.goto(`${base}/app/`)
+  await reader.getByRole('button', { name: 'Logga in' }).first().waitFor()
+  await page.screenshot({ path: path.join(shots, 'languages.png') })
+  await page.getByRole('checkbox', { name: 'English' }).check()
+  await saveSettings()
+  await english.close()
+
   const introBox = page
     .getByLabel('Introduktion på startsidan', { exact: true })
     .and(page.locator('textarea'))

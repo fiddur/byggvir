@@ -85,7 +85,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: Deps): void => 
     build: (say: (typeof texts)['sv']) => { title: string; body: Html },
   ): FastifyReply => {
     const site = getSettings(db)
-    const lang = pickLang(request.headers['accept-language'], site.default_lang)
+    const lang = pickLang(request.headers['accept-language'], site)
     const { title, body } = build(texts[lang])
 
     return guarded(reply)

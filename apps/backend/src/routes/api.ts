@@ -372,7 +372,14 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
 
     const body = bodyOf(siteSettingsSchema.partial(), request)
 
-    return body === undefined ? fail(reply, 400, 'invalid') : setSettings(db, body)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    const used = body.langs ?? getSettings(db).langs
+    if (body.default_lang !== undefined && !used.includes(body.default_lang)) {
+      return fail(reply, 400, 'invalid')
+    }
+
+    return setSettings(db, body)
   })
 
   app.get('/api/changelog', (request, reply) => {

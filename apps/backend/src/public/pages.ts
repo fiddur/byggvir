@@ -19,6 +19,7 @@ import {
   formatMinutes,
   formatServings,
   freeFromName,
+  langNames,
   measureModes,
   measureText,
   overviewOf,
@@ -58,6 +59,12 @@ interface Head {
   front?: boolean
   canonical?: string
 }
+
+const languageLinks = (used: readonly Lang[], kept: string): Html | false =>
+  used.length > 1 &&
+  html`<span
+    >${used.map((code, index) => html`${index > 0 && ' · '}<a href="?${kept}lang=${code}" rel="nofollow">${langNames[code]}</a>`)}</span
+  >`
 
 const layout = (context: PageContext, head: Head, body: Html): string => {
   const { lang, site, base } = context
@@ -111,10 +118,7 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
         </header>
         <main>${body}</main>
         <footer class="foot">
-          <span
-            ><a href="?${kept}lang=sv" rel="nofollow">Svenska</a> ·
-            <a href="?${kept}lang=en" rel="nofollow">English</a></span
-          >
+          ${languageLinks(site.langs, kept)}
           <span
             ><a href="${context.source_url}">Byggvir</a> ©<a href="https://www.linkedin.com/in/fiddur/"
               >Fredrik Liljegren</a

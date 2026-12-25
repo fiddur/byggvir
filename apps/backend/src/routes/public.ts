@@ -69,9 +69,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     const site = getSettings(db)
     const chosen = readCookie(request.headers.cookie, LANG_COOKIE)
     const lang: Lang =
-      chosen === 'sv' || chosen === 'en'
-        ? chosen
-        : pickLang(request.headers['accept-language'], site.default_lang)
+      site.langs.find((used) => used === chosen) ?? pickLang(request.headers['accept-language'], site)
 
     return {
       lang,

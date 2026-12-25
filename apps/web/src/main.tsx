@@ -1,5 +1,6 @@
 import type { Lang, Me } from '@byggvir/shared'
 
+import { pickLang } from '@byggvir/shared'
 import { render } from 'preact'
 import { LocationProvider, Route, Router, useLocation } from 'preact-iso'
 import { useEffect, useState } from 'preact/hooks'
@@ -69,9 +70,6 @@ const Nav = ({ me, say, reload }: Shared) => {
 
 const NEXT = 'byggvir_next'
 
-const langOf = (me: Me): Lang =>
-  navigator.language.startsWith('en') ? 'en' : navigator.language.startsWith('sv') ? 'sv' : me.default_lang
-
 const App = () => {
   const [me, setMe] = useState<Me>()
   const reload = async () => setMe(await api.get<Me>('/api/me'))
@@ -80,7 +78,7 @@ const App = () => {
     void reload()
   }, [])
 
-  const lang = me === undefined ? undefined : langOf(me)
+  const lang = me === undefined ? undefined : pickLang(navigator.language, me)
 
   useEffect(() => {
     if (lang !== undefined) runTimers(lang)
