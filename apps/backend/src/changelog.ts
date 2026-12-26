@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 49,
+    date: '2026-12-26',
+    title: {
+      sv: 'Andra appar kan läsa hela näringsvärdet',
+      en: 'Other apps can read the full nutrition facts',
+    },
+    text: {
+      sv: 'Receptsidorna berättar nu för andra appar vad en portion väger och hur mycket vitaminer och mineraler den innehåller, så att till exempel en matdagbok kan logga ett recept från dess adress. Sidorna ser ut som förut.',
+      en: 'Recipe pages now tell other apps what a portion weighs and how much of each vitamin and mineral it holds, so that a food diary, for example, can log a recipe from its address. The pages look the same as before.',
+    },
+  },
+  {
     id: 48,
     date: '2026-12-26',
     title: {

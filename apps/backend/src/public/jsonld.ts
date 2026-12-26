@@ -1,6 +1,6 @@
-import type { Recipe } from '@byggvir/shared'
+import type { Lang, NutrientId, NutrientUnit, Recipe, RecipeNutrition } from '@byggvir/shared'
 
-import { allergenClaim, formatQuantity } from '@byggvir/shared'
+import { allergenClaim, formatQuantity, nutrients } from '@byggvir/shared'
 import { markdownText } from '@byggvir/shared/markdown'
 
 const duration = (minutes: number | null): string | undefined =>
@@ -31,20 +31,60 @@ const basis = (recipe: Recipe): unknown[] => {
 const grams = (value: number | undefined): string | undefined =>
   value === undefined ? undefined : `${Math.round(value * 10) / 10} g`
 
-const nutritionOf = ({ nutrition }: Recipe): Record<string, unknown> | undefined => {
+const milligrams = (value: number | undefined): string | undefined =>
+  value === undefined ? undefined : `${Math.round(value)} mg`
+
+const inStandardFields: ReadonlySet<NutrientId> = new Set([
+  'energy_kcal',
+  'fat',
+  'saturated_fat',
+  'carbohydrate',
+  'sugars',
+  'fibre',
+  'protein',
+  'sodium',
+  'cholesterol',
+])
+
+const unitCodes: Record<NutrientUnit, string> = { kJ: 'KJO', kcal: 'E14', g: 'GRM', mg: 'MGM', µg: 'MC' }
+
+const moreNutrients = (held: RecipeNutrition, lang: Lang): Record<string, unknown>[] =>
+  nutrients.flatMap(({ id, name, unit }) => {
+    const value = held.per_portion?.[id]
+    if (value === undefined || inStandardFields.has(id)) return []
+
+    return [
+      {
+        '@type': 'PropertyValue',
+        propertyID: id,
+        name: name[lang],
+        [held.at_least.includes(id) ? 'minValue' : 'value']: Number(value.toPrecision(3)),
+        unitText: unit,
+        unitCode: unitCodes[unit],
+      },
+    ]
+  })
+
+const nutritionOf = ({ nutrition }: Recipe, lang: Lang): Record<string, unknown> | undefined => {
   const values = nutrition?.per_portion
   if (nutrition?.state !== 'complete' || values === null || values === undefined) return undefined
 
+  const { monounsaturated_fat: mono, polyunsaturated_fat: poly } = values
+
   return {
     '@type': 'NutritionInformation',
+    servingSize: nutrition.portions === null ? undefined : grams(nutrition.weight_g / nutrition.portions),
     calories: values.energy_kcal === undefined ? undefined : `${Math.round(values.energy_kcal)} kcal`,
     fatContent: grams(values.fat),
     saturatedFatContent: grams(values.saturated_fat),
+    unsaturatedFatContent: mono === undefined || poly === undefined ? undefined : grams(mono + poly),
     carbohydrateContent: grams(values.carbohydrate),
     sugarContent: grams(values.sugars),
     fiberContent: grams(values.fibre),
     proteinContent: grams(values.protein),
-    sodiumContent: values.sodium === undefined ? undefined : `${Math.round(values.sodium)} mg`,
+    cholesterolContent: milligrams(values.cholesterol),
+    sodiumContent: milligrams(values.sodium),
+    additionalProperty: moreNutrients(nutrition, lang),
   }
 }
 
@@ -52,7 +92,7 @@ export const recipeJsonLd = (
   recipe: Recipe,
   base: string,
   siteName: string,
-  lang: string,
+  lang: Lang,
 ): Record<string, unknown> => {
   const url = `${base}/r/${recipe.slug}`
   const tags = recipe.tags.filter((entry) => allergenClaim(entry.name) === undefined)
@@ -95,7 +135,7 @@ export const recipeJsonLd = (
             bestRating: 5,
             worstRating: 1,
           },
-    nutrition: nutritionOf(recipe),
+    nutrition: nutritionOf(recipe, lang),
     sameAs: recipe.source_relation === 'copy' ? (webSource(recipe) ?? undefined) : undefined,
     isBasedOn: [...basis(recipe), ...(recipe.base === null ? [] : [`${base}/r/${recipe.base.slug}`])],
   }
