@@ -3,12 +3,22 @@ import type {
   FoodDetail,
   IngredientHint,
   NutrientValues,
+  NutritionCheck,
+  NutritionCheckGap,
   NutritionFoodHit,
   ParsedIngredient,
 } from '@byggvir/shared'
 import type { FoodInput, FoodPatch, IngredientCheckInput, IngredientInput } from '@byggvir/shared/schemas'
 
-import { allergenIds, defaultMeasures, foldText, nutrientIds, showMeasures, unitById } from '@byggvir/shared'
+import {
+  allergenIds,
+  defaultMeasures,
+  foldText,
+  nutrientIds,
+  recipeNutrition,
+  showMeasures,
+  unitById,
+} from '@byggvir/shared'
 import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 
 import type { Database, Transaction } from '../db/client.ts'
@@ -20,7 +30,7 @@ import { builtInDensity } from './densities.ts'
 import { foodNames } from './food-names.ts'
 import { foodChains, foodNutrition } from './food-sources.ts'
 import { getNutritionFood, nutritionFoodHit, searchNutritionFoods } from './nutrition-data.ts'
-import { foodIdFor, resolvedIngredient, respelled } from './recipes.ts'
+import { foodIdFor, nutritionRowsOf, resolvedIngredient, respelled } from './recipes.ts'
 import { casedLike, checkName } from './spelling.ts'
 
 type Reader = Database | Transaction
@@ -301,4 +311,64 @@ export const checkIngredients = (
   const held = collection(db, recipe_id)
 
   return ingredients.flatMap((input, row) => hintFor(input, row, held))
+}
+
+export const checkNutrition = (
+  db: Database,
+  { ingredients, servings, finished_weight_g }: IngredientCheckInput,
+): NutritionCheck => {
+  if (searchNutritionFoods(db, 'a', 1).length === 0) return { available: false, nutrition: null, gaps: [] }
+
+  const foods = new Map(
+    db
+      .select({ id: food.id, key: food.name_key })
+      .from(food)
+      .all()
+      .map((row) => [row.key, row.id] as const),
+  )
+  const rows = nutritionRowsOf(
+    db,
+    ingredients.flatMap((input) => {
+      const parts = resolvedIngredient(input)
+      const name = parts.food?.trim() ?? ''
+
+      return parts.is_header || name === ''
+        ? []
+        : [{ ...parts, text: input.text, food: name, food_id: foods.get(foldText(name)) ?? null }]
+    }),
+  )
+  const gaps = [
+    ...new Map(
+      rows
+        .flatMap((row): NutritionCheckGap[] => {
+          const values: NutritionCheckGap[] =
+            row.values === null
+              ? [
+                  {
+                    food: row.name,
+                    text: row.text,
+                    reason: 'no_values',
+                    suggestion: suggestionsFor(db, row.name)[0] ?? null,
+                  },
+                ]
+              : []
+          const weight: NutritionCheckGap[] =
+            row.grams === null && row.by_piece
+              ? [{ food: row.name, text: row.text, reason: 'no_weight', suggestion: null }]
+              : []
+
+          return [...values, ...weight]
+        })
+        .map((gap) => [`${gap.reason} ${foldText(gap.food)}`, gap] as const),
+    ).values(),
+  ]
+
+  return {
+    available: true,
+    nutrition: recipeNutrition(rows, {
+      servings: servings ?? null,
+      finished_weight_g: finished_weight_g ?? null,
+    }),
+    gaps,
+  }
 }

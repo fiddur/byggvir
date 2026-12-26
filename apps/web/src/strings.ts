@@ -105,6 +105,15 @@ const sv = {
   new_foods: 'Nytt i samlingen:',
   new_foods_help: 'Kontrollera gärna stavningen.',
   no_weight: 'Saknar vikt per dl:',
+  hint_no_nutrition: 'Näringsvärde saknas:',
+  hint_no_nutrition_help:
+    'Använd förslaget om det är samma sak. Annat väljer du under Ingredienser när receptet är sparat. Det du väljer gäller i alla recept.',
+  hint_no_piece: 'Saknar vikt per styck:',
+  hint_no_piece_help: 'Näringsvärdet räknas på gram. Skriv vad en styck väger utan skal.',
+  status_complete: 'kan räknas ut,',
+  status_at_least: 'visas som "minst" eftersom något saknas,',
+  status_incomplete: 'visas inte för besökare förrän det som saknas är ifyllt.',
+  per_portion: 'per portion',
   no_weight_help:
     'Utan vikt per dl kan mängden inte räknas om till gram. Vikten du skriver här gäller i alla recept.',
   steps: 'Gör så här',
@@ -388,6 +397,15 @@ const en: Record<Key, string> = {
   new_foods: 'New to the collection:',
   new_foods_help: 'Please check the spelling.',
   no_weight: 'No weight per dl:',
+  hint_no_nutrition: 'No nutrition values:',
+  hint_no_nutrition_help:
+    'Use the suggestion if it is the same thing. Anything else is chosen under Ingredients once the recipe is saved. What you choose applies in every recipe.',
+  hint_no_piece: 'No weight per piece:',
+  hint_no_piece_help: 'Nutrition is counted on grams. Type what one piece weighs without peel or shell.',
+  status_complete: 'can be counted,',
+  status_at_least: 'shown as "at least" since something is missing,',
+  status_incomplete: 'not shown to visitors until what is missing is filled in.',
+  per_portion: 'per serving',
   no_weight_help:
     'Without a weight per dl the amount cannot be converted to grams. The weight you type here is used in every recipe.',
   steps: 'Method',

@@ -25,7 +25,14 @@ import type { Viewer } from '../http.ts'
 import { bodyOf, fail, queryTexts, viewerOf } from '../http.ts'
 import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } from '../services/accounts.ts'
 import { getChangelog, markChangelogSeen } from '../services/changelog.ts'
-import { addFood, checkIngredients, getFood, listFoods, updateFood } from '../services/foods.ts'
+import {
+  addFood,
+  checkIngredients,
+  checkNutrition,
+  getFood,
+  listFoods,
+  updateFood,
+} from '../services/foods.ts'
 import { getGoogleSettings, removeGoogleSettings, setGoogleSettings } from '../services/google.ts'
 import { createImageUpload, getImageUpload } from '../services/image-uploads.ts'
 import { removeIcon, removeLogo, storeIcon, storeImage, storeLogo } from '../services/images.ts'
@@ -292,7 +299,9 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
 
     const body = bodyOf(ingredientCheckSchema, request)
 
-    return body === undefined ? fail(reply, 400, 'invalid') : { hints: checkIngredients(db, body) }
+    return body === undefined
+      ? fail(reply, 400, 'invalid')
+      : { hints: checkIngredients(db, body), nutrition: checkNutrition(db, body) }
   })
 
   app.patch<Id>('/api/foods/:id', (request, reply) => {

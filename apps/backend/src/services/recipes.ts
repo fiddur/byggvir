@@ -352,12 +352,49 @@ const pieceOf = (chains: FoodChains, unit: string | null, foodId: string | null,
     ? chains.pieceWeight(foodId, name).value
     : builtInPieceWeight(name === null ? null : `${unit} ${name}`)
 
+export interface CountedRow {
+  text: string
+  amount: number | null
+  amount_max: number | null
+  unit: string | null
+  note: string | null
+  food_id: string | null
+  food: string | null
+}
+
+export const nutritionRowsOf = (
+  db: Reader,
+  rows: CountedRow[],
+): (NutritionRow & { text: string; by_piece: boolean })[] => {
+  const chains = foodChains(db)
+  const valuesOf = foodNutrition(
+    db,
+    chains,
+    rows.flatMap((row) => (row.food_id === null && row.food !== null ? [row.food] : [])),
+  )
+
+  return rows.flatMap((row) => {
+    const facts = valuesOf(row.food_id, row.food)
+    const g_per_dl = chains.density(row.food_id, row.food, row.note).value
+    const weight = rowWeight({ ...row, g_per_dl }, pieceOf(chains, row.unit, row.food_id, row.food))
+    if (facts.source === 'not_counted' || weight === 'no_amount') return []
+
+    return [
+      {
+        name: row.food ?? row.text,
+        grams: weight === 'no_weight' ? null : weight.grams,
+        values: Object.keys(facts.values).length === 0 ? null : facts.values,
+        text: row.text,
+        by_piece: row.unit === null || row.unit === 'st',
+      },
+    ]
+  })
+}
+
 const nutritionOf = (
   db: Reader,
   held: { id: string; servings: number | null; finished_weight_g: number | null },
 ): RecipeNutrition | null => {
-  const chains = foodChains(db)
-  const valuesOf = foodNutrition(db, chains)
   const rows = db
     .select({
       text: ingredient.original_text,
@@ -373,22 +410,8 @@ const nutritionOf = (
     .where(and(eq(ingredient.recipe_id, held.id), eq(ingredient.is_header, false)))
     .orderBy(asc(ingredient.position))
     .all()
-    .flatMap((row): NutritionRow[] => {
-      const facts = valuesOf(row.food_id)
-      const g_per_dl = chains.density(row.food_id, row.food, row.note).value
-      const weight = rowWeight({ ...row, g_per_dl }, pieceOf(chains, row.unit, row.food_id, row.food))
-      if (facts.source === 'not_counted' || weight === 'no_amount') return []
 
-      return [
-        {
-          name: row.food ?? row.text,
-          grams: weight === 'no_weight' ? null : weight.grams,
-          values: Object.keys(facts.values).length === 0 ? null : facts.values,
-        },
-      ]
-    })
-
-  return recipeNutrition(rows, held)
+  return recipeNutrition(nutritionRowsOf(db, rows), held)
 }
 
 const stepsOf = (db: Reader, recipeId: string): Step[] => {

@@ -248,6 +248,8 @@ export const ingredientCheckSchema = z.object({
   recipe_id: id
     .optional()
     .describe('The recipe the lines belong to, so that its own saved spelling does not count as known'),
+  servings: recipeFields.servings.optional(),
+  finished_weight_g: recipeFields.finished_weight_g.optional(),
 })
 
 export const ratingInputSchema = z.object({ score: z.number().int().min(1).max(5).nullable() })

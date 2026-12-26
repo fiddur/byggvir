@@ -803,6 +803,22 @@ try {
   await page.getByText('Näringsvärdet visas inte för besökare ännu.').waitFor()
   await page.getByText(/Saknar näringsvärde: .*honung/).waitFor()
   expect(true, 'an editor sees why a recipe has no nutrition facts yet')
+  await page.goto(`${base}/app/new`)
+  await page.getByLabel('Ingredienser').first().fill('100 g mandel\n2 kumquat\n50 g saltat smör')
+  const nutritionHints = page.locator('.ingredient-hints')
+  await nutritionHints.getByText('Näringsvärde saknas:').click()
+  await nutritionHints
+    .locator('li', { hasText: 'saltat smör' })
+    .getByRole('button', { name: 'Använd' })
+    .click()
+  await nutritionHints
+    .locator('li', { hasText: 'kumquat' })
+    .first()
+    .getByRole('button', { name: 'Räknas inte' })
+    .click()
+  await nutritionHints.getByText(/Näringsvärde: kan räknas ut, \d+ kcal per portion\./).waitFor()
+  expect(true, 'the editor warns about missing nutrition values and links them in one tap')
+  await page.screenshot({ path: path.join(shots, 'editor-nutrition.png'), fullPage: true })
   await page.goto(`${base}/app/settings`)
   await page.getByRole('checkbox', { name: 'English' }).waitFor()
 

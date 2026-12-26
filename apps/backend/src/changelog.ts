@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 46,
+    date: '2026-12-26',
+    title: {
+      sv: 'Redigeraren säger vad näringsvärdet saknar',
+      en: 'The editor says what the nutrition facts lack',
+    },
+    text: {
+      sv: 'När du skriver ingredienser visar redigeraren nu vilka som saknar näringsvärde eller vikt per styck. Du kan godkänna ett förslag från Livsmedelsverket, säga att ingrediensen inte räknas eller fylla i vikten direkt där. En rad under ingredienserna berättar om receptets näringsvärde kommer att visas för besökare.',
+      en: 'When you write ingredients, the editor now shows which ones lack nutrition values or a weight per piece. You can accept a suggestion from Livsmedelsverket, say that the ingredient is not counted, or fill in the weight right there. A line below the ingredients tells whether the nutrition facts will be shown to visitors.',
+    },
+  },
+  {
     id: 45,
     date: '2026-12-26',
     title: { sv: 'Näringsvärde på recepten', en: 'Nutrition facts on the recipes' },

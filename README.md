@@ -48,7 +48,8 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   the page is made. Visitors see it when ingredients without values make up at most 10 % of the weight
   ("at least" above 2 %); otherwise only editors see what is missing. An optional finished weight makes
   per 100 g right for things that boil down or bake. Public pages carry the values per serving as
-  schema.org data when nothing is missing.
+  schema.org data when nothing is missing. The editor lists the ingredients that lack values or a weight
+  per piece, with a suggested match to accept in one tap, and says what visitors will see.
 - Recipes can be public or private, and can be drafts. Drafts are shared between everyone who can sign in.
 - A share icon by the title, for people who are signed in, gives the link to a recipe. For a private recipe
   or a draft the link carries a key, and anyone who has it can read that recipe. Such links do not expire;
