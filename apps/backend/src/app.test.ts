@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { buildApp } from './app.ts'
 import { account } from './db/schema.ts'
 import { createApiToken } from './services/accounts.ts'
+import { listFoods, updateFood } from './services/foods.ts'
 import { setGoogleSettings } from './services/google.ts'
 import { createRecipe, updateRecipe } from './services/recipes.ts'
 import { shareUrl } from './services/share.ts'
@@ -47,6 +48,83 @@ describe('app', () => {
 
     const json = await app.inject({ url: '/r/kladdkaka.json' })
     expect(json.json().ingredients[0].food).toBe('smör')
+  })
+
+  it('publishes detailed nutrition for other apps, with units and the weight of a portion', async () => {
+    const deps = testDeps()
+    const made = createRecipe(
+      deps,
+      recipeInputSchema.parse({
+        title: 'Smörgröt',
+        is_public: true,
+        servings: 4,
+        ingredients: [{ text: '100 g smör' }, { text: '300 g havregryn' }],
+      }),
+      null,
+    )
+    const give = (name: string, nutrition: Record<string, number>) => {
+      const id = listFoods(deps.db).find((food) => food.name === name)?.id ?? ''
+      updateFood(deps.db, id, { nutrition })
+    }
+    give('smör', { energy_kcal: 766, fat: 86.3, cholesterol: 220, vitamin_a: 896.2, vitamin_d: 0.4 })
+    give('havregryn', { energy_kcal: 380, fat: 7, cholesterol: 0, vitamin_a: 0 })
+    const app = buildApp(deps)
+    const nutritionIn = async () => {
+      const page = await app.inject({ url: '/r/smorgrot', headers: { 'accept-language': 'en' } })
+
+      return JSON.parse(/ld\+json"\s*>(.*?)<\/script>/s.exec(page.body)?.[1] ?? '{}').nutrition
+    }
+
+    const json = (await app.inject({ url: '/r/smorgrot.json' })).json()
+    expect(json).toMatchObject({
+      format: 'byggvir-recipe',
+      format_version: 1,
+      url: 'http://localhost:3000/r/smorgrot',
+      nutrition: {
+        state: 'complete',
+        weight_g: 400,
+        portions: 4,
+        portion_weight_g: 100,
+        at_least: ['vitamin_d'],
+        units: { energy_kcal: 'kcal', fat: 'g', cholesterol: 'mg', vitamin_a: 'µg', vitamin_d: 'µg' },
+      },
+    })
+    expect(json).not.toHaveProperty('my_rating')
+    expect(Object.keys(json.nutrition.units)).toEqual(Object.keys(json.nutrition.per_portion))
+
+    expect(await nutritionIn()).toEqual({
+      '@type': 'NutritionInformation',
+      servingSize: '100 g',
+      calories: '477 kcal',
+      fatContent: '26.8 g',
+      cholesterolContent: '55 mg',
+      additionalProperty: [
+        {
+          '@type': 'PropertyValue',
+          propertyID: 'vitamin_a',
+          name: expect.any(String),
+          value: 224,
+          unitText: 'µg',
+          unitCode: 'MC',
+        },
+        {
+          '@type': 'PropertyValue',
+          propertyID: 'vitamin_d',
+          name: expect.any(String),
+          minValue: 0.1,
+          unitText: 'µg',
+          unitCode: 'MC',
+        },
+      ],
+    })
+
+    updateRecipe(deps, made.id, { servings: null })
+    expect(await nutritionIn()).toBeUndefined()
+    expect((await app.inject({ url: '/r/smorgrot.json' })).json().nutrition).toMatchObject({
+      portions: null,
+      per_portion: null,
+      portion_weight_g: null,
+    })
   })
 
   it('makes timers of the times in a step, or of its minutes when the text has none', async () => {

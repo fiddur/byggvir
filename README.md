@@ -18,7 +18,8 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   the visitor's browser language (an admin chooses under Settings), light or
   dark after the device. A front page with one row per category, search, category and tag pages.
 - Every recipe page carries schema.org `Recipe` structured data, and the same recipe is available as plain
-  JSON at `/r/<slug>.json`. There is a sitemap and an Atom feed at `/feed.xml`.
+  JSON at `/r/<slug>.json`, with every nutrition value per portion and per 100 g. How to read both from another
+  app is described in [docs/RECIPE-DATA.md](docs/RECIPE-DATA.md). There is a sitemap and an Atom feed at `/feed.xml`.
 - Portions can be scaled on the recipe page.
 - Times written in a step ("20 minuter", "1 h 40 min", "3½–5 min") are timers on the recipe page: tap to start,
   then pause, add or take off minutes. A range starts at its lower end. Timers run in the browser, follow along

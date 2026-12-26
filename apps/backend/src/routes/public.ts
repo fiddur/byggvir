@@ -21,6 +21,7 @@ import {
   notFoundPage,
   recipePage,
 } from '../public/pages.ts'
+import { publishedRecipe } from '../public/recipe-json.ts'
 import { googleClient } from '../services/google.ts'
 import { iconPath, iconWithMargin, imagePath, logoPath } from '../services/images.ts'
 import {
@@ -246,9 +247,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
     }
 
     if (json) {
-      const { my_rating: _mine, ...shared } = found
-
-      return reply.header('access-control-allow-origin', '*').send(shared)
+      return reply.header('access-control-allow-origin', '*').send(publishedRecipe(found, config.public_url))
     }
 
     const subIds = found.ingredients.flatMap((row) => row.sub_recipe_id ?? row.made_with_recipe_id ?? [])
