@@ -484,6 +484,54 @@ h1.small {
   border-radius: 0.6rem;
 }
 
+.foods fieldset.source {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.foods .source .list {
+  margin: 0;
+}
+
+.foods .source select {
+  width: 100%;
+}
+
+.foods .suggestion {
+  display: block;
+  padding: 0.2rem 0;
+  font-size: 0.85rem;
+}
+
+.foods .suggestion button {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.foods fieldset.own-values {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.foods .own-values label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.foods .own-values input {
+  width: 6rem;
+  text-align: right;
+}
+
 .foods .weight {
   display: flex;
   align-items: center;

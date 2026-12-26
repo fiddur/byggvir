@@ -33,7 +33,7 @@ import {
 } from '../db/schema.ts'
 import { newId } from '../tokens.ts'
 import { assessRow, combined } from './allergens.ts'
-import { builtInDensity } from './densities.ts'
+import { foodChains } from './food-sources.ts'
 
 type Reader = Database | Transaction
 
@@ -140,20 +140,26 @@ const allergenRows = (db: Reader, ids: string[], held: Map<string, AllergenRow[]
   if (missing.length === 0) return held
 
   for (const id of missing) held.set(id, [])
+  const chains = foodChains(db)
   const rows = db
     .select({
       id: ingredient.id,
       recipe_id: ingredient.recipe_id,
       text: ingredient.original_text,
+      food_id: ingredient.food_id,
       food: food.name,
       note: ingredient.note,
-      own: food.allergens,
       sub_recipe_id: ingredient.sub_recipe_id,
     })
     .from(ingredient)
     .leftJoin(food, eq(food.id, ingredient.food_id))
     .where(and(inArray(ingredient.recipe_id, missing), eq(ingredient.is_header, false)))
     .all()
+    .map(({ food_id, ...row }) => {
+      const assessed = row.food === null ? undefined : chains.allergens(food_id, row.food)
+
+      return { ...row, food: assessed?.name ?? row.food, own: assessed?.own ?? null }
+    })
   for (const row of rows) held.get(row.recipe_id)?.push(row)
 
   return allergenRows(
@@ -296,6 +302,7 @@ export const respelled = (text: string, name: string): string => {
 const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] => {
   const held = allergenRows(db, [recipeId])
   const assessments = new Map((held.get(recipeId) ?? []).map((row) => [row.id, assessIn(held, row)] as const))
+  const chains = foodChains(db)
 
   return db
     .select({
@@ -306,9 +313,9 @@ const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] => {
       amount: ingredient.amount,
       amount_max: ingredient.amount_max,
       unit: ingredient.unit,
+      food_id: ingredient.food_id,
       food: food.name,
       note: ingredient.note,
-      g_per_dl: food.g_per_dl,
       base_ingredient_id: ingredient.base_ingredient_id,
       sub_recipe_id: ingredient.sub_recipe_id,
     })
@@ -317,10 +324,10 @@ const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] => {
     .where(eq(ingredient.recipe_id, recipeId))
     .orderBy(asc(ingredient.position))
     .all()
-    .map((row) => ({
+    .map(({ food_id, ...row }) => ({
       ...row,
       food: row.is_header ? headingOf(row.text) : writtenName(row.text, row.food),
-      g_per_dl: row.is_header ? null : (row.g_per_dl ?? builtInDensity(row.food, row.note)),
+      g_per_dl: row.is_header ? null : chains.density(food_id, row.food, row.note).value,
       allergens: assessments.get(row.id)?.allergens ?? [],
       allergens_assessed: row.is_header || (assessments.get(row.id)?.assessed ?? false),
     }))

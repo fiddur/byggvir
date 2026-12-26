@@ -1,4 +1,4 @@
-import type { NutritionImport } from '@byggvir/shared'
+import type { Food, NutritionImport } from '@byggvir/shared'
 
 import { useEffect, useState } from 'preact/hooks'
 
@@ -47,6 +47,7 @@ const Status = ({ held, say, lang }: Pick<Shared, 'say' | 'lang'> & { held: Nutr
 
 const NutritionCard = ({ say, lang }: Pick<Shared, 'say' | 'lang'>) => {
   const [held, setHeld] = useState<NutritionImport>()
+  const [unlinked, setUnlinked] = useState<number>()
   const [failure, setFailure] = useState<unknown>()
 
   const load = () => api.get<NutritionImport>('/api/nutrition/import').then(setHeld).catch(setFailure)
@@ -67,6 +68,14 @@ const NutritionCard = ({ say, lang }: Pick<Shared, 'say' | 'lang'>) => {
     setFailure(undefined)
     action().then(setHeld).catch(setFailure)
   }
+
+  useEffect(() => {
+    if (held?.state === 'running') return
+    void api
+      .get<{ foods: Food[] }>('/api/foods?without_nutrition=true')
+      .then((answer) => setUnlinked(answer.foods.length))
+      .catch(() => setUnlinked(undefined))
+  }, [held?.state, held?.food_count])
 
   const running = held?.state === 'running'
   const empty = held?.food_count === 0
@@ -98,6 +107,12 @@ const NutritionCard = ({ say, lang }: Pick<Shared, 'say' | 'lang'>) => {
             )}
           </div>
         </>
+      )}
+      {unlinked === undefined || unlinked === 0 || empty ? null : (
+        <p>
+          {say('nutrition_unlinked')}: {unlinked}.{' '}
+          <a href="/app/foods?view=no_nutrition">{say('nutrition_link_them')}</a>
+        </p>
       )}
       <p class="help">
         {say('nutrition_credit')}{' '}

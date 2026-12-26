@@ -4,7 +4,7 @@ import { foldText, nutrientAmount, nutrientFor } from '@byggvir/shared'
 import { and, eq, sql } from 'drizzle-orm'
 import { z } from 'zod'
 
-import type { Database } from '../db/client.ts'
+import type { Database, Transaction } from '../db/client.ts'
 import type { Deps } from '../deps.ts'
 
 import { nutritionFood, setting } from '../db/schema.ts'
@@ -284,7 +284,7 @@ export const removeNutritionData = (deps: Pick<Deps, 'db' | 'now'>): NutritionIm
 
 type Row = typeof nutritionFood.$inferSelect
 
-const hit = (row: Row): NutritionFoodHit => ({
+export const nutritionFoodHit = (row: Row): NutritionFoodHit => ({
   id: row.id,
   source: row.source,
   source_id: row.source_id,
@@ -306,7 +306,11 @@ const rankOf = (name: string, wanted: string, first: string): number => {
 
 const CANDIDATES = 500
 
-export const searchNutritionFoods = (db: Database, q: string, limit = 20): NutritionFoodHit[] => {
+export const searchNutritionFoods = (
+  db: Database | Transaction,
+  q: string,
+  limit = 20,
+): NutritionFoodHit[] => {
   const wanted = foldText(q).replaceAll(/\s+/g, ' ')
   const words = wanted.split(' ').filter((word) => word !== '')
   const [first] = words
@@ -329,13 +333,18 @@ export const searchNutritionFoods = (db: Database, q: string, limit = 20): Nutri
         a.row.name.localeCompare(b.row.name, 'sv'),
     )
     .slice(0, limit)
-    .map(({ row }) => hit(row))
+    .map(({ row }) => nutritionFoodHit(row))
 }
 
-export const getNutritionFood = (db: Database, id: string): NutritionFood | undefined => {
+export const getNutritionFood = (db: Database | Transaction, id: string): NutritionFood | undefined => {
   const row = db.select().from(nutritionFood).where(eq(nutritionFood.id, id)).get()
 
   return row === undefined
     ? undefined
-    : { ...hit(row), version: row.version, waste_percent: row.waste_percent, nutrients: row.nutrients }
+    : {
+        ...nutritionFoodHit(row),
+        version: row.version,
+        waste_percent: row.waste_percent,
+        nutrients: row.nutrients,
+      }
 }

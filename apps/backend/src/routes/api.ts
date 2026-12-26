@@ -25,7 +25,7 @@ import type { Viewer } from '../http.ts'
 import { bodyOf, fail, queryTexts, viewerOf } from '../http.ts'
 import { createInvite, deleteAccount, deleteInvite, listAccounts, listInvites } from '../services/accounts.ts'
 import { getChangelog, markChangelogSeen } from '../services/changelog.ts'
-import { addFood, checkIngredients, listFoods, updateFood } from '../services/foods.ts'
+import { addFood, checkIngredients, getFood, listFoods, updateFood } from '../services/foods.ts'
 import { getGoogleSettings, removeGoogleSettings, setGoogleSettings } from '../services/google.ts'
 import { createImageUpload, getImageUpload } from '../services/image-uploads.ts'
 import { removeIcon, removeLogo, storeIcon, storeImage, storeLogo } from '../services/images.ts'
@@ -267,9 +267,17 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     return removeNutritionData(deps) ?? fail(reply, 409, 'import_running')
   })
 
-  app.get('/api/foods', (request, reply) =>
-    editor(request, reply) === undefined ? reply : { foods: listFoods(db) },
+  app.get<{ Querystring: { without_nutrition?: string } }>('/api/foods', (request, reply) =>
+    editor(request, reply) === undefined
+      ? reply
+      : { foods: listFoods(db, { without_nutrition: request.query.without_nutrition === 'true' }) },
   )
+
+  app.get<Id>('/api/foods/:id', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    return getFood(db, request.params.id) ?? fail(reply, 404, 'not_found')
+  })
 
   app.post('/api/foods', (request, reply) => {
     if (editor(request, reply) === undefined) return reply
@@ -295,6 +303,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
 
     const changed = updateFood(db, request.params.id, body)
     if (changed === 'other_name') return fail(reply, 400, 'invalid')
+    if (typeof changed === 'string') return fail(reply, 400, changed)
 
     return changed ?? fail(reply, 404, 'not_found')
   })

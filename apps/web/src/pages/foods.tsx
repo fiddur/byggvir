@@ -9,8 +9,9 @@ import type { Say } from '../strings.ts'
 
 import { api } from '../api.ts'
 import { errorText } from '../strings.ts'
+import { FoodSource, numberText, sourceText } from './food-source.tsx'
 
-const views = ['all', 'missing', 'unchecked', 'own'] as const
+const views = ['all', 'missing', 'unchecked', 'no_nutrition', 'own'] as const
 type View = (typeof views)[number]
 
 const inView = (food: Food, view: View): boolean =>
@@ -18,6 +19,7 @@ const inView = (food: Food, view: View): boolean =>
     all: true,
     missing: food.g_per_dl_source === null,
     unchecked: food.allergens_source === null,
+    no_nutrition: food.nutrition_source === null,
     own: food.g_per_dl_source === 'own' || food.allergens_source === 'own',
   })[view]
 
@@ -41,6 +43,7 @@ export const readWeight = (text: string): number | null | undefined => {
 
 interface RowProps {
   food: Food
+  others: Food[]
   say: Say
   lang: Lang
   changed: (food: Food) => void
@@ -90,13 +93,38 @@ const Allergens = ({ food, say, lang, save }: AllergensProps) => {
   )
 }
 
-const FoodRow = ({ food, say, lang, changed }: RowProps) => {
+interface SuggestionProps {
+  food: Food
+  say: Say
+  lang: Lang
+  use: (nutrition_food_id: string) => void
+}
+
+const Suggestion = ({ food, say, lang, use }: SuggestionProps) => {
+  const [first] = food.nutrition_suggestions
+  if (first === undefined) return null
+
+  return (
+    <span class="suggestion">
+      {say('source_suggestion')}: {first.name}
+      {first.energy_kcal === null ? '' : ` · ${numberText(first.energy_kcal, lang)} kcal`}{' '}
+      <button type="button" onClick={() => use(first.id)}>
+        {say('source_use')}
+      </button>
+    </span>
+  )
+}
+
+const FoodRow = ({ food, others, say, lang, changed }: RowProps) => {
   const [text, setText] = useState(weightText(food, lang))
   const [saved, setSaved] = useState(false)
   const [open, setOpen] = useState(false)
+  const [sourcing, setSourcing] = useState(false)
   const [failure, setFailure] = useState<unknown>()
 
-  const send = async (patch: { g_per_dl: number | null } | { allergens: Allergen[] | null }) => {
+  const send = async (
+    patch: { g_per_dl: number | null } | { allergens: Allergen[] | null } | { nutrition_food_id: string },
+  ) => {
     setSaved(false)
     setFailure(undefined)
     try {
@@ -132,6 +160,22 @@ const FoodRow = ({ food, say, lang, changed }: RowProps) => {
         >
           {say('allergens_edit')}: {allergenText(food, say, lang)}
         </button>
+        <button
+          type="button"
+          class={food.nutrition_source === null ? 'link unchecked' : 'link'}
+          aria-expanded={sourcing}
+          onClick={() => setSourcing(!sourcing)}
+        >
+          {say('nutrition_edit')}: {sourceText(food, say, lang)}
+        </button>
+        {sourcing ? null : (
+          <Suggestion
+            food={food}
+            say={say}
+            lang={lang}
+            use={(nutrition_food_id) => void send({ nutrition_food_id })}
+          />
+        )}
       </span>
       {food.g_per_dl_source === 'own' ? (
         <button type="button" class="link" onClick={() => void save(null)}>
@@ -165,15 +209,17 @@ const FoodRow = ({ food, say, lang, changed }: RowProps) => {
       {open ? (
         <Allergens food={food} say={say} lang={lang} save={(allergens) => void send({ allergens })} />
       ) : null}
+      {sourcing ? <FoodSource food={food} others={others} say={say} lang={lang} changed={changed} /> : null}
     </li>
   )
 }
 
 export const Foods = ({ say, lang }: Shared) => {
-  const recipeId = useLocation().query.recipe
+  const { query } = useLocation()
+  const recipeId = query.recipe
   const [recipe, setRecipe] = useState<Recipe>()
   const [foods, setFoods] = useState<Food[]>()
-  const [view, setView] = useState<View>('all')
+  const [view, setView] = useState<View>(query.view === 'no_nutrition' ? 'no_nutrition' : 'all')
   const [filter, setFilter] = useState('')
   const [kept, setKept] = useState<string[]>([])
   const [failure, setFailure] = useState<unknown>()
@@ -250,7 +296,7 @@ export const Foods = ({ say, lang }: Shared) => {
       {failure === undefined ? null : <p class="error">{errorText(say, failure)}</p>}
       <ul class="list foods">
         {shown.map((food) => (
-          <FoodRow key={food.id} food={food} say={say} lang={lang} changed={changed} />
+          <FoodRow key={food.id} food={food} others={foods ?? []} say={say} lang={lang} changed={changed} />
         ))}
       </ul>
       {foods !== undefined && !waiting && shown.length === 0 ? <p class="help">{say('foods_none')}</p> : null}

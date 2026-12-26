@@ -773,6 +773,35 @@ try {
     .screenshot({ path: path.join(shots, 'nutrition-data.png') })
   await page.screenshot({ path: path.join(shots, 'settings.png'), fullPage: true })
 
+  await page.getByRole('link', { name: 'Gå igenom dem' }).click()
+  await page.getByRole('button', { name: /Utan näringsvärde/ }).waitFor()
+  const unlinked = page.locator('.foods > li')
+  await unlinked.filter({ hasText: 'socker' }).first().waitFor()
+  expect(
+    (await unlinked.filter({ hasText: /^mandel/ }).count()) === 0,
+    'an everyday name is linked to its Livsmedelsverket food by itself',
+  )
+  const sugar = unlinked.filter({ hasText: /^socker/ }).first()
+  await sugar.getByRole('button', { name: /Näringsvärde: saknas/ }).click()
+  await sugar.getByLabel('Sök hos Livsmedelsverket').fill('smör')
+  await sugar
+    .locator('.hits li', { hasText: 'Smör fett 80%' })
+    .getByRole('button', { name: 'Använd' })
+    .click()
+  await sugar.getByText('Nu: Smör fett 80% · 766 kcal').waitFor()
+  expect(true, 'an ingredient can be linked to a food from the local copy')
+  await sugar.getByLabel('Energi, kcal').fill('400')
+  await sugar.getByRole('button', { name: 'Spara' }).click()
+  await sugar.getByText('Nu: Smör fett 80% · 400 kcal').waitFor()
+  expect(true, 'own values win over the linked food')
+  await page.screenshot({ path: path.join(shots, 'ingredient-source.png'), fullPage: true })
+  await sugar.getByLabel('Eller bygg på en annan ingrediens').selectOption({ label: 'mandel' })
+  await sugar.getByRole('button', { name: 'Välj' }).click()
+  await sugar.getByText('Nu: bygger på mandel · 400 kcal').waitFor()
+  expect(true, 'an ingredient can build on another ingredient')
+  await page.goto(`${base}/app/settings`)
+  await page.getByRole('checkbox', { name: 'English' }).waitFor()
+
   const english = await browser.newContext({ locale: 'en-GB', viewport: { width: 1100, height: 900 } })
   const reader = await english.newPage()
   const langOfFront = async () => {

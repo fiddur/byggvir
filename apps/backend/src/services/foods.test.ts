@@ -1,9 +1,10 @@
 import { recipeInputSchema } from '@byggvir/shared/schemas'
 import { describe, expect, it } from 'vitest'
 
+import { nutritionFood } from '../db/schema.ts'
 import { testDeps } from '../testing/harness.ts'
 import { builtInDensity } from './densities.ts'
-import { listFoods, updateFood } from './foods.ts'
+import { getFood, listFoods, updateFood } from './foods.ts'
 import { createRecipe, deleteRecipe, getRecipe } from './recipes.ts'
 
 describe('built-in weights', () => {
@@ -73,5 +74,140 @@ describe('foods', () => {
       text: '1 äggula, från Ägghuset',
       food: 'äggula',
     })
+  })
+})
+
+describe('where nutrition values come from', () => {
+  const butter = { energy_kcal: 766, fat: 86.3, protein: 0.6, salt: 1.2 }
+
+  const stocked = () => {
+    const deps = testDeps()
+    const copy = [
+      { id: 'n-butter', source_id: '29', name: 'Smör fett 80%', nutrients: butter },
+      { id: 'n-raisin', source_id: '610', name: 'Russin', nutrients: { energy_kcal: 285 } },
+      { id: 'n-ghee', source_id: '7269', name: 'Klarnat smör ghee', nutrients: { energy_kcal: 875 } },
+    ]
+    deps.db
+      .insert(nutritionFood)
+      .values(copy.map((row) => ({ ...row, source: 'livsmedelsverket', search_key: row.name.toLowerCase() })))
+      .run()
+    const made = createRecipe(
+      deps,
+      recipeInputSchema.parse({
+        title: 'Kaka',
+        ingredients: [
+          { text: '100 g smör' },
+          { text: '1 dl Xoxos bredbara' },
+          { text: '1 dl russin' },
+          { text: '2 ägg' },
+          { text: '1 lagerblad' },
+        ],
+      }),
+      null,
+    )
+    const named = (name: string) => listFoods(deps.db).find((food) => food.name === name)
+    const id = (name: string) => named(name)?.id ?? ''
+
+    return { deps, made, named, id }
+  }
+
+  it('links everyday names and exact names by itself, and suggests for the rest', () => {
+    const { deps, named } = stocked()
+
+    expect(named('smör')).toMatchObject({
+      nutrition_source: 'built_in',
+      nutrition_food: { name: 'Smör fett 80%' },
+      energy_kcal: 766,
+      nutrition_suggestions: [],
+    })
+    expect(named('russin')).toMatchObject({ nutrition_source: 'built_in', energy_kcal: 285 })
+    expect(named('ägg')).toMatchObject({
+      nutrition_source: null,
+      g_per_piece: 53,
+      g_per_piece_source: 'built_in',
+    })
+    expect(named('Xoxos bredbara')).toMatchObject({ nutrition_source: null, energy_kcal: null })
+    expect(named('lagerblad')?.nutrition_suggestions).toEqual([])
+    expect(listFoods(deps.db, { without_nutrition: true }).map((food) => food.name)).toEqual([
+      'lagerblad',
+      'Xoxos bredbara',
+      'ägg',
+    ])
+  })
+
+  it('lets a food build on another, with own values on top', () => {
+    const { deps, made, id } = stocked()
+    const spread = id('Xoxos bredbara')
+
+    expect(updateFood(deps.db, spread, { base_food_id: id('smör') })).toMatchObject({
+      nutrition_source: 'base_food',
+      base_food: { name: 'smör' },
+      nutrition_food: { name: 'Smör fett 80%' },
+      nutrition: butter,
+      nutrition_own: {},
+      g_per_dl: 96,
+      g_per_dl_source: 'base',
+      allergens: ['milk'],
+      allergens_source: 'base',
+    })
+    const recipe = getRecipe(deps.db, { id: made.id, editor: true })
+    expect(recipe?.ingredients[1]).toMatchObject({
+      g_per_dl: 96,
+      allergens: ['milk'],
+      allergens_assessed: true,
+    })
+
+    expect(updateFood(deps.db, spread, { nutrition: { energy_kcal: 540, fat: 60 } })).toMatchObject({
+      nutrition: { ...butter, energy_kcal: 540, fat: 60 },
+      nutrition_own: { energy_kcal: 540, fat: 60 },
+      energy_kcal: 540,
+    })
+    expect(updateFood(deps.db, spread, { nutrition: { fat: null, salt: 0.9 } })).toMatchObject({
+      nutrition_own: { energy_kcal: 540, salt: 0.9 },
+      nutrition: { fat: 86.3, salt: 0.9 },
+    })
+    expect(updateFood(deps.db, spread, { g_per_dl: 90, allergens: [] })).toMatchObject({
+      g_per_dl: 90,
+      g_per_dl_source: 'own',
+      allergens: [],
+      allergens_source: 'own',
+    })
+
+    expect(updateFood(deps.db, id('smör'), { base_food_id: spread })).toBe('loop')
+    expect(updateFood(deps.db, spread, { base_food_id: spread })).toBe('loop')
+    expect(updateFood(deps.db, spread, { base_food_id: 'missing' })).toBe('unknown_source')
+    expect(updateFood(deps.db, spread, { nutrition_food_id: 'missing' })).toBe('unknown_source')
+    expect(updateFood(deps.db, spread, { nutrition_food_id: 'n-ghee', not_counted: true })).toBe('one_source')
+  })
+
+  it('keeps one source at a time', () => {
+    const { deps, id } = stocked()
+    const spread = id('Xoxos bredbara')
+    updateFood(deps.db, spread, { base_food_id: id('smör') })
+
+    expect(updateFood(deps.db, spread, { nutrition_food_id: 'n-ghee' })).toMatchObject({
+      nutrition_source: 'nutrition_food',
+      nutrition_food: { name: 'Klarnat smör ghee' },
+      base_food: null,
+      energy_kcal: 875,
+      g_per_dl_source: null,
+    })
+    expect(updateFood(deps.db, spread, { not_counted: true })).toMatchObject({
+      nutrition_source: 'not_counted',
+      nutrition_food: null,
+      nutrition: {},
+    })
+    expect(
+      updateFood(deps.db, spread, { not_counted: false, nutrition: { energy_kcal: 700 } }),
+    ).toMatchObject({
+      nutrition_source: 'own',
+      nutrition: { energy_kcal: 700 },
+    })
+    expect(updateFood(deps.db, spread, { nutrition: null })).toMatchObject({ nutrition_source: null })
+    expect(updateFood(deps.db, id('ägg'), { g_per_piece: 60 })).toMatchObject({
+      g_per_piece: 60,
+      g_per_piece_source: 'own',
+    })
+    expect(getFood(deps.db, 'missing')).toBeUndefined()
   })
 })

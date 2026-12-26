@@ -38,8 +38,11 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Nutrition data: an administrator can fetch a local copy of Livsmedelsverket's food database (about 2,600
   foods, some 55 values per 100 g each, CC BY 4.0) under Settings, at first run, or with
   `pnpm --filter byggvir-backend import:nutrition`. The copy lives in the SQLite file, so it is part of the
-  backup, and can be searched over the API and MCP. Nutrition facts on the recipes build on it and are not
-  shown yet.
+  backup, and can be searched over the API and MCP. Each ingredient takes its values from one source,
+  chosen on the Ingredients page: a food in that copy, another ingredient that it builds on (a branded
+  butter on smör, which also passes on weight per dl and allergens), values typed from the package, or
+  "not counted". Typed values win over the source one by one. Everyday Swedish names are linked by
+  themselves from a built-in list. Nutrition facts on the recipes build on this and are not shown yet.
 - Recipes can be public or private, and can be drafts. Drafts are shared between everyone who can sign in.
 - A share icon by the title, for people who are signed in, gives the link to a recipe. For a private recipe
   or a draft the link carries a key, and anyone who has it can read that recipe. Such links do not expire;
