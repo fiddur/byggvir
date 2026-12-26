@@ -229,6 +229,23 @@ const sv = {
   google_secret_missing: 'Fyll i klienthemligheten som hör till klient-id:t.',
   google_in_use: 'Någon har Google som enda sätt att logga in och skulle bli utelåst.',
   google_off: 'Google-inloggning är inte påslagen.',
+  nutrition_title: 'Näringsdata',
+  nutrition_help:
+    'Byggvir kan hålla en egen kopia av Livsmedelsverkets livsmedelsdatabas, med näringsvärden för omkring 2 600 livsmedel. Kopian sparas i din egen databas och följer med i backupen. Den är grunden för näringsvärde på recepten.',
+  nutrition_never: 'Ingen kopia är hämtad än.',
+  nutrition_fetching: 'Hämtar',
+  nutrition_of: 'av',
+  nutrition_few_minutes: 'Det tar några minuter, och du kan lämna sidan under tiden.',
+  nutrition_foods: 'livsmedel',
+  nutrition_fetched: 'hämtade',
+  nutrition_skipped: 'kunde inte hämtas. Hämta igen för att få med dem.',
+  nutrition_fetch: 'Hämta från Livsmedelsverket',
+  nutrition_refetch: 'Hämta igen',
+  nutrition_credit: 'Källa:',
+  nutrition_setup: 'Hämta näringsdata från Livsmedelsverket (tar några minuter)',
+  nutrition_interrupted: 'Hämtningen avbröts. Försök igen.',
+  nutrition_unreachable: 'Livsmedelsverket gick inte att nå. Försök igen senare.',
+  import_running: 'En hämtning pågår redan.',
 } as const
 
 type Key = keyof typeof sv
@@ -462,6 +479,23 @@ const en: Record<Key, string> = {
   google_secret_missing: 'Fill in the client secret that belongs to the client ID.',
   google_in_use: 'Someone has Google as their only way to sign in and would be locked out.',
   google_off: 'Google sign-in is not turned on.',
+  nutrition_title: 'Nutrition data',
+  nutrition_help:
+    "Byggvir can keep its own copy of the Swedish Food Agency's food database, with nutrition values for about 2,600 foods. The copy is stored in your own database and is part of the backup. It is the basis for nutrition facts on the recipes.",
+  nutrition_never: 'No copy has been fetched yet.',
+  nutrition_fetching: 'Fetching',
+  nutrition_of: 'of',
+  nutrition_few_minutes: 'It takes a few minutes, and you can leave the page meanwhile.',
+  nutrition_foods: 'foods',
+  nutrition_fetched: 'fetched',
+  nutrition_skipped: 'could not be fetched. Fetch again to get them.',
+  nutrition_fetch: 'Fetch from Livsmedelsverket',
+  nutrition_refetch: 'Fetch again',
+  nutrition_credit: 'Source:',
+  nutrition_setup: 'Fetch nutrition data from Livsmedelsverket (takes a few minutes)',
+  nutrition_interrupted: 'The fetch was interrupted. Try again.',
+  nutrition_unreachable: 'Livsmedelsverket could not be reached. Try again later.',
+  import_running: 'A fetch is already running.',
 }
 
 const texts: Record<Lang, Record<Key, string>> = { sv, en }

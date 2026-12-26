@@ -11,7 +11,8 @@
     "check": "tsc --noEmit && oxlint -c ../../.oxlintrc.json --type-aware",
     "fix": "oxfmt . && oxlint -c ../../.oxlintrc.json --fix",
     "db:generate": "drizzle-kit generate",
-    "import:tandoor": "node src/cli/import-tandoor.ts"
+    "import:tandoor": "node src/cli/import-tandoor.ts",
+    "import:nutrition": "node src/cli/import-nutrition.ts"
   },
   "dependencies": {
     "@byggvir/shared": "workspace:*",

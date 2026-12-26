@@ -16,6 +16,7 @@ export interface Config {
   google?: GoogleClient
   setup_token: string
   source_url: string
+  livsmedelsverket_url: string
   web_dist: string
   secure_cookies: boolean
 }
@@ -52,6 +53,9 @@ export const readConfig = (env: Env): Config => {
     ...(google === undefined ? {} : { google }),
     setup_token: env.SETUP_TOKEN ?? stored(data_dir, 'setup-token'),
     source_url: env.SOURCE_URL ?? 'https://github.com/fiddur/byggvir',
+    livsmedelsverket_url: (
+      env.LIVSMEDELSVERKET_URL ?? 'https://dataportal.livsmedelsverket.se/livsmedel/api/v1'
+    ).replace(/\/+$/, ''),
     web_dist: path.resolve(env.WEB_DIST ?? path.join(import.meta.dirname, '..', '..', 'web', 'dist')),
     secure_cookies: public_url.startsWith('https://'),
   }

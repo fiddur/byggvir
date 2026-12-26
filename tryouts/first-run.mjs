@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -12,9 +13,34 @@ const dataDir = mkdtempSync(path.join(tmpdir(), 'byggvir-tryout-'))
 const shots = process.env.SHOTS ?? dataDir
 const root = path.join(import.meta.dirname, '..')
 
+const foodSource = createServer((request, response) => {
+  const url = new URL(request.url, 'http://127.0.0.1')
+  const english = url.searchParams.get('sprak') === '2'
+  const body = url.pathname.endsWith('/naringsvarden')
+    ? [
+        { euroFIRkod: 'ENERC', varde: 766, enhet: 'kcal' },
+        { euroFIRkod: 'FAT', varde: 86.3, enhet: 'g' },
+      ]
+    : {
+        _meta: { totalRecords: 2 },
+        livsmedel: [
+          { nummer: 29, namn: english ? 'Butter fat 80%' : 'Smör fett 80%', version: '1' },
+          { nummer: 1575, namn: english ? 'Almond' : 'Sötmandel', version: '1' },
+        ],
+      }
+  response.setHeader('content-type', 'application/json')
+  response.end(JSON.stringify(body))
+}).listen(8977, '127.0.0.1')
+
 const server = spawn('node', ['apps/backend/src/server.ts'], {
   cwd: root,
-  env: { ...process.env, DATA_DIR: dataDir, PORT: String(port), PUBLIC_URL: base },
+  env: {
+    ...process.env,
+    DATA_DIR: dataDir,
+    PORT: String(port),
+    PUBLIC_URL: base,
+    LIVSMEDELSVERKET_URL: 'http://127.0.0.1:8977',
+  },
   stdio: 'ignore',
 })
 
@@ -59,6 +85,10 @@ try {
 
   await page.goto(`${base}/app/join?token=${token}`)
   await page.getByLabel('Ditt namn').fill('Fredrik')
+  expect(
+    await page.getByLabel('Hämta näringsdata från Livsmedelsverket').isChecked(),
+    'the first-run page offers to fetch nutrition data',
+  )
   await page.getByRole('button', { name: 'Skapa passkey' }).click()
   await page.getByRole('link', { name: 'Nytt recept' }).waitFor()
   expect(true, 'the first account is created with a passkey and signed in')
@@ -679,7 +709,6 @@ try {
   }).toString()
 
   let returned
-  const { createServer } = await import('node:http')
   const listener = createServer((request, response) => {
     returned = new URL(request.url, 'http://127.0.0.1:8976')
     response.end('done')
@@ -733,6 +762,15 @@ try {
   await page.goto(`${base}/app/settings`)
   await page.getByText('Provassistent').waitFor()
   expect(true, 'the assistant is listed under connected apps')
+  await page.getByText('2 livsmedel, hämtade').waitFor()
+  expect(true, 'the nutrition data ticked at first run has been fetched')
+  const butter = await fetch(`${base}/api/nutrition/foods?q=sm%C3%B6r`, {
+    headers: { cookie: (await context.cookies()).map(({ name, value }) => `${name}=${value}`).join('; ') },
+  }).then((r) => r.json())
+  expect(butter.foods[0]?.energy_kcal === 766, 'the local copy can be searched')
+  await page
+    .locator('.panel', { hasText: 'Näringsdata' })
+    .screenshot({ path: path.join(shots, 'nutrition-data.png') })
   await page.screenshot({ path: path.join(shots, 'settings.png'), fullPage: true })
 
   const english = await browser.newContext({ locale: 'en-GB', viewport: { width: 1100, height: 900 } })
@@ -952,4 +990,5 @@ try {
   console.info(`Screenshots in ${shots}`)
 } finally {
   server.kill()
+  foodSource.close()
 }

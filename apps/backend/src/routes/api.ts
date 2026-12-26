@@ -31,6 +31,13 @@ import { createImageUpload, getImageUpload } from '../services/image-uploads.ts'
 import { removeIcon, removeLogo, storeIcon, storeImage, storeLogo } from '../services/images.ts'
 import { importFromUrl } from '../services/import-url.ts'
 import {
+  getNutritionFood,
+  getNutritionImport,
+  removeNutritionData,
+  searchNutritionFoods,
+  startNutritionImport,
+} from '../services/nutrition-data.ts'
+import {
   createRecipe,
   createVariation,
   deleteRecipe,
@@ -230,6 +237,34 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
     return 'error' in imported
       ? fail(reply, 422, imported.error)
       : reply.code(201).send({ recipe: imported.recipe, structured: imported.structured })
+  })
+
+  app.get<{ Querystring: { q?: unknown; limit?: string } }>('/api/nutrition/foods', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    const limit = Math.min(Math.max(Number(request.query.limit) || 20, 1), 100)
+
+    return { foods: searchNutritionFoods(db, queryTexts(request.query.q).join(' '), limit) }
+  })
+
+  app.get<Id>('/api/nutrition/foods/:id', (request, reply) => {
+    if (editor(request, reply) === undefined) return reply
+
+    return getNutritionFood(db, request.params.id) ?? fail(reply, 404, 'not_found')
+  })
+
+  app.get('/api/nutrition/import', (request, reply) =>
+    editor(request, reply) === undefined ? reply : getNutritionImport(deps),
+  )
+
+  app.post('/api/nutrition/import', (request, reply) =>
+    admin(request, reply) === undefined ? reply : reply.code(202).send(startNutritionImport(deps)),
+  )
+
+  app.delete('/api/nutrition/import', (request, reply) => {
+    if (admin(request, reply) === undefined) return reply
+
+    return removeNutritionData(deps) ?? fail(reply, 409, 'import_running')
   })
 
   app.get('/api/foods', (request, reply) =>

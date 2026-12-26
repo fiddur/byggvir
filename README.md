@@ -35,6 +35,11 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   called free from something when every ingredient has been assessed. Gluten-free is relaxed and not meant for
   celiac disease: ordinary oats, soy sauce and malt extract do not count as gluten, and the site says so wherever it calls something
   gluten-free. It is therefore not claimed in the structured data either. Traces are not covered. Tags such as "glutenfritt" are kept but not shown on the recipe.
+- Nutrition data: an administrator can fetch a local copy of Livsmedelsverket's food database (about 2,600
+  foods, some 55 values per 100 g each, CC BY 4.0) under Settings, at first run, or with
+  `pnpm --filter byggvir-backend import:nutrition`. The copy lives in the SQLite file, so it is part of the
+  backup, and can be searched over the API and MCP. Nutrition facts on the recipes build on it and are not
+  shown yet.
 - Recipes can be public or private, and can be drafts. Drafts are shared between everyone who can sign in.
 - A share icon by the title, for people who are signed in, gives the link to a recipe. For a private recipe
   or a draft the link carries a key, and anyone who has it can read that recipe. Such links do not expire;
@@ -71,7 +76,7 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Installable as an app (PWA); pages that have been viewed work offline.
 - A logo for the front page and an icon (favicon, header, app icon) can be uploaded under Settings.
 
-Not built yet: nutrition from Livsmedelsverket, shopping list and meal plan (planned as separate tools that read the structured data), comments and
+Not built yet: nutrition facts on the recipes, shopping list and meal plan (planned as separate tools that read the structured data), comments and
 ratings from visitors.
 
 ## Run it
@@ -94,6 +99,7 @@ Put a reverse proxy with HTTPS in front. Passkeys only work over HTTPS and are t
 | `PUBLIC_URL`                                | The address of the site, no trailing slash. Required in practice.                  |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Google sign-in is normally set up under Settings, which wins over these. |
 | `SOURCE_URL`                                | Where the footer's source link points. Change it if you run a modified copy.       |
+| `LIVSMEDELSVERKET_URL`                      | Where the nutrition data is fetched from. Only needed for a mirror or a test.      |
 | `PORT`                                      | Port inside the container, default 3000.                                           |
 | `DATA_DIR`                                  | Where everything is stored, `/data` in the image.                                  |
 

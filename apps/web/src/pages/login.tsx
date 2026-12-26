@@ -64,6 +64,7 @@ export const Join = ({ me, say, reload }: Shared) => {
   const token = new URLSearchParams(location.search).get('token') ?? ''
   const [valid, setValid] = useState<boolean>()
   const [name, setName] = useState('')
+  const [nutrition, setNutrition] = useState(true)
   const [failure, setFailure] = useState<unknown>()
 
   useEffect(() => {
@@ -85,6 +86,7 @@ export const Join = ({ me, say, reload }: Shared) => {
       )
       const response = await startRegistration({ optionsJSON: options })
       await api.post('/api/auth/passkey/register', { response })
+      if (me.needs_setup && nutrition) await api.post('/api/nutrition/import').catch(() => undefined)
       history.replaceState(null, '', '/app/')
       await reload()
     } catch (caught) {
@@ -113,6 +115,16 @@ export const Join = ({ me, say, reload }: Shared) => {
           autocomplete="name"
         />
       </label>
+      {me.needs_setup ? (
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={nutrition}
+            onChange={(event) => setNutrition(event.currentTarget.checked)}
+          />
+          {say('nutrition_setup')}
+        </label>
+      ) : null}
       <button type="button" class="primary" disabled={!named} onClick={() => void join()}>
         {say('create_passkey')}
       </button>
