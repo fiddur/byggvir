@@ -1328,6 +1328,12 @@ html:has(.overview) {
   cursor: pointer;
 }
 
+.nutrition .partial {
+  margin: 0.5rem 0 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--accent);
+}
+
 .nutrition .small {
   margin: 0.3rem 0;
   color: var(--quiet);

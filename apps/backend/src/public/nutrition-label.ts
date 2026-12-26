@@ -115,7 +115,7 @@ const micros = (lang: Lang, recipe: Recipe, held: RecipeNutrition): Html | '' =>
   </details>`
 }
 
-const summaryLine = (lang: Lang, recipe: Recipe, held: RecipeNutrition): string => {
+const summaryLine = (lang: Lang, recipe: Recipe, held: RecipeNutrition, without: string[]): string => {
   const values = held.per_portion ?? held.per_100_g
   const heading =
     held.per_portion === null
@@ -123,10 +123,16 @@ const summaryLine = (lang: Lang, recipe: Recipe, held: RecipeNutrition): string 
       : pieces(recipe)
         ? 'nutrition_for_piece'
         : 'nutrition_for_portion'
-  const least = held.state === 'at_least' ? `${t(lang, 'nutrition_at_least')} ` : ''
+  const partial = held.state === 'at_least'
+  const lacking =
+    without.length > 3
+      ? t(lang, 'nutrition_partial_some')
+      : `${without.join(', ')} ${t(lang, 'nutrition_partial_lacks')}`
+  const least = partial ? `${t(lang, 'nutrition_at_least')} ` : ''
+  const marked = partial ? ` (${t(lang, 'nutrition_partial')}, ${lacking})` : ''
   const part = (id: NutrientId, unit: string) => `${amount(values[id] ?? 0, lang)} ${unit}`
 
-  return `${t(lang, heading)}: ${least}${[
+  return `${t(lang, heading)}${marked}: ${least}${[
     part('energy_kcal', 'kcal'),
     part('fat', t(lang, 'nutrition_fat')),
     part('protein', t(lang, 'nutrition_protein')),
@@ -167,15 +173,17 @@ export const nutritionSection = ({ lang, signed_in }: Viewer, recipe: Recipe): H
   const weight = `${t(lang, held.weight_basis === 'finished' ? 'nutrition_basis_finished' : 'nutrition_basis_ingredients')}, ${amount(Math.round(held.weight_g), lang)} g.`
 
   return html`<details class="nutrition">
-    <summary>
-      ${summaryLine(lang, recipe, held)}${
-        held.state === 'at_least'
-          ? ` (${t(lang, 'nutrition_without').toLowerCase()} ${without.join(', ')})`
-          : ''
-      }
-    </summary>
+    <summary>${summaryLine(lang, recipe, held, without)}</summary>
+    ${
+      held.state === 'at_least'
+        ? html`<p class="partial">
+            <strong>${t(lang, 'nutrition_partial_title')}</strong> ${t(lang, 'nutrition_without')}:
+            ${without.join(', ')}.
+          </p>`
+        : ''
+    }
     <div class="nutrition-body">${mainTable(lang, recipe, held)} ${micros(lang, recipe, held)}</div>
-    ${without.length === 0 ? '' : html`<p class="small">${t(lang, 'nutrition_without')}: ${without.join(', ')}.</p>`}
+    ${without.length === 0 || held.state === 'at_least' ? '' : html`<p class="small">${t(lang, 'nutrition_without')}: ${without.join(', ')}.</p>`}
     <p class="small">
       ${weight} ${t(lang, 'nutrition_note')}
       <a href="${SOURCE_URL}" rel="noopener">Livsmedelsverkets livsmedelsdatabas</a>, CC BY 4.0. ${fix}
