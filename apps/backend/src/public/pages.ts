@@ -458,6 +458,7 @@ const overviewSection = (
       <h2>${t(context.lang, 'overview')}</h2>
       ${servingsControl(context.lang, recipe)} ${measuresControl(context, recipe)}
     </div>
+    ${nutritionSection(context, recipe)}
     <div class="overview-scroll">
       <table>
         ${
@@ -771,7 +772,7 @@ export const recipePage = (
           : html`<img class="hero" src="/img/${recipe.image_id}.jpg" alt="${recipe.title}" />`
       }
       ${recipe.description === '' ? '' : html`<section class="intro prose">${raw(markdownHtml(recipe.description))}</section>`}
-      ${overview === undefined ? '' : overviewSection(context, recipe, overview, sub_recipes)}
+      ${overview === undefined ? nutritionSection(context, recipe) : overviewSection(context, recipe, overview, sub_recipes)}
       <div class="columns">
         <section class="ingredients">
           <h2>${t(lang, 'ingredients')}</h2>
@@ -779,7 +780,7 @@ export const recipePage = (
           <ul>
             ${recipe.ingredients.map((row) => ingredientRow(context, row, sub_recipes))}
           </ul>
-          ${allergensSection(context, recipe)} ${nutritionSection(context, recipe)}
+          ${allergensSection(context, recipe)}
         </section>
         <section class="steps">
           <h2>${t(lang, 'steps')}</h2>
