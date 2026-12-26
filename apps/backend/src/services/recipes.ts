@@ -381,6 +381,7 @@ export const nutritionRowsOf = (
   db: Reader,
   rows: CountedRow[],
   inside: readonly string[] = [],
+  named = true,
 ): (NutritionRow & { text: string; food: string; inside: string[]; by_piece: boolean })[] => {
   const chains = foodChains(db)
   const valuesOf = foodNutrition(
@@ -411,7 +412,7 @@ export const nutritionRowsOf = (
 
     return [
       {
-        name: lacking.length === 0 ? name : `${name} (${lacking.join(', ')})`,
+        name: lacking.length === 0 || !named ? name : `${name} (${lacking.join(', ')})`,
         food: name,
         inside: lacking,
         grams: weight === 'no_weight' ? null : weight.grams,
@@ -427,6 +428,7 @@ const nutritionOf = (
   db: Reader,
   held: { id: string; servings: number | null; finished_weight_g: number | null },
   inside: readonly string[] = [],
+  named = true,
 ): RecipeNutrition | null => {
   const rows = db
     .select({
@@ -444,7 +446,7 @@ const nutritionOf = (
     .orderBy(asc(ingredient.position))
     .all()
 
-  return recipeNutrition(nutritionRowsOf(db, rows, [...inside, held.id]), held)
+  return recipeNutrition(nutritionRowsOf(db, rows, [...inside, held.id], named), held)
 }
 
 export const nutritionById = (
@@ -565,7 +567,7 @@ export const getRecipe = (db: Reader, lookup: Lookup): Recipe | undefined => {
     servings: row.servings,
     servings_text: row.servings_text,
     finished_weight_g: row.finished_weight_g,
-    nutrition: nutritionOf(db, row),
+    nutrition: nutritionOf(db, row, [], lookup.editor),
     prep_minutes: row.prep_minutes,
     cook_minutes: row.cook_minutes,
     source_url: row.source_url,

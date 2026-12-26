@@ -78,6 +78,7 @@ describe('foods', () => {
 })
 
 describe('where nutrition values come from', () => {
+  const rounded = (value: number | null | undefined) => Math.round(value ?? 0)
   const butter = { energy_kcal: 766, fat: 86.3, protein: 0.6, salt: 1.2 }
 
   const stocked = () => {
@@ -306,18 +307,22 @@ describe('where nutrition values come from', () => {
     expect(checkNutrition(deps.db, lines('50 g smörkräm')).gaps).toMatchObject([
       { food: 'smörkräm', reason: 'no_values', suggestion: null, recipe: null, inside: ['mjölk'] },
     ])
+    updateRecipe(deps, cake.id, { is_public: true, is_draft: false })
+    expect(getRecipe(deps.db, { id: cake.id, editor: false })?.nutrition?.missing).toMatchObject([
+      { name: 'smörkräm' },
+    ])
 
     updateFood(deps.db, id('mjölk'), { nutrition: { energy_kcal: 60 } })
-    expect(Math.round(getFood(deps.db, id('smörkräm'))?.nutrition.energy_kcal ?? 0)).toBe(370)
-    expect(Math.round(shown()?.nutrition?.per_100_g.energy_kcal ?? 0)).toBe(634)
+    expect(rounded(getFood(deps.db, id('smörkräm'))?.nutrition.energy_kcal)).toBe(370)
+    expect(rounded(shown()?.nutrition?.per_100_g.energy_kcal)).toBe(634)
 
     const whole = createRecipe(deps, input('Hel', null, '1 sats smörkräm'), null)
     const two = createRecipe(deps, input('Två', null, '2 portioner smörkräm'), null)
     const weight = (made: { id: string }) =>
       getRecipe(deps.db, { id: made.id, editor: true })?.nutrition?.weight_g
 
-    expect(Math.round(weight(whole) ?? 0)).toBe(300)
-    expect(Math.round(weight(two) ?? 0)).toBe(150)
+    expect(rounded(weight(whole))).toBe(300)
+    expect(rounded(weight(two))).toBe(150)
 
     updateFood(deps.db, id('smörkräm'), { nutrition_food_id: 'n-butter' })
     expect(getFood(deps.db, id('smörkräm'))).toMatchObject({
