@@ -25,6 +25,13 @@ import { createImageUpload, getImageUpload } from './services/image-uploads.ts'
 import { storeImage } from './services/images.ts'
 import { importFromUrl, publicUrl } from './services/import-url.ts'
 import {
+  getNutritionFood,
+  getNutritionImport,
+  removeNutritionData,
+  searchNutritionFoods,
+  startNutritionImport,
+} from './services/nutrition-data.ts'
+import {
   createRecipe,
   createVariation,
   deleteRecipe,
@@ -45,6 +52,9 @@ const answer = (value: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
 })
 const refuse = (message: string) => ({ content: [{ type: 'text' as const, text: message }], isError: true })
+const answerOr = (value: unknown, message: string) => (value === undefined ? refuse(message) : answer(value))
+
+const ADMIN_ONLY = 'Only an admin can do this.'
 
 const SIGN_IN =
   'This needs an editor. Connect to the /mcp address and sign in, or send an API token from Settings as "Authorization: Bearer <token>".'
@@ -386,6 +396,75 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
       if (viewer === undefined) return refuse(SIGN_IN)
 
       return answer(createCategory(db, categoryInputSchema.parse(input)))
+    },
+  )
+
+  server.registerTool(
+    'search_nutrition_foods',
+    {
+      description:
+        "Search the local copy of Livsmedelsverket's food database by Swedish or English name. Every word must be in the name. Best matches first, with energy, fat, carbohydrate and protein per 100 g. Empty until an admin has fetched the copy. The same as GET /api/nutrition/foods.",
+      inputSchema: {
+        q: z.string().min(1).max(100).describe('Words in the food name, such as "smör" or "wheat flour"'),
+        limit: z.number().int().min(1).max(100).optional(),
+      },
+      annotations: reading,
+    },
+    ({ q, limit }) =>
+      viewer === undefined ? refuse(SIGN_IN) : answer(searchNutritionFoods(db, q, limit ?? 20)),
+  )
+
+  server.registerTool(
+    'get_nutrition_food',
+    {
+      description:
+        'One food from the local nutrition copy with every value per 100 g of the edible part, keyed by nutrient id (energy_kcal, fat, vitamin_c and so on). Energy is in kJ and kcal, the rest in g, mg or µg. waste_percent is the share that is peel, bone and the like. The same as GET /api/nutrition/foods/:id.',
+      inputSchema: { id: z.string().min(1).max(40) },
+      annotations: reading,
+    },
+    ({ id }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      return answerOr(getNutritionFood(db, id), 'No such food.')
+    },
+  )
+
+  server.registerTool(
+    'get_nutrition_import',
+    {
+      description:
+        "Whether the local copy of Livsmedelsverket's food database has been fetched, how far a running fetch has come and how many foods the copy holds. The same as GET /api/nutrition/import.",
+      annotations: reading,
+    },
+    () => (viewer === undefined ? refuse(SIGN_IN) : answer(getNutritionImport(deps))),
+  )
+
+  server.registerTool(
+    'start_nutrition_import',
+    {
+      description:
+        "Admin only. Fetch or refresh the local copy of Livsmedelsverket's food database, about 2 600 foods. It runs in the background for a few minutes; follow it with get_nutrition_import. Starting again while it runs changes nothing. The same as POST /api/nutrition/import.",
+      annotations: { ...writing, idempotentHint: true, openWorldHint: true },
+    },
+    () => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      return viewer.account.role === 'admin' ? answer(startNutritionImport(deps)) : refuse(ADMIN_ONLY)
+    },
+  )
+
+  server.registerTool(
+    'delete_nutrition_data',
+    {
+      description:
+        "Admin only. Remove the local copy of Livsmedelsverket's food database. It can be fetched again. Refused while a fetch is running. The same as DELETE /api/nutrition/import.",
+      annotations: { ...writing, destructiveHint: true, idempotentHint: true },
+    },
+    () => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+      if (viewer.account.role !== 'admin') return refuse(ADMIN_ONLY)
+
+      return answerOr(removeNutritionData(deps), 'A fetch is running. Try again when it has finished.')
     },
   )
 

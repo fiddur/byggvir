@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 43,
+    date: '2026-12-26',
+    title: { sv: 'Näringsdata från Livsmedelsverket', en: 'Nutrition data from Livsmedelsverket' },
+    text: {
+      sv: 'En administratör kan nu hämta Livsmedelsverkets livsmedelsdatabas under Inställningar, med näringsvärden för omkring 2 600 livsmedel. Det är första steget mot näringsvärde på recepten, som kommer i kommande uppdateringar.',
+      en: "An admin can now fetch the Swedish Food Agency's food database under Settings, with nutrition values for about 2,600 foods. It is the first step towards nutrition facts on the recipes, which come in later updates.",
+    },
+  },
+  {
     id: 42,
     date: '2026-12-25',
     title: { sv: 'Receptet visas när du har sparat', en: 'The recipe is shown once you have saved' },

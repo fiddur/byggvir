@@ -547,4 +547,47 @@ describe('app', () => {
     expect(page.statusCode).toBe(200)
     expect(page.json().ingredients[0]).toMatchObject({ amount: 3, food: 'ägg' })
   })
+
+  it('lets editors read the nutrition copy and only admins fetch or remove it', async () => {
+    const deps = testDeps({ fetch: () => new Promise(() => undefined) })
+    for (const [id, role] of [
+      ['e1', 'editor'],
+      ['a2', 'admin'],
+    ] as const) {
+      deps.db
+        .insert(account)
+        .values({ id, name: role, email: null, role, created_at: deps.now().toISOString() })
+        .run()
+    }
+    const editor = { authorization: `Bearer ${createApiToken(deps, 'e1', 'editor')}` }
+    const admin = { authorization: `Bearer ${createApiToken(deps, 'a2', 'admin')}` }
+    const app = buildApp(deps)
+    const call = (name: string, headers: Record<string, string>) => {
+      const request = rpc('tools/call', { name, arguments: {} })
+
+      return app.inject({ ...request, headers: { ...request.headers, ...headers } })
+    }
+
+    expect((await app.inject({ url: '/api/nutrition/import' })).statusCode).toBe(401)
+    expect((await app.inject({ url: '/api/nutrition/foods?q=sm%C3%B6r', headers: editor })).json()).toEqual({
+      foods: [],
+    })
+    expect((await app.inject({ url: '/api/nutrition/foods/nope', headers: editor })).statusCode).toBe(404)
+    expect((await app.inject({ url: '/api/nutrition/import', headers: editor })).json().state).toBe('never')
+
+    const refused = await app.inject({ method: 'POST', url: '/api/nutrition/import', headers: editor })
+    expect(refused.statusCode).toBe(403)
+    expect((await call('start_nutrition_import', editor)).body).toContain('Only an admin')
+    expect((await call('delete_nutrition_data', editor)).body).toContain('Only an admin')
+
+    const started = await app.inject({ method: 'POST', url: '/api/nutrition/import', headers: admin })
+    expect(started.statusCode).toBe(202)
+    expect(started.json().state).toBe('running')
+    expect((await call('get_nutrition_import', editor)).body).toContain('running')
+    expect((await call('start_nutrition_import', admin)).body).toContain('running')
+
+    const removed = await app.inject({ method: 'DELETE', url: '/api/nutrition/import', headers: admin })
+    expect(removed.statusCode).toBe(409)
+    expect((await call('delete_nutrition_data', admin)).body).toContain('A fetch is running')
+  })
 })

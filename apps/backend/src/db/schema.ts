@@ -1,4 +1,4 @@
-import type { Allergen } from '@byggvir/shared'
+import type { Allergen, NutrientValues } from '@byggvir/shared'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 
 import { sql } from 'drizzle-orm'
@@ -137,6 +137,22 @@ export const food = sqliteTable(
     spelling_ok: integer('spelling_ok', { mode: 'boolean' }).notNull().default(false),
   },
   (table) => [uniqueIndex('food_name_key_idx').on(table.name_key)],
+)
+
+export const nutritionFood = sqliteTable(
+  'nutrition_food',
+  {
+    id: text('id').primaryKey(),
+    source: text('source').notNull(),
+    source_id: text('source_id').notNull(),
+    name: text('name').notNull(),
+    name_en: text('name_en'),
+    search_key: text('search_key').notNull(),
+    version: text('version'),
+    waste_percent: real('waste_percent'),
+    nutrients: text('nutrients', { mode: 'json' }).$type<NutrientValues>().notNull(),
+  },
+  (table) => [uniqueIndex('nutrition_food_source_idx').on(table.source, table.source_id)],
 )
 
 export const image = sqliteTable('image', {

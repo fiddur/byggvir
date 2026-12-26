@@ -1,4 +1,5 @@
 import type { Allergen } from './allergens.ts'
+import type { NutrientValues } from './nutrients.ts'
 import type { Lang } from './units.ts'
 
 export interface Ingredient {
@@ -194,4 +195,34 @@ export interface Credentials {
   google_linked: boolean
   tokens: TokenInfo[]
   apps: AppInfo[]
+}
+
+export interface NutritionFoodHit {
+  id: string
+  source: string
+  source_id: string
+  name: string
+  name_en: string | null
+  energy_kcal: number | null
+  fat: number | null
+  carbohydrate: number | null
+  protein: number | null
+}
+
+export interface NutritionFood extends NutritionFoodHit {
+  version: string | null
+  waste_percent: number | null
+  nutrients: NutrientValues
+}
+
+export interface NutritionImport {
+  source: 'livsmedelsverket'
+  state: 'never' | 'running' | 'done' | 'failed'
+  total: number
+  done: number
+  skipped: number
+  started_at: string | null
+  finished_at: string | null
+  error: 'interrupted' | 'unreachable' | null
+  food_count: number
 }

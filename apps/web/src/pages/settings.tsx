@@ -12,8 +12,9 @@ import { errorText } from '../strings.ts'
 import { GooglePanel } from './google.tsx'
 import { LanguageFields } from './language-fields.tsx'
 import { DeviceLinkPanel } from './link.tsx'
+import { NutritionPanel } from './nutrition.tsx'
 
-export const Settings = ({ me, say, reload }: Shared) => {
+export const Settings = ({ me, say, lang, reload }: Shared) => {
   const [site, setSite] = useState<SiteSettings & { logo_url: string | null; icon_url: string | null }>()
   const [googleOn, setGoogleOn] = useState(me.google_enabled)
   const [held, setHeld] = useState<Credentials>()
@@ -227,6 +228,7 @@ export const Settings = ({ me, say, reload }: Shared) => {
           void reload()
         }}
       />
+      <NutritionPanel me={me} say={say} lang={lang} />
       <div class="panel stack">
         <strong>{say('sign_in_ways')}</strong>
         <ul class="list">
