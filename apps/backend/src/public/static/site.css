@@ -1264,3 +1264,69 @@ html:has(.overview) {
     color: #000;
   }
 }
+
+.nutrition {
+  margin-top: 1rem;
+  font-size: 0.92rem;
+}
+
+.nutrition > summary {
+  cursor: pointer;
+}
+
+.nutrition-table {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0.6rem 0;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  border-collapse: collapse;
+}
+
+.nutrition-table th,
+.nutrition-table td {
+  padding: 0.25rem 0.4rem 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.nutrition-table td {
+  white-space: nowrap;
+}
+
+.nutrition-table th[scope='row'] {
+  text-align: left;
+}
+
+.nutrition-table tr.part th {
+  padding-left: 1rem;
+  font-weight: normal;
+}
+
+.nutrition-table thead th {
+  font-size: 0.85rem;
+}
+
+.nutrition-micros {
+  margin: 0.4rem 0;
+}
+
+.nutrition-micros > summary {
+  cursor: pointer;
+}
+
+.nutrition .small {
+  margin: 0.3rem 0;
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+
+.hidden-nutrition {
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--accent);
+}
+
+.hidden-nutrition p {
+  margin: 0 0 0.3rem;
+}

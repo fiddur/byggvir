@@ -5,7 +5,7 @@ import { nutritionFood } from '../db/schema.ts'
 import { testDeps } from '../testing/harness.ts'
 import { builtInDensity } from './densities.ts'
 import { getFood, listFoods, updateFood } from './foods.ts'
-import { createRecipe, deleteRecipe, getRecipe } from './recipes.ts'
+import { createRecipe, deleteRecipe, getRecipe, updateRecipe } from './recipes.ts'
 
 describe('built-in weights', () => {
   it('knows foods by name, also with a describing word in front', () => {
@@ -209,5 +209,38 @@ describe('where nutrition values come from', () => {
       g_per_piece_source: 'own',
     })
     expect(getFood(deps.db, 'missing')).toBeUndefined()
+  })
+
+  it('works out the nutrition of a recipe from its ingredients', () => {
+    const { deps, made, id } = stocked()
+    const nutrition = () => getRecipe(deps.db, { id: made.id, editor: true })?.nutrition
+
+    expect(nutrition()).toMatchObject({
+      state: 'incomplete',
+      missing: [
+        { name: 'Xoxos bredbara', reason: 'no_weight' },
+        { name: 'ägg', reason: 'no_values' },
+        { name: 'lagerblad', reason: 'no_weight' },
+      ],
+    })
+
+    updateFood(deps.db, id('lagerblad'), { not_counted: true })
+    updateFood(deps.db, id('Xoxos bredbara'), { base_food_id: id('smör') })
+    updateFood(deps.db, id('ägg'), { nutrition: { energy_kcal: 136, protein: 12 } })
+
+    const held = nutrition()
+    expect(held).toMatchObject({
+      state: 'complete',
+      weight_g: 363,
+      portions: null,
+      per_portion: null,
+      missing: [],
+    })
+    expect(Math.round(held?.per_100_g.energy_kcal ?? 0)).toBe(501)
+    expect(held?.at_least).toContain('fat')
+
+    updateRecipe(deps, made.id, { servings: 10, finished_weight_g: 300 })
+    expect(Math.round(nutrition()?.per_portion?.energy_kcal ?? 0)).toBe(182)
+    expect(nutrition()).toMatchObject({ weight_g: 300, weight_basis: 'finished' })
   })
 })

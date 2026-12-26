@@ -1,0 +1,1 @@
+ALTER TABLE `recipe` ADD `finished_weight_g` real;
