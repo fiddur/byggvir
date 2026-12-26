@@ -1,10 +1,10 @@
 import type { Allergen, FoodValueSource, NutrientValues, NutritionSource } from '@byggvir/shared'
 
-import { and, eq, inArray, or } from 'drizzle-orm'
+import { and, eq, inArray, isNull, or } from 'drizzle-orm'
 
 import type { Database, Transaction } from '../db/client.ts'
 
-import { food, nutritionFood } from '../db/schema.ts'
+import { food, nutritionFood, recipe } from '../db/schema.ts'
 import { builtInAllergens } from './allergens.ts'
 import { builtInDensity } from './densities.ts'
 import { builtInNutritionFood } from './nutrition-names.ts'
@@ -30,6 +30,7 @@ interface Assessed {
 export interface FoodChains {
   rows: FoodRow[]
   chain: (id: string | null) => FoodRow[]
+  recipeOf: (id: string | null) => string | null
   density: (id: string | null, name: string | null, note: string | null) => Sourced<number | null>
   pieceWeight: (id: string | null, name: string | null) => Sourced<number | null>
   allergens: (
@@ -71,9 +72,25 @@ export const foodChains = (db: Reader): FoodChains => {
     return row === undefined ? [] : [row, ...chain(row.base_food_id, [...seen, row.id])]
   }
 
+  const linked = rows.flatMap((row) => row.recipe_id ?? [])
+  const live = new Set(
+    linked.length === 0
+      ? []
+      : db
+          .select({ id: recipe.id })
+          .from(recipe)
+          .where(and(inArray(recipe.id, linked), isNull(recipe.deleted_at)))
+          .all()
+          .map((row) => row.id),
+  )
+
   return {
     rows,
     chain,
+    recipeOf: (id) =>
+      chain(id)
+        .flatMap((row) => row.recipe_id ?? [])
+        .find((recipeId) => live.has(recipeId)) ?? null,
     density: (id, name, note) =>
       firstFound(
         chain(id),
@@ -102,6 +119,7 @@ export interface FoodNutrition {
   source: NutritionSource
   nutrition_food: NutritionRow | null
   base_food: FoodRow | null
+  recipe_id: string | null
   values: NutrientValues
   own: NutrientValues
 }
@@ -143,7 +161,7 @@ export const foodNutrition = (
   const builtIn = (name: string): NutritionRow | undefined =>
     byNumber.get(builtInNutritionFood(name) ?? '') ?? byName.get(name.toLocaleLowerCase('sv'))
 
-  const none = { source: null, nutrition_food: null, base_food: null, values: {}, own: {} }
+  const none = { source: null, nutrition_food: null, base_food: null, recipe_id: null, values: {}, own: {} }
   const byNameOnly = (name: string): FoodNutrition => {
     const known = builtIn(name)
 
@@ -169,6 +187,10 @@ export const foodNutrition = (
       }
     }
 
+    if (row.recipe_id !== null) {
+      return { ...none, source: 'recipe', recipe_id: row.recipe_id, values: own, own }
+    }
+
     const [base] = bases
     if (base !== undefined) {
       const inner = resolve(bases)
@@ -177,6 +199,7 @@ export const foodNutrition = (
         source: 'base_food',
         nutrition_food: inner.nutrition_food,
         base_food: base,
+        recipe_id: inner.recipe_id,
         values: { ...inner.values, ...own },
         own,
       }

@@ -44,6 +44,8 @@ export const units: readonly UnitDef[] = [
   unit('paket', 'count', 1, 'paket', 'packet', ['paket', 'pkt', 'förp', 'förpackning', 'packet', 'packets']),
   unit('knippe', 'count', 1, 'knippe', 'bunch', ['knippe', 'knippa', 'bunch', 'bunches']),
   unit('skiva', 'count', 1, 'skiva', 'slice', ['skiva', 'skivor', 'slice', 'slices']),
+  unit('sats', 'count', 1, 'sats', 'batch', ['sats', 'satser', 'batch', 'batches']),
+  unit('portion', 'count', 1, 'port', 'serving', ['portion', 'portioner', 'serving', 'servings']),
 ]
 
 const byAlias = new Map(units.flatMap((def) => def.aliases.map((alias) => [alias, def] as const)))

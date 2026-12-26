@@ -40,8 +40,10 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   `pnpm --filter byggvir-backend import:nutrition`. The copy lives in the SQLite file, so it is part of the
   backup, and can be searched over the API and MCP. Each ingredient takes its values from one source,
   chosen on the Ingredients page: a food in that copy, another ingredient that it builds on (a branded
-  butter on smör, which also passes on weight per dl and allergens), values typed from the package, or
-  "not counted". Typed values win over the source one by one. Everyday Swedish names are linked by
+  butter on smör, which also passes on weight per dl and allergens), a recipe in the collection that it is
+  made with (surdeg with the recipe Rågsurdeg: its values per 100 g and allergens are used, recipe pages
+  link to it, and "1 sats" or "2 portioner" weigh the whole recipe or two of its servings), values typed
+  from the package, or "not counted". Typed values win over the source one by one. Everyday Swedish names are linked by
   themselves from a built-in list.
 - Nutrition facts on the recipe page: a closed line per serving that opens into a label per 100 g and per
   serving, with vitamins and minerals against the EU reference intakes. Counted from the ingredients when

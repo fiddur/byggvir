@@ -171,8 +171,14 @@ const allergenRows = (db: Reader, ids: string[], held: Map<string, AllergenRow[]
     .all()
     .map(({ food_id, ...row }) => {
       const assessed = row.food === null ? undefined : chains.allergens(food_id, row.food)
+      const made_with = chains.recipeOf(food_id)
 
-      return { ...row, food: assessed?.name ?? row.food, own: assessed?.own ?? null }
+      return {
+        ...row,
+        food: assessed?.name ?? row.food,
+        own: assessed?.own ?? null,
+        sub_recipe_id: row.sub_recipe_id ?? (made_with === row.recipe_id ? null : made_with),
+      }
     })
   for (const row of rows) held.get(row.recipe_id)?.push(row)
 
@@ -317,6 +323,7 @@ const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] => {
   const held = allergenRows(db, [recipeId])
   const assessments = new Map((held.get(recipeId) ?? []).map((row) => [row.id, assessIn(held, row)] as const))
   const chains = foodChains(db)
+  const made = (id: string | null) => (id === recipeId ? null : id)
 
   return db
     .select({
@@ -342,6 +349,7 @@ const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] => {
       ...row,
       food: row.is_header ? headingOf(row.text) : writtenName(row.text, row.food),
       g_per_dl: row.is_header ? null : chains.density(food_id, row.food, row.note).value,
+      made_with_recipe_id: made(chains.recipeOf(food_id)),
       allergens: assessments.get(row.id)?.allergens ?? [],
       allergens_assessed: row.is_header || (assessments.get(row.id)?.assessed ?? false),
     }))
@@ -362,28 +370,52 @@ export interface CountedRow {
   food: string | null
 }
 
+const batchOf = (unit: string | null, linked: RecipeNutrition | null): number | null => {
+  if (linked === null) return null
+  if (unit === 'sats') return linked.weight_g
+
+  return unit === 'portion' && linked.portions !== null ? linked.weight_g / linked.portions : null
+}
+
 export const nutritionRowsOf = (
   db: Reader,
   rows: CountedRow[],
-): (NutritionRow & { text: string; by_piece: boolean })[] => {
+  inside: readonly string[] = [],
+): (NutritionRow & { text: string; food: string; inside: string[]; by_piece: boolean })[] => {
   const chains = foodChains(db)
   const valuesOf = foodNutrition(
     db,
     chains,
     rows.flatMap((row) => (row.food_id === null && row.food !== null ? [row.food] : [])),
   )
+  const recipes = new Map<string, RecipeNutrition | null>()
+  const recipeValues = (id: string | null): RecipeNutrition | null => {
+    if (id === null || inside.includes(id)) return null
+    if (!recipes.has(id)) recipes.set(id, nutritionById(db, id, inside))
+
+    return recipes.get(id) ?? null
+  }
 
   return rows.flatMap((row) => {
     const facts = valuesOf(row.food_id, row.food)
+    const linked = facts.source === 'not_counted' ? null : recipeValues(chains.recipeOf(row.food_id))
+    const usable = linked !== null && linked.state !== 'incomplete'
+    const values = { ...(usable ? linked.per_100_g : {}), ...facts.values }
     const g_per_dl = chains.density(row.food_id, row.food, row.note).value
-    const weight = rowWeight({ ...row, g_per_dl }, pieceOf(chains, row.unit, row.food_id, row.food))
+    const piece = batchOf(row.unit, linked) ?? pieceOf(chains, row.unit, row.food_id, row.food)
+    const weight = rowWeight({ ...row, g_per_dl }, piece)
     if (facts.source === 'not_counted' || weight === 'no_amount') return []
+
+    const name = row.food ?? row.text
+    const lacking = linked === null || usable ? [] : [...new Set(linked.missing.map((gap) => gap.name))]
 
     return [
       {
-        name: row.food ?? row.text,
+        name: lacking.length === 0 ? name : `${name} (${lacking.join(', ')})`,
+        food: name,
+        inside: lacking,
         grams: weight === 'no_weight' ? null : weight.grams,
-        values: Object.keys(facts.values).length === 0 ? null : facts.values,
+        values: Object.keys(values).length === 0 ? null : values,
         text: row.text,
         by_piece: row.unit === null || row.unit === 'st',
       },
@@ -394,6 +426,7 @@ export const nutritionRowsOf = (
 const nutritionOf = (
   db: Reader,
   held: { id: string; servings: number | null; finished_weight_g: number | null },
+  inside: readonly string[] = [],
 ): RecipeNutrition | null => {
   const rows = db
     .select({
@@ -411,8 +444,33 @@ const nutritionOf = (
     .orderBy(asc(ingredient.position))
     .all()
 
-  return recipeNutrition(nutritionRowsOf(db, rows), held)
+  return recipeNutrition(nutritionRowsOf(db, rows, [...inside, held.id]), held)
 }
+
+export const nutritionById = (
+  db: Reader,
+  id: string,
+  inside: readonly string[] = [],
+): RecipeNutrition | null => {
+  const held = db
+    .select({ id: recipe.id, servings: recipe.servings, finished_weight_g: recipe.finished_weight_g })
+    .from(recipe)
+    .where(and(eq(recipe.id, id), isNull(recipe.deleted_at)))
+    .get()
+
+  return held === undefined ? null : nutritionOf(db, held, inside)
+}
+
+export const recipeRef = (db: Reader, id: string): RecipeRef | undefined =>
+  refs(db, and(eq(recipe.id, id), isNull(recipe.deleted_at)))[0]
+
+export const recipeFoodIds = (db: Reader, id: string): string[] =>
+  db
+    .select({ food_id: ingredient.food_id })
+    .from(ingredient)
+    .where(and(eq(ingredient.recipe_id, id), eq(ingredient.is_header, false)))
+    .all()
+    .flatMap((row) => row.food_id ?? [])
 
 const stepsOf = (db: Reader, recipeId: string): Step[] => {
   const rows = db.select().from(step).where(eq(step.recipe_id, recipeId)).orderBy(asc(step.position)).all()

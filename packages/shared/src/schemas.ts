@@ -223,6 +223,12 @@ export const foodPatchSchema = z.object({
     .describe(
       'Build on another food in the collection (id from list_foods), such as a branded butter on smör: its nutrition values, weights and allergens are used where this food has none of its own. Replaces nutrition_food_id and not_counted. null removes the link',
     ),
+  recipe_id: id
+    .nullable()
+    .optional()
+    .describe(
+      'Say that the food is made with a recipe in the collection (recipe id), such as surdeg with the recipe Rågsurdeg: its nutrition per 100 g and its allergens are used, and recipe pages link to it. Replaces the other sources. null removes the link',
+    ),
   not_counted: z
     .boolean()
     .optional()

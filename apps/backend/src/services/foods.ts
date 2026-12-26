@@ -30,7 +30,15 @@ import { builtInDensity } from './densities.ts'
 import { foodNames } from './food-names.ts'
 import { foodChains, foodNutrition } from './food-sources.ts'
 import { getNutritionFood, nutritionFoodHit, searchNutritionFoods } from './nutrition-data.ts'
-import { foodIdFor, nutritionRowsOf, resolvedIngredient, respelled } from './recipes.ts'
+import {
+  foodIdFor,
+  nutritionById,
+  nutritionRowsOf,
+  recipeFoodIds,
+  recipeRef,
+  resolvedIngredient,
+  respelled,
+} from './recipes.ts'
 import { casedLike, checkName } from './spelling.ts'
 
 type Reader = Database | Transaction
@@ -67,6 +75,9 @@ const select = (db: Reader, id?: string): (FoodDetail & { suggest: () => Nutriti
       const piece = chains.pieceWeight(row.id, row.name)
       const assessed = chains.allergens(row.id, row.name)
       const nutrition = nutritionOf(row.id)
+      const made = nutrition.source === 'not_counted' ? null : chains.recipeOf(row.id)
+      const linked = made === null ? null : nutritionById(db, made)
+      const values = { ...(linked === null ? {} : linked.per_100_g), ...nutrition.values }
 
       return {
         ...row,
@@ -82,9 +93,10 @@ const select = (db: Reader, id?: string): (FoodDetail & { suggest: () => Nutriti
           nutrition.base_food === null
             ? null
             : { id: nutrition.base_food.id, name: nutrition.base_food.name },
-        energy_kcal: nutrition.values.energy_kcal ?? null,
+        recipe: made === null ? null : (recipeRef(db, made) ?? null),
+        energy_kcal: values.energy_kcal ?? null,
         nutrition_suggestions: [],
-        nutrition: nutrition.values,
+        nutrition: values,
         nutrition_own: nutrition.own,
         suggest: () => (nutrition.source === null ? suggestionsFor(db, row.name) : []),
       }
@@ -140,36 +152,61 @@ const ownValues = (held: NutrientValues, typed: FoodPatch['nutrition']): Nutrien
   return kept.length === 0 ? null : Object.fromEntries(kept)
 }
 
-const sourceChanges = (
+const usesFood = (db: Database, recipeId: string, id: string, seen: readonly string[] = []): boolean => {
+  if (seen.includes(recipeId)) return false
+
+  const chains = foodChains(db)
+
+  return recipeFoodIds(db, recipeId).some((foodId) => {
+    const links = chains.chain(foodId)
+    const inner = chains.recipeOf(foodId)
+
+    return (
+      links.some((row) => row.id === id) || (inner !== null && usesFood(db, inner, id, [...seen, recipeId]))
+    )
+  })
+}
+
+const cleared = { nutrition_food_id: null, base_food_id: null, recipe_id: null, not_counted: false }
+
+const linkTo = (
   db: Database,
   id: string,
-  { nutrition_food_id, base_food_id, not_counted }: FoodPatch,
+  patch: FoodPatch,
 ): Partial<typeof food.$inferInsert> | FoodRefusal => {
-  const chosen = [
-    typeof nutrition_food_id === 'string',
-    typeof base_food_id === 'string',
-    not_counted === true,
-  ]
-  if (chosen.filter(Boolean).length > 1) return 'one_source'
+  const { nutrition_food_id, base_food_id, recipe_id } = patch
   if (typeof nutrition_food_id === 'string') {
     return getNutritionFood(db, nutrition_food_id) === undefined
       ? 'unknown_source'
-      : { nutrition_food_id, base_food_id: null, not_counted: false }
+      : { ...cleared, nutrition_food_id }
   }
   if (typeof base_food_id === 'string') {
     const links = foodChains(db).chain(base_food_id)
     if (links.length === 0) return 'unknown_source'
 
-    return base_food_id === id || links.some((row) => row.id === id)
-      ? 'loop'
-      : { base_food_id, nutrition_food_id: null, not_counted: false }
+    return base_food_id === id || links.some((row) => row.id === id) ? 'loop' : { ...cleared, base_food_id }
   }
+  if (typeof recipe_id !== 'string' || recipeRef(db, recipe_id) === undefined) return 'unknown_source'
+
+  return usesFood(db, recipe_id, id) ? 'loop' : { ...cleared, recipe_id }
+}
+
+const sourceChanges = (
+  db: Database,
+  id: string,
+  patch: FoodPatch,
+): Partial<typeof food.$inferInsert> | FoodRefusal => {
+  const { nutrition_food_id, base_food_id, recipe_id, not_counted } = patch
+  const chosen = [nutrition_food_id, base_food_id, recipe_id].filter((value) => typeof value === 'string')
+  if (chosen.length + (not_counted === true ? 1 : 0) > 1) return 'one_source'
+  if (chosen.length === 1) return linkTo(db, id, patch)
 
   return {
-    ...(not_counted === true ? { not_counted, nutrition_food_id: null, base_food_id: null } : {}),
+    ...(not_counted === true ? { ...cleared, not_counted } : {}),
     ...(not_counted === false ? { not_counted } : {}),
     ...(nutrition_food_id === null ? { nutrition_food_id } : {}),
     ...(base_food_id === null ? { base_food_id } : {}),
+    ...(recipe_id === null ? { recipe_id } : {}),
   }
 }
 
@@ -315,7 +352,7 @@ export const checkIngredients = (
 
 export const checkNutrition = (
   db: Database,
-  { ingredients, servings, finished_weight_g }: IngredientCheckInput,
+  { ingredients, recipe_id, servings, finished_weight_g }: IngredientCheckInput,
 ): NutritionCheck => {
   if (searchNutritionFoods(db, 'a', 1).length === 0) return { available: false, nutrition: null, gaps: [] }
 
@@ -336,29 +373,33 @@ export const checkNutrition = (
         ? []
         : [{ ...parts, text: input.text, food: name, food_id: foods.get(foldText(name)) ?? null }]
     }),
+    recipe_id === undefined ? [] : [recipe_id],
   )
+  const titled = new Map(
+    db
+      .select({ id: recipe.id, slug: recipe.slug, title: recipe.title })
+      .from(recipe)
+      .where(and(isNull(recipe.deleted_at), recipe_id === undefined ? undefined : ne(recipe.id, recipe_id)))
+      .all()
+      .map((row) => [foldText(row.title), row] as const),
+  )
+  const gapFor = (row: (typeof rows)[number], reason: NutritionCheckGap['reason']): NutritionCheckGap => ({
+    food: row.food,
+    text: row.text,
+    reason,
+    suggestion:
+      reason === 'no_values' && row.inside.length === 0 ? (suggestionsFor(db, row.food)[0] ?? null) : null,
+    recipe:
+      reason === 'no_values' && row.inside.length === 0 ? (titled.get(foldText(row.food)) ?? null) : null,
+    inside: row.inside,
+  })
   const gaps = [
     ...new Map(
       rows
-        .flatMap((row): NutritionCheckGap[] => {
-          const values: NutritionCheckGap[] =
-            row.values === null
-              ? [
-                  {
-                    food: row.name,
-                    text: row.text,
-                    reason: 'no_values',
-                    suggestion: suggestionsFor(db, row.name)[0] ?? null,
-                  },
-                ]
-              : []
-          const weight: NutritionCheckGap[] =
-            row.grams === null && row.by_piece
-              ? [{ food: row.name, text: row.text, reason: 'no_weight', suggestion: null }]
-              : []
-
-          return [...values, ...weight]
-        })
+        .flatMap((row) => [
+          ...(row.values === null ? [gapFor(row, 'no_values')] : []),
+          ...(row.grams === null && row.by_piece ? [gapFor(row, 'no_weight')] : []),
+        ])
         .map((gap) => [`${gap.reason} ${foldText(gap.food)}`, gap] as const),
     ).values(),
   ]

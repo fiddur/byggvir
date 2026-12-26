@@ -63,8 +63,9 @@ const refuse = (message: string) => ({ content: [{ type: 'text' as const, text: 
 const foodRefusals: Record<FoodRefusal, string> = {
   other_name: 'Only the case of the letters in a name can be changed.',
   unknown_source: 'No such food to take the values from.',
-  loop: 'That food already builds on this one.',
-  one_source: 'A food has one source: give only one of nutrition_food_id, base_food_id and not_counted.',
+  loop: 'That food or recipe already builds on this one.',
+  one_source:
+    'A food has one source: give only one of nutrition_food_id, base_food_id, recipe_id and not_counted.',
 }
 
 const answerOr = (value: unknown, message: string) => (value === undefined ? refuse(message) : answer(value))
@@ -198,7 +199,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'get_food',
     {
       description:
-        'One food with the fields of list_foods and its nutrition values per 100 g: nutrition is what is used, after following the source and any food it builds on, and nutrition_own the values typed for this food, which win. Keyed by nutrient id; energy in kJ and kcal, the rest in g, mg or µg as in get_nutrition_food. The same as GET /api/foods/:id.',
+        'One food with the fields of list_foods and its nutrition values per 100 g: nutrition is what is used, after following the source, any food it builds on and the recipe it is made with (recipe), and nutrition_own the values typed for this food, which win. Keyed by nutrient id; energy in kJ and kcal, the rest in g, mg or µg as in get_nutrition_food. The same as GET /api/foods/:id.',
       inputSchema: { id: z.string().min(1).max(40) },
       annotations: reading,
     },
@@ -213,7 +214,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'update_food',
     {
       description:
-        'Change a food for every recipe that uses it: what 1 dl or one piece weighs, which allergens it contains, whether its name has capital letters, and where its nutrition values come from. A food has one source: nutrition_food_id (a food from search_nutrition_foods), base_food_id (another food here that it builds on), own values only, or not_counted. Values in nutrition are per 100 g and win over the source. Link a food only when it is clearly the same thing, and leave doubtful ones for a person. What is left out is kept. A recipe row that states both measures keeps its own weight. Set allergens only from what the person or the label says, and never guess: recipes are shown as free from an allergen based on it. The same as PATCH /api/foods/:id.',
+        'Change a food for every recipe that uses it: what 1 dl or one piece weighs, which allergens it contains, whether its name has capital letters, and where its nutrition values come from. A food has one source: nutrition_food_id (a food from search_nutrition_foods), base_food_id (another food here that it builds on), recipe_id (a recipe here that it is made with, such as surdeg with the recipe Rågsurdeg; then "1 sats" of it weighs the whole recipe and "2 portioner" two of its portions), own values only, or not_counted. Values in nutrition are per 100 g and win over the source. Link a food only when it is clearly the same thing, and leave doubtful ones for a person. What is left out is kept. A recipe row that states both measures keeps its own weight. Set allergens only from what the person or the label says, and never guess: recipes are shown as free from an allergen based on it. The same as PATCH /api/foods/:id.',
       inputSchema: { id: z.string(), ...foodPatchSchema.shape },
       annotations: { ...writing, idempotentHint: true },
     },
@@ -242,7 +243,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'check_ingredients',
     {
       description:
-        'Check ingredient lines before saving them. An unknown name becomes a new food, so this gives a hint for each line that looks misspelled (suggestion, and corrected with the whole line put right), has a food not seen before (is_new) or is measured by volume without a known weight (needs_weight). Lines with nothing to say are left out; row is the index in the list, from 0. nutrition tells what the recipe page would show for these lines (see get_recipe; give servings and finished_weight_g for the per portion values), and gaps names each food without nutrition values, with the closest food in the nutrition copy as a suggestion that may be wrong, or without a weight per piece. available is false when no nutrition data has been fetched. Changes nothing. The same as POST /api/foods/check.',
+        'Check ingredient lines before saving them. An unknown name becomes a new food, so this gives a hint for each line that looks misspelled (suggestion, and corrected with the whole line put right), has a food not seen before (is_new) or is measured by volume without a known weight (needs_weight). Lines with nothing to say are left out; row is the index in the list, from 0. nutrition tells what the recipe page would show for these lines (see get_recipe; give servings and finished_weight_g for the per portion values), and gaps names each food without nutrition values, with the closest food in the nutrition copy as a suggestion that may be wrong, or without a weight per piece; recipe is a recipe with the same name that the food could be made with (update_food recipe_id), and inside the foods without values in the recipe it is already made with. available is false when no nutrition data has been fetched. Changes nothing. The same as POST /api/foods/check.',
       inputSchema: ingredientCheckSchema.shape,
       annotations: reading,
     },

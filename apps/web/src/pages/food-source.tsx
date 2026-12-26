@@ -1,4 +1,4 @@
-import type { Food, FoodDetail, Lang, NutrientId, NutritionFoodHit } from '@byggvir/shared'
+import type { Food, FoodDetail, Lang, NutrientId, NutritionFoodHit, RecipeSummary } from '@byggvir/shared'
 
 import { nutrients } from '@byggvir/shared'
 import { useEffect, useState } from 'preact/hooks'
@@ -43,6 +43,9 @@ export const sourceText = (food: Food, say: Say, lang: Lang): string => {
   if (food.nutrition_source === 'not_counted') return say('nutrition_not_counted')
   if (food.nutrition_source === 'base_food') {
     return `${say('nutrition_builds_on')} ${food.base_food?.name ?? ''}${energy}`
+  }
+  if (food.nutrition_source === 'recipe') {
+    return `${say('nutrition_made_with')} ${food.recipe?.title ?? ''}${energy}`
   }
   if (food.nutrition_source === 'own') return `${say('nutrition_own_only')}${energy}`
 
@@ -141,6 +144,45 @@ const Base = ({ food, say, send, others }: PartProps & { others: Food[] }) => {
   )
 }
 
+const Made = ({ food, say, send }: PartProps) => {
+  const [chosen, setChosen] = useState(food.recipe?.id ?? '')
+  const [recipes, setRecipes] = useState<RecipeSummary[]>([])
+
+  useEffect(() => {
+    void api
+      .get<{ recipes: RecipeSummary[] }>('/api/recipes?limit=500')
+      .then((answer) => setRecipes(answer.recipes))
+      .catch(() => setRecipes([]))
+  }, [])
+  useEffect(() => setChosen(food.recipe?.id ?? ''), [food])
+
+  return (
+    <div class="stack">
+      <label>
+        {say('source_recipe')}
+        <select value={chosen} onChange={(event) => setChosen(event.currentTarget.value)}>
+          <option value="">{say('source_base_none')}</option>
+          {recipes.map((recipe) => (
+            <option key={recipe.id} value={recipe.id}>
+              {recipe.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p class="help">{say('source_recipe_help')}</p>
+      <div class="bar">
+        <button
+          type="button"
+          disabled={chosen === (food.recipe?.id ?? '')}
+          onClick={() => send({ recipe_id: chosen === '' ? null : chosen })}
+        >
+          {say('source_choose')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 const OwnValues = ({ food, say, lang, send }: PartProps) => {
   const typed = () =>
     Object.fromEntries(fields.map((entry) => [entry.id, numberText(food.nutrition_own[entry.id], lang)]))
@@ -214,7 +256,10 @@ const Piece = ({ food, say, lang, send }: PartProps) => {
 }
 
 const Current = ({ food, say, lang, send }: PartProps) => {
-  const linked = food.nutrition_source === 'nutrition_food' || food.nutrition_source === 'base_food'
+  const linked =
+    food.nutrition_source === 'nutrition_food' ||
+    food.nutrition_source === 'base_food' ||
+    food.nutrition_source === 'recipe'
 
   return (
     <div class="bar">
@@ -226,7 +271,7 @@ const Current = ({ food, say, lang, send }: PartProps) => {
         <button
           type="button"
           class="link"
-          onClick={() => send({ nutrition_food_id: null, base_food_id: null })}
+          onClick={() => send({ nutrition_food_id: null, base_food_id: null, recipe_id: null })}
         >
           {say('source_remove')}
         </button>
@@ -288,6 +333,7 @@ export const FoodSource = ({ food, others, say, lang, changed }: SourceProps) =>
         <>
           <Search {...part} />
           <Base {...part} others={others} />
+          <Made {...part} />
           <OwnValues {...part} />
         </>
       )}
