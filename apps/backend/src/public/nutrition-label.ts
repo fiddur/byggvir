@@ -174,7 +174,7 @@ export const nutritionSection = ({ lang, signed_in }: Viewer, recipe: Recipe): H
           : ''
       }
     </summary>
-    ${mainTable(lang, recipe, held)} ${micros(lang, recipe, held)}
+    <div class="nutrition-body">${mainTable(lang, recipe, held)} ${micros(lang, recipe, held)}</div>
     ${without.length === 0 ? '' : html`<p class="small">${t(lang, 'nutrition_without')}: ${without.join(', ')}.</p>`}
     <p class="small">
       ${weight} ${t(lang, 'nutrition_note')}

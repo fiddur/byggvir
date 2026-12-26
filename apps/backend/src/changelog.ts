@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 48,
+    date: '2026-12-26',
+    title: {
+      sv: 'Näringsraden står överst',
+      en: 'The nutrition line sits at the top',
+    },
+    text: {
+      sv: 'Raden med näringsvärde står nu under rubriken Översikt, ovanför tabellen, i stället för under ingredienserna. När du öppnar den får tabellen plats på bredden, med vitaminer och mineraler bredvid.',
+      en: 'The nutrition line now sits under the Overview heading, above the table, instead of below the ingredients. When you open it the label has room across the page, with vitamins and minerals beside it.',
+    },
+  },
+  {
     id: 47,
     date: '2026-12-26',
     title: {
