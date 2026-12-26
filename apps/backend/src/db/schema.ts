@@ -135,6 +135,10 @@ export const food = sqliteTable(
     g_per_piece: real('g_per_piece'),
     allergens: text('allergens', { mode: 'json' }).$type<Allergen[]>(),
     spelling_ok: integer('spelling_ok', { mode: 'boolean' }).notNull().default(false),
+    nutrition_food_id: text('nutrition_food_id'),
+    base_food_id: text('base_food_id'),
+    nutrition: text('nutrition', { mode: 'json' }).$type<NutrientValues>(),
+    not_counted: integer('not_counted', { mode: 'boolean' }).notNull().default(false),
   },
   (table) => [uniqueIndex('food_name_key_idx').on(table.name_key)],
 )

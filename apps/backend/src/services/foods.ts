@@ -1,7 +1,14 @@
-import type { Food, IngredientHint, ParsedIngredient } from '@byggvir/shared'
+import type {
+  Food,
+  FoodDetail,
+  IngredientHint,
+  NutrientValues,
+  NutritionFoodHit,
+  ParsedIngredient,
+} from '@byggvir/shared'
 import type { FoodInput, FoodPatch, IngredientCheckInput, IngredientInput } from '@byggvir/shared/schemas'
 
-import { allergenIds, defaultMeasures, foldText, showMeasures, unitById } from '@byggvir/shared'
+import { allergenIds, defaultMeasures, foldText, nutrientIds, showMeasures, unitById } from '@byggvir/shared'
 import { and, asc, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 
 import type { Database, Transaction } from '../db/client.ts'
@@ -11,16 +18,34 @@ import { food, ingredient, recipe } from '../db/schema.ts'
 import { builtInAllergens } from './allergens.ts'
 import { builtInDensity } from './densities.ts'
 import { foodNames } from './food-names.ts'
+import { foodChains, foodNutrition } from './food-sources.ts'
+import { getNutritionFood, nutritionFoodHit, searchNutritionFoods } from './nutrition-data.ts'
 import { foodIdFor, resolvedIngredient, respelled } from './recipes.ts'
 import { casedLike, checkName } from './spelling.ts'
 
-const select = (db: Database | Transaction, id?: string): Food[] =>
-  db
+type Reader = Database | Transaction
+
+const SUGGESTIONS = 3
+
+const suggestionsFor = (db: Reader, name: string): NutritionFoodHit[] => {
+  const words = name.trim().split(/\s+/)
+  const tries = [name, words.at(-1) ?? '', words[0] ?? ''].filter(
+    (text, index, all) => text !== '' && all.indexOf(text) === index,
+  )
+
+  return (
+    tries.map((text) => searchNutritionFoods(db, text, SUGGESTIONS)).find((hits) => hits.length > 0) ?? []
+  )
+}
+
+const select = (db: Reader, id?: string): (FoodDetail & { suggest: () => NutritionFoodHit[] })[] => {
+  const chains = foodChains(db)
+  const nutritionOf = foodNutrition(db, chains)
+
+  return db
     .select({
       id: food.id,
       name: food.name,
-      g_per_dl: food.g_per_dl,
-      allergens: food.allergens,
       recipe_count: sql<number>`(select count(distinct ${ingredient.recipe_id}) from ${ingredient} join ${recipe} on ${recipe.id} = ${ingredient.recipe_id} where ${ingredient.food_id} = ${food.id} and ${ingredient.is_header} = 0 and ${recipe.deleted_at} is null)`,
     })
     .from(food)
@@ -28,21 +53,53 @@ const select = (db: Database | Transaction, id?: string): Food[] =>
     .orderBy(asc(food.name_key))
     .all()
     .map((row) => {
-      const built_in = builtInDensity(row.name, null)
-      const source = row.g_per_dl !== null ? 'own' : built_in !== null ? 'built_in' : null
-
-      const known = builtInAllergens(row.name)
+      const density = chains.density(row.id, row.name, null)
+      const piece = chains.pieceWeight(row.id, row.name)
+      const assessed = chains.allergens(row.id, row.name)
+      const nutrition = nutritionOf(row.id)
 
       return {
         ...row,
-        g_per_dl: row.g_per_dl ?? built_in,
-        g_per_dl_source: source,
-        allergens: row.allergens ?? known.allergens,
-        allergens_source: row.allergens !== null ? 'own' : known.assessed ? 'built_in' : null,
+        g_per_dl: density.value,
+        g_per_dl_source: density.source,
+        g_per_piece: piece.value,
+        g_per_piece_source: piece.source,
+        allergens: assessed.own ?? builtInAllergens(assessed.name).allergens,
+        allergens_source: assessed.source,
+        nutrition_source: nutrition.source,
+        nutrition_food: nutrition.nutrition_food === null ? null : nutritionFoodHit(nutrition.nutrition_food),
+        base_food:
+          nutrition.base_food === null
+            ? null
+            : { id: nutrition.base_food.id, name: nutrition.base_food.name },
+        energy_kcal: nutrition.values.energy_kcal ?? null,
+        nutrition_suggestions: [],
+        nutrition: nutrition.values,
+        nutrition_own: nutrition.own,
+        suggest: () => (nutrition.source === null ? suggestionsFor(db, row.name) : []),
       }
     })
+}
 
-export const listFoods = (db: Database): Food[] => select(db).filter((row) => row.recipe_count > 0)
+const detail = ({ suggest, ...held }: ReturnType<typeof select>[number]): FoodDetail => ({
+  ...held,
+  nutrition_suggestions: suggest(),
+})
+
+export const listFoods = (db: Database, { without_nutrition = false } = {}): Food[] =>
+  select(db)
+    .filter((row) => row.recipe_count > 0 && (!without_nutrition || row.nutrition_source === null))
+    .map((row) => {
+      const { nutrition: _values, nutrition_own: _own, ...listed } = detail(row)
+
+      return listed
+    })
+
+export const getFood = (db: Reader, id: string): FoodDetail | undefined => {
+  const [held] = select(db, id)
+
+  return held === undefined ? undefined : detail(held)
+}
 
 const respellLines = (tx: Transaction, id: string, name: string): void => {
   const lines = tx
@@ -59,18 +116,72 @@ const respellLines = (tx: Transaction, id: string, name: string): void => {
   }
 }
 
+export type FoodRefusal = 'other_name' | 'unknown_source' | 'loop' | 'one_source'
+
+const ownValues = (held: NutrientValues, typed: FoodPatch['nutrition']): NutrientValues | null => {
+  if (typed === null || typed === undefined) return null
+
+  const kept = nutrientIds.flatMap((key) => {
+    const value = key in typed ? typed[key] : held[key]
+
+    return typeof value === 'number' ? [[key, value] as const] : []
+  })
+
+  return kept.length === 0 ? null : Object.fromEntries(kept)
+}
+
+const sourceChanges = (
+  db: Database,
+  id: string,
+  { nutrition_food_id, base_food_id, not_counted }: FoodPatch,
+): Partial<typeof food.$inferInsert> | FoodRefusal => {
+  const chosen = [
+    typeof nutrition_food_id === 'string',
+    typeof base_food_id === 'string',
+    not_counted === true,
+  ]
+  if (chosen.filter(Boolean).length > 1) return 'one_source'
+  if (typeof nutrition_food_id === 'string') {
+    return getNutritionFood(db, nutrition_food_id) === undefined
+      ? 'unknown_source'
+      : { nutrition_food_id, base_food_id: null, not_counted: false }
+  }
+  if (typeof base_food_id === 'string') {
+    const links = foodChains(db).chain(base_food_id)
+    if (links.length === 0) return 'unknown_source'
+
+    return base_food_id === id || links.some((row) => row.id === id)
+      ? 'loop'
+      : { base_food_id, nutrition_food_id: null, not_counted: false }
+  }
+
+  return {
+    ...(not_counted === true ? { not_counted, nutrition_food_id: null, base_food_id: null } : {}),
+    ...(not_counted === false ? { not_counted } : {}),
+    ...(nutrition_food_id === null ? { nutrition_food_id } : {}),
+    ...(base_food_id === null ? { base_food_id } : {}),
+  }
+}
+
 export const updateFood = (
   db: Database,
   id: string,
-  { name, g_per_dl, allergens }: FoodPatch,
-): Food | 'other_name' | undefined => {
-  const held = select(db, id)[0]
+  patch: FoodPatch,
+): FoodDetail | FoodRefusal | undefined => {
+  const { name, g_per_dl, g_per_piece, allergens, nutrition } = patch
+  const held = getFood(db, id)
   if (held === undefined) return undefined
   if (name !== undefined && foldText(name) !== foldText(held.name)) return 'other_name'
 
+  const source = sourceChanges(db, id, patch)
+  if (typeof source === 'string') return source
+
   const changes = {
+    ...source,
     ...(name === undefined ? {} : { name }),
     ...(g_per_dl === undefined ? {} : { g_per_dl }),
+    ...(g_per_piece === undefined ? {} : { g_per_piece }),
+    ...(nutrition === undefined ? {} : { nutrition: ownValues(held.nutrition_own, nutrition) }),
     ...(allergens === undefined
       ? {}
       : { allergens: allergens === null ? null : allergenIds.filter((entry) => allergens.includes(entry)) }),
@@ -82,10 +193,10 @@ export const updateFood = (
     })
   }
 
-  return select(db, id)[0]
+  return getFood(db, id)
 }
 
-export const addFood = (db: Database, { name, g_per_dl }: FoodInput): Food | undefined =>
+export const addFood = (db: Database, { name, g_per_dl }: FoodInput): FoodDetail | undefined =>
   db.transaction((tx) => {
     const id = foodIdFor(tx, name)
     if (id === null) return undefined
@@ -95,7 +206,7 @@ export const addFood = (db: Database, { name, g_per_dl }: FoodInput): Food | und
       .where(eq(food.id, id))
       .run()
 
-    return select(tx, id)[0]
+    return getFood(tx, id)
   })
 
 const OFTEN = 2

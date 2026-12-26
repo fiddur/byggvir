@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { allergenIds } from './allergens.ts'
+import { nutrientIds } from './nutrients.ts'
 
 const id = z.string().min(1).max(40)
 const shortText = z.string().trim().max(300)
@@ -193,6 +194,38 @@ export const foodPatchSchema = z.object({
     .optional()
     .describe(
       'Every allergen the food contains. An empty list says that it has been checked and contains none of them. Ordinary oats are not counted as gluten; null goes back to the built-in assessment',
+    ),
+  g_per_piece: z
+    .number()
+    .min(0.1)
+    .max(20_000)
+    .nullable()
+    .optional()
+    .describe('Grams that one piece weighs, without peel or shell; null goes back to the built-in value'),
+  nutrition_food_id: id
+    .nullable()
+    .optional()
+    .describe(
+      'Take the nutrition values from this food in the local nutrition copy (id from search_nutrition_foods). Replaces base_food_id and not_counted. null removes the link',
+    ),
+  base_food_id: id
+    .nullable()
+    .optional()
+    .describe(
+      'Build on another food in the collection (id from list_foods), such as a branded butter on smör: its nutrition values, weights and allergens are used where this food has none of its own. Replaces nutrition_food_id and not_counted. null removes the link',
+    ),
+  not_counted: z
+    .boolean()
+    .optional()
+    .describe(
+      'true leaves the food out of nutrition sums and warnings, for things like bay leaves or frying oil that is not eaten. Removes the links',
+    ),
+  nutrition: z
+    .partialRecord(z.enum(nutrientIds), z.number().min(0).max(100_000).nullable())
+    .nullable()
+    .optional()
+    .describe(
+      'Own values per 100 g, from the package label, by nutrient id (energy_kcal, fat, saturated_fat, carbohydrate, sugars, fibre, protein, salt and so on, in the unit get_food shows). They win over the source value by value. A number sets one, null removes one, and null for the whole field removes all',
     ),
 })
 

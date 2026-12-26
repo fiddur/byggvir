@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 44,
+    date: '2026-12-26',
+    title: { sv: 'Näringsvärden för ingredienser', en: 'Nutrition values for ingredients' },
+    text: {
+      sv: 'Under Ingredienser kan du nu välja varifrån varje ingrediens får sina näringsvärden: ett livsmedel hos Livsmedelsverket, en annan ingrediens som den bygger på, egna värden från förpackningen, eller att den inte räknas. Vanliga namn som smör och vetemjöl kopplas av sig själva, och resten finns under "Utan näringsvärde". Recepten visar ännu inga näringsvärden.',
+      en: 'Under Ingredients you can now choose where each ingredient gets its nutrition values: a food from Livsmedelsverket, another ingredient that it builds on, your own values from the package, or not counted at all. Everyday names such as butter and flour are linked by themselves, and the rest are listed under "No nutrition values". Recipes do not show nutrition values yet.',
+    },
+  },
+  {
     id: 43,
     date: '2026-12-26',
     title: { sv: 'Näringsdata från Livsmedelsverket', en: 'Nutrition data from Livsmedelsverket' },

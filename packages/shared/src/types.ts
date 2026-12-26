@@ -19,14 +19,30 @@ export interface Ingredient {
   sub_recipe_id: string | null
 }
 
+export type FoodValueSource = 'own' | 'base' | 'built_in' | null
+
+export type NutritionSource = 'nutrition_food' | 'base_food' | 'own' | 'built_in' | 'not_counted' | null
+
 export interface Food {
   id: string
   name: string
   g_per_dl: number | null
-  g_per_dl_source: 'own' | 'built_in' | null
+  g_per_dl_source: FoodValueSource
+  g_per_piece: number | null
+  g_per_piece_source: FoodValueSource
   allergens: Allergen[]
-  allergens_source: 'own' | 'built_in' | null
+  allergens_source: FoodValueSource
+  nutrition_source: NutritionSource
+  nutrition_food: NutritionFoodHit | null
+  base_food: { id: string; name: string } | null
+  energy_kcal: number | null
+  nutrition_suggestions: NutritionFoodHit[]
   recipe_count: number
+}
+
+export interface FoodDetail extends Food {
+  nutrition: NutrientValues
+  nutrition_own: NutrientValues
 }
 
 export interface IngredientHint {

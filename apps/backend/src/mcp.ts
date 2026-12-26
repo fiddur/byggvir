@@ -17,10 +17,11 @@ import { z } from 'zod'
 
 import type { Deps } from './deps.ts'
 import type { Viewer } from './http.ts'
+import type { FoodRefusal } from './services/foods.ts'
 
 import { viewerOf } from './http.ts'
 import { getChangelog, markChangelogSeen } from './services/changelog.ts'
-import { addFood, checkIngredients, listFoods, updateFood } from './services/foods.ts'
+import { addFood, checkIngredients, getFood, listFoods, updateFood } from './services/foods.ts'
 import { createImageUpload, getImageUpload } from './services/image-uploads.ts'
 import { storeImage } from './services/images.ts'
 import { importFromUrl, publicUrl } from './services/import-url.ts'
@@ -52,6 +53,13 @@ const answer = (value: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],
 })
 const refuse = (message: string) => ({ content: [{ type: 'text' as const, text: message }], isError: true })
+const foodRefusals: Record<FoodRefusal, string> = {
+  other_name: 'Only the case of the letters in a name can be changed.',
+  unknown_source: 'No such food to take the values from.',
+  loop: 'That food already builds on this one.',
+  one_source: 'A food has one source: give only one of nutrition_food_id, base_food_id and not_counted.',
+}
+
 const answerOr = (value: unknown, message: string) => (value === undefined ? refuse(message) : answer(value))
 
 const ADMIN_ONLY = 'Only an admin can do this.'
@@ -172,17 +180,33 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'list_foods',
     {
       description:
-        'All foods used as ingredients, with the weight of 1 dl used to convert between weight and volume, and where it comes from: own (set here), built_in, or null when unknown. allergens lists what the food contains; allergens_source is null when nobody has assessed it, and the list may then be incomplete. The same as GET /api/foods.',
+        'All foods used as ingredients. g_per_dl and g_per_piece are the weights used to turn volumes and pieces into grams, allergens what the food contains, each with where it comes from: own (set here), base (from the food it builds on), built_in, or null when unknown; with allergens_source null the list may be incomplete. nutrition_source says where the nutrition values come from: nutrition_food (a linked food in the local nutrition copy), base_food, own (typed values only), built_in (matched by name), not_counted, or null when the food has none. With null, nutrition_suggestions holds the closest foods in the nutrition copy, which may well be wrong. without_nutrition lists only those foods. The same as GET /api/foods.',
+      inputSchema: { without_nutrition: z.boolean().optional() },
       annotations: reading,
     },
-    () => (viewer === undefined ? refuse(SIGN_IN) : answer(listFoods(db))),
+    (filter) => (viewer === undefined ? refuse(SIGN_IN) : answer(listFoods(db, filter))),
+  )
+
+  server.registerTool(
+    'get_food',
+    {
+      description:
+        'One food with the fields of list_foods and its nutrition values per 100 g: nutrition is what is used, after following the source and any food it builds on, and nutrition_own the values typed for this food, which win. Keyed by nutrient id; energy in kJ and kcal, the rest in g, mg or µg as in get_nutrition_food. The same as GET /api/foods/:id.',
+      inputSchema: { id: z.string().min(1).max(40) },
+      annotations: reading,
+    },
+    ({ id }) => {
+      if (viewer === undefined) return refuse(SIGN_IN)
+
+      return answerOr(getFood(db, id), 'No such food.')
+    },
   )
 
   server.registerTool(
     'update_food',
     {
       description:
-        'Set what 1 dl of a food weighs, which allergens it contains, or whether its name has capital letters, for every recipe that uses it. What is left out is kept. A recipe row that states both measures keeps its own weight. Set allergens only from what the person or the label says, and never guess: recipes are shown as free from an allergen based on it. The same as PATCH /api/foods/:id.',
+        'Change a food for every recipe that uses it: what 1 dl or one piece weighs, which allergens it contains, whether its name has capital letters, and where its nutrition values come from. A food has one source: nutrition_food_id (a food from search_nutrition_foods), base_food_id (another food here that it builds on), own values only, or not_counted. Values in nutrition are per 100 g and win over the source. Link a food only when it is clearly the same thing, and leave doubtful ones for a person. What is left out is kept. A recipe row that states both measures keeps its own weight. Set allergens only from what the person or the label says, and never guess: recipes are shown as free from an allergen based on it. The same as PATCH /api/foods/:id.',
       inputSchema: { id: z.string(), ...foodPatchSchema.shape },
       annotations: { ...writing, idempotentHint: true },
     },
@@ -190,7 +214,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
       if (viewer === undefined) return refuse(SIGN_IN)
 
       const changed = updateFood(db, id, patch)
-      if (changed === 'other_name') return refuse('Only the case of the letters in a name can be changed.')
+      if (typeof changed === 'string') return refuse(foodRefusals[changed])
 
       return changed === undefined ? refuse('No such food.') : answer(changed)
     },
