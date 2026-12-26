@@ -21,6 +21,7 @@ const ATTEMPTS = 2
 const TIMEOUT_MS = 30_000
 const STALE_MS = 3 * 60_000
 const SAVE_EVERY = 25
+const GIVE_UP_AFTER = 20
 const SWEDISH = 1
 const ENGLISH = 2
 
@@ -205,6 +206,7 @@ const begin = ({ db, now }: Pick<Deps, 'db' | 'now'>): Status => {
 const run = async (deps: Needs, started: Status, report: (line: string) => void): Promise<void> => {
   const { db, now } = deps
   const progress = { done: 0, skipped: 0 }
+  const failing = { in_a_row: 0 }
   const at = () => now().toISOString()
 
   try {
@@ -220,7 +222,11 @@ const run = async (deps: Needs, started: Status, report: (line: string) => void)
     const queue = foods.values()
     const work = async (): Promise<void> => {
       for (const entry of queue) {
-        if (await importOne(deps, entry, english)) progress.done += 1
+        if (failing.in_a_row >= GIVE_UP_AFTER) return
+
+        const fetched = await importOne(deps, entry, english)
+        failing.in_a_row = fetched ? 0 : failing.in_a_row + 1
+        if (fetched) progress.done += 1
         else progress.skipped += 1
 
         if ((progress.done + progress.skipped) % SAVE_EVERY === 0) {
@@ -231,7 +237,7 @@ const run = async (deps: Needs, started: Status, report: (line: string) => void)
     }
     await Promise.all(Array.from({ length: WORKERS }, work))
 
-    const failed = foods.length === 0 || progress.done === 0
+    const failed = foods.length === 0 || progress.done === 0 || failing.in_a_row >= GIVE_UP_AFTER
     save(db, {
       ...running(),
       state: failed ? 'failed' : 'done',

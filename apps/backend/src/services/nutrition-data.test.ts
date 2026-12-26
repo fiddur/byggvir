@@ -114,6 +114,31 @@ describe('nutrition data', () => {
     expect(again).toMatchObject({ state: 'done', done: 4, skipped: 0, food_count: 4 })
   })
 
+  it('stops when the source goes quiet part of the way', async () => {
+    const many = Array.from({ length: 60 }, (_, index) => ({ nummer: index + 1, namn: `Mat ${index + 1}` }))
+    const seen: string[] = []
+    const deps = testDeps({
+      fetch: (input) => {
+        const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
+        const nummer = /\/livsmedel\/(\d+)\/naringsvarden$/.exec(url.pathname)?.[1]
+        if (nummer === undefined) {
+          return json({
+            _meta: { totalRecords: many.length },
+            livsmedel: many.slice(Number(url.searchParams.get('offset'))),
+          })
+        }
+        seen.push(nummer)
+
+        return Number(nummer) <= 5 ? json(values) : Promise.resolve(new Response('', { status: 500 }))
+      },
+    })
+
+    const status = await importNutrition(deps)
+
+    expect(status).toMatchObject({ state: 'failed', error: 'unreachable', done: 5, food_count: 5 })
+    expect(new Set(seen).size).toBeLessThan(40)
+  })
+
   it('reports a source that cannot be reached', async () => {
     const deps = testDeps()
 
