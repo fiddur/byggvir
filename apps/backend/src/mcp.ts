@@ -21,7 +21,14 @@ import type { FoodRefusal } from './services/foods.ts'
 
 import { viewerOf } from './http.ts'
 import { getChangelog, markChangelogSeen } from './services/changelog.ts'
-import { addFood, checkIngredients, getFood, listFoods, updateFood } from './services/foods.ts'
+import {
+  addFood,
+  checkIngredients,
+  checkNutrition,
+  getFood,
+  listFoods,
+  updateFood,
+} from './services/foods.ts'
 import { createImageUpload, getImageUpload } from './services/image-uploads.ts'
 import { storeImage } from './services/images.ts'
 import { importFromUrl, publicUrl } from './services/import-url.ts'
@@ -235,11 +242,14 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     'check_ingredients',
     {
       description:
-        'Check ingredient lines before saving them. An unknown name becomes a new food, so this gives a hint for each line that looks misspelled (suggestion, and corrected with the whole line put right), has a food not seen before (is_new) or is measured by volume without a known weight (needs_weight). Lines with nothing to say are left out; row is the index in the list, from 0. Changes nothing. The same as POST /api/foods/check.',
+        'Check ingredient lines before saving them. An unknown name becomes a new food, so this gives a hint for each line that looks misspelled (suggestion, and corrected with the whole line put right), has a food not seen before (is_new) or is measured by volume without a known weight (needs_weight). Lines with nothing to say are left out; row is the index in the list, from 0. nutrition tells what the recipe page would show for these lines (see get_recipe; give servings and finished_weight_g for the per portion values), and gaps names each food without nutrition values, with the closest food in the nutrition copy as a suggestion that may be wrong, or without a weight per piece. available is false when no nutrition data has been fetched. Changes nothing. The same as POST /api/foods/check.',
       inputSchema: ingredientCheckSchema.shape,
       annotations: reading,
     },
-    (input) => (viewer === undefined ? refuse(SIGN_IN) : answer(checkIngredients(db, input))),
+    (input) =>
+      viewer === undefined
+        ? refuse(SIGN_IN)
+        : answer({ hints: checkIngredients(db, input), nutrition: checkNutrition(db, input) }),
   )
 
   server.registerTool(

@@ -108,11 +108,12 @@ export interface FoodNutrition {
 
 const capitalised = (name: string): string => name.slice(0, 1).toLocaleUpperCase('sv') + name.slice(1)
 
-const nutritionRows = (db: Reader, rows: FoodRow[]): NutritionRow[] => {
+const nutritionRows = (db: Reader, rows: FoodRow[], unsaved: string[]): NutritionRow[] => {
   const ids = rows.flatMap((row) => row.nutrition_food_id ?? [])
-  const numbers = rows.flatMap((row) => builtInNutritionFood(row.name) ?? [])
-  const names = rows.flatMap((row) => [row.name, capitalised(row.name)])
-  if (rows.length === 0) return []
+  const all = [...rows.map((row) => row.name), ...unsaved]
+  const numbers = all.flatMap((name) => builtInNutritionFood(name) ?? [])
+  const names = all.flatMap((name) => [name, capitalised(name)])
+  if (all.length === 0) return []
 
   return db
     .select()
@@ -127,8 +128,12 @@ const nutritionRows = (db: Reader, rows: FoodRow[]): NutritionRow[] => {
     .all()
 }
 
-export const foodNutrition = (db: Reader, chains: FoodChains): ((id: string | null) => FoodNutrition) => {
-  const held = nutritionRows(db, chains.rows)
+export const foodNutrition = (
+  db: Reader,
+  chains: FoodChains,
+  unsaved: string[] = [],
+): ((id: string | null, name?: string | null) => FoodNutrition) => {
+  const held = nutritionRows(db, chains.rows, unsaved)
   const byId = new Map(held.map((row) => [row.id, row] as const))
   const byNumber = new Map(
     held.filter((row) => row.source === BUILT_IN_SOURCE).map((row) => [row.source_id, row] as const),
@@ -138,8 +143,16 @@ export const foodNutrition = (db: Reader, chains: FoodChains): ((id: string | nu
   const builtIn = (name: string): NutritionRow | undefined =>
     byNumber.get(builtInNutritionFood(name) ?? '') ?? byName.get(name.toLocaleLowerCase('sv'))
 
+  const none = { source: null, nutrition_food: null, base_food: null, values: {}, own: {} }
+  const byNameOnly = (name: string): FoodNutrition => {
+    const known = builtIn(name)
+
+    return known === undefined
+      ? none
+      : { ...none, source: 'built_in', nutrition_food: known, values: known.nutrients }
+  }
+
   const resolve = ([row, ...bases]: FoodRow[]): FoodNutrition => {
-    const none = { source: null, nutrition_food: null, base_food: null, values: {}, own: {} }
     if (row === undefined) return none
 
     const own = row.nutrition ?? {}
@@ -170,12 +183,12 @@ export const foodNutrition = (db: Reader, chains: FoodChains): ((id: string | nu
     }
     if (Object.keys(own).length > 0) return { ...none, source: 'own', values: own, own }
 
-    const known = builtIn(row.name)
-
-    return known === undefined
-      ? none
-      : { ...none, source: 'built_in', nutrition_food: known, values: known.nutrients }
+    return byNameOnly(row.name)
   }
 
-  return (id) => resolve(chains.chain(id))
+  return (id, name) => {
+    const links = chains.chain(id)
+
+    return links.length === 0 && typeof name === 'string' ? byNameOnly(name) : resolve(links)
+  }
 }

@@ -56,6 +56,19 @@ export interface IngredientHint {
   needs_weight: boolean
 }
 
+export interface NutritionCheckGap {
+  food: string
+  text: string
+  reason: 'no_values' | 'no_weight'
+  suggestion: NutritionFoodHit | null
+}
+
+export interface NutritionCheck {
+  available: boolean
+  nutrition: RecipeNutrition | null
+  gaps: NutritionCheckGap[]
+}
+
 export interface Step {
   id: string
   position: number

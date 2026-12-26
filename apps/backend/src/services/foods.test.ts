@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { nutritionFood } from '../db/schema.ts'
 import { testDeps } from '../testing/harness.ts'
 import { builtInDensity } from './densities.ts'
-import { getFood, listFoods, updateFood } from './foods.ts'
+import { checkNutrition, getFood, listFoods, updateFood } from './foods.ts'
 import { createRecipe, deleteRecipe, getRecipe, updateRecipe } from './recipes.ts'
 
 describe('built-in weights', () => {
@@ -242,5 +242,34 @@ describe('where nutrition values come from', () => {
     updateRecipe(deps, made.id, { servings: 10, finished_weight_g: 300 })
     expect(Math.round(nutrition()?.per_portion?.energy_kcal ?? 0)).toBe(182)
     expect(nutrition()).toMatchObject({ weight_g: 300, weight_basis: 'finished' })
+  })
+
+  it('tells the editor what unsaved lines lack', () => {
+    const { deps } = stocked()
+    const lines = (...texts: string[]) => ({ ingredients: texts.map((text) => ({ text })), servings: 4 })
+
+    expect(checkNutrition(testDeps().db, lines('100 g smör'))).toEqual({
+      available: false,
+      nutrition: null,
+      gaps: [],
+    })
+    expect(checkNutrition(deps.db, lines('100 g smör', '50 g Russin'))).toMatchObject({
+      available: true,
+      nutrition: { state: 'complete', per_portion: { energy_kcal: 227.125 } },
+      gaps: [],
+    })
+    expect(
+      checkNutrition(deps.db, lines('100 g smör', '1 dl ghee', '3 ägg', '2 kumquat', '# Till servering')),
+    ).toMatchObject({
+      nutrition: { state: 'incomplete' },
+      gaps: [
+        { food: 'ägg', reason: 'no_values', suggestion: null },
+        { food: 'kumquat', reason: 'no_values' },
+        { food: 'kumquat', reason: 'no_weight' },
+      ],
+    })
+    expect(checkNutrition(deps.db, lines('100 g saltat smör')).gaps).toMatchObject([
+      { food: 'saltat smör', reason: 'no_values', suggestion: { name: 'Smör fett 80%' } },
+    ])
   })
 })

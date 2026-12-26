@@ -1,4 +1,4 @@
-import type { Food, IngredientHint, Recipe } from '@byggvir/shared'
+import type { Food, IngredientHint, NutritionCheck, Recipe } from '@byggvir/shared'
 import type { IngredientInput } from '@byggvir/shared/schemas'
 
 import { useEffect, useRef, useState } from 'preact/hooks'
@@ -9,6 +9,7 @@ import type { Say } from '../strings.ts'
 import { api } from '../api.ts'
 import { errorText } from '../strings.ts'
 import { readWeight } from './foods.tsx'
+import { NutritionHints } from './nutrition-hints.tsx'
 
 const PAUSE = 500
 const AFTER_LEAVING = 300
@@ -44,23 +45,33 @@ export const useWritingLine = () => {
   }
 }
 
-const useHints = (rows: IngredientInput[], recipeId: string | undefined) => {
+interface Portions {
+  servings: number | null
+  finished_weight_g: number | null
+}
+
+const useHints = (rows: IngredientInput[], recipeId: string | undefined, portions: Portions) => {
   const [hints, setHints] = useState<IngredientHint[]>([])
+  const [nutrition, setNutrition] = useState<NutritionCheck>()
   const [round, setRound] = useState(0)
-  const asked = JSON.stringify({ ingredients: rows, recipe_id: recipeId })
+  const asking = { ingredients: rows, recipe_id: recipeId, ...portions }
+  const asked = JSON.stringify(asking)
 
   useEffect(() => {
     if (rows.length === 0) {
       setHints([])
+      setNutrition(undefined)
       return
     }
 
     let current = true
     const timer = setTimeout(() => {
       api
-        .post<{ hints: IngredientHint[] }>('/api/foods/check', { ingredients: rows, recipe_id: recipeId })
+        .post<{ hints: IngredientHint[]; nutrition: NutritionCheck }>('/api/foods/check', asking)
         .then((answer) => {
-          if (current) setHints(answer.hints)
+          if (!current) return
+          setHints(answer.hints)
+          setNutrition(answer.nutrition)
         })
         .catch(() => {
           if (current) setHints([])
@@ -73,7 +84,7 @@ const useHints = (rows: IngredientInput[], recipeId: string | undefined) => {
     }
   }, [asked, round])
 
-  return { hints, again: () => setRound((count) => count + 1) }
+  return { hints, nutrition, again: () => setRound((count) => count + 1) }
 }
 
 const onePerFood = (hints: IngredientHint[]): IngredientHint[] => [
@@ -125,15 +136,16 @@ const WeightRow = ({ food, say, save }: WeightProps) => {
   )
 }
 
-interface Props extends Pick<Shared, 'say'> {
+interface Props extends Pick<Shared, 'say' | 'lang'> {
+  portions: Portions
   rows: IngredientInput[]
   recipe: Recipe | undefined
   writing: string | undefined
   correct: (line: string, corrected: string) => void
 }
 
-export const IngredientHints = ({ say, rows, recipe, writing, correct }: Props) => {
-  const { hints, again } = useHints(rows, recipe?.id)
+export const IngredientHints = ({ say, lang, rows, recipe, writing, portions, correct }: Props) => {
+  const { hints, nutrition, again } = useHints(rows, recipe?.id, portions)
   const [failure, setFailure] = useState<unknown>()
 
   const written = new Set(rows.map((row) => row.text))
@@ -198,6 +210,7 @@ export const IngredientHints = ({ say, rows, recipe, writing, correct }: Props) 
         </details>
       )}
       {failure === undefined ? null : <p class="error">{errorText(say, failure)}</p>}
+      <NutritionHints check={nutrition} writing={writing} say={say} lang={lang} again={again} />
     </div>
   )
 }

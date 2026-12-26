@@ -400,6 +400,11 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
           </label>
           <IngredientHints
             say={say}
+            lang={lang}
+            portions={{
+              servings: numberOrNull(draft.servings),
+              finished_weight_g: numberOrNull(draft.finished_weight_g),
+            }}
             rows={ingredientRows(draft.ingredients, savedRows)}
             recipe={loaded}
             writing={writing.line}
