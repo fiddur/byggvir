@@ -373,6 +373,7 @@ export const oauthCode = sqliteTable('oauth_code', {
     .references(() => account.id, { onDelete: 'cascade' }),
   redirect_uri: text('redirect_uri').notNull(),
   code_challenge: text('code_challenge').notNull(),
+  read_only: integer('read_only', { mode: 'boolean' }).notNull().default(false),
   expires_at: text('expires_at').notNull(),
 })
 
@@ -385,6 +386,7 @@ export const oauthGrant = sqliteTable(
       .references(() => account.id, { onDelete: 'cascade' }),
     client_id: text('client_id').notNull(),
     client_name: text('client_name').notNull(),
+    read_only: integer('read_only', { mode: 'boolean' }).notNull().default(false),
     access_hash: text('access_hash').notNull().unique(),
     access_expires_at: text('access_expires_at').notNull(),
     refresh_hash: text('refresh_hash').notNull().unique(),

@@ -1,9 +1,11 @@
+import { recipeInputSchema } from '@byggvir/shared/schemas'
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 
 import { buildApp } from '../app.ts'
 import { account } from '../db/schema.ts'
 import { clientOf, redirectAllowed } from '../services/oauth.ts'
+import { createRecipe } from '../services/recipes.ts'
 import { testDeps } from '../testing/harness.ts'
 
 const ORIGIN = 'http://localhost:3000'
@@ -12,8 +14,9 @@ const challenge = createHash('sha256').update(verifier).digest('base64url')
 const form = { 'content-type': 'application/x-www-form-urlencoded' }
 const encoded = (values: Record<string, string>) => new URLSearchParams(values).toString()
 
-const setup = async () => {
-  const deps = testDeps()
+const setup = async (scope?: string) => {
+  const clock = { at: new Date('2026-12-22T12:00:00Z') }
+  const deps = testDeps({ now: () => clock.at })
   deps.db
     .insert(account)
     .values({ id: 'a1', name: 'Fredrik', email: null, role: 'admin', created_at: deps.now().toISOString() })
@@ -35,6 +38,7 @@ const setup = async () => {
     code_challenge: challenge,
     code_challenge_method: 'S256',
     resource: `${ORIGIN}/mcp`,
+    ...(scope === undefined ? {} : { scope }),
   })
 
   const approve = async (decision = 'allow') => {
@@ -65,7 +69,20 @@ const setup = async () => {
       payload: { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} },
     })
 
-  return { app, deps, cookie, client_id, query, approve, token, list }
+  const connect = async () => {
+    const { consent, back } = await approve()
+    const code = back.searchParams.get('code') ?? ''
+    const answered = await token({
+      grant_type: 'authorization_code',
+      code,
+      client_id,
+      code_verifier: verifier,
+    })
+
+    return { consent, tokens: answered.json() }
+  }
+
+  return { app, clock, connect, deps, cookie, client_id, query, approve, token, list }
 }
 
 describe('MCP sign-in', () => {
@@ -81,6 +98,7 @@ describe('MCP sign-in', () => {
       token_endpoint: `${ORIGIN}/oauth/token`,
       registration_endpoint: `${ORIGIN}/oauth/register`,
       code_challenge_methods_supported: ['S256'],
+      scopes_supported: ['recipes:read', 'recipes:write'],
       client_id_metadata_document_supported: true,
     })
   })
@@ -140,6 +158,103 @@ describe('MCP sign-in', () => {
       headers: { cookie, origin: ORIGIN },
     })
     expect((await list(renewed.access_token)).statusCode).toBe(401)
+  })
+
+  it('lets an app that asked only to read see private recipes and change nothing', async () => {
+    const { app, connect, cookie, client_id, deps, list, token } = await setup('recipes:read')
+    const input = { title: 'Hemlig', is_public: false, is_draft: true }
+    const { id, slug } = createRecipe(deps, recipeInputSchema.parse(input), 'a1')
+    const { consent, tokens } = await connect()
+
+    expect(consent.body).toContain('men inte skapa eller ändra något')
+    expect(tokens.scope).toBe('recipes:read')
+
+    const renewed = (
+      await token({ grant_type: 'refresh_token', refresh_token: tokens.refresh_token, client_id })
+    ).json()
+    expect(renewed.scope).toBe('recipes:read')
+
+    const headers = { authorization: `Bearer ${renewed.access_token}` }
+    const get = (url: string) => app.inject({ url, headers })
+    expect((await get('/api/recipes?q=hemlig')).json().recipes).toHaveLength(1)
+    expect((await get(`/r/${slug}.json`)).json().title).toBe('Hemlig')
+    expect((await get(`/api/recipes/${id}`)).json()).not.toHaveProperty('share_url')
+    expect((await get(`/r/${slug}`)).statusCode).toBe(404)
+    expect((await get('/api/accounts')).statusCode).toBe(401)
+    expect((await get('/api/credentials')).statusCode).toBe(401)
+
+    for (const [method, url] of [
+      ['POST', '/api/recipes'],
+      ['PATCH', `/api/recipes/${id}`],
+      ['DELETE', `/api/recipes/${id}`],
+      ['PUT', `/api/recipes/${id}/rating`],
+      ['POST', '/api/categories'],
+    ] as const) {
+      const answered = await app.inject({
+        method,
+        url,
+        headers,
+        payload: { title: 'Ny', name: 'Ny', score: 5 },
+      })
+      expect(answered.statusCode).toBe(401)
+    }
+
+    const offered: { name: string; annotations: { readOnlyHint: boolean } }[] = (
+      await list(renewed.access_token)
+    ).json().result.tools
+    expect(offered.map((tool) => tool.name)).toContain('search_recipes')
+    expect(offered.filter((tool) => !tool.annotations.readOnlyHint)).toEqual([])
+
+    const call = async (name: string, given: Record<string, unknown>) =>
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/mcp',
+          headers: { ...headers, accept: 'application/json, text/event-stream' },
+          payload: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: given } },
+        })
+      ).body
+    expect(await call('get_recipe', { id })).toContain('Hemlig')
+    expect(await call('get_recipe', { id })).not.toContain('share_url')
+    await call('delete_recipe', { id })
+    expect((await get(`/r/${slug}.json`)).statusCode).toBe(200)
+
+    const held = (await app.inject({ url: '/api/credentials', headers: { cookie } })).json()
+    expect(held.apps[0].read_only).toBe(true)
+  })
+
+  it('answers 401 for an expired or revoked app token instead of the public view', async () => {
+    const { app, clock, connect } = await setup('recipes:read')
+    const { tokens } = await connect()
+    const search = () =>
+      app.inject({ url: '/api/recipes', headers: { authorization: `Bearer ${tokens.access_token}` } })
+
+    expect((await search()).statusCode).toBe(200)
+    clock.at = new Date('2026-12-22T13:00:01Z')
+    const expired = await search()
+    expect(expired.statusCode).toBe(401)
+    expect(expired.headers['www-authenticate']).toContain('invalid_token')
+
+    clock.at = new Date('2026-12-22T12:00:00Z')
+    await app.inject({
+      method: 'POST',
+      url: '/oauth/revoke',
+      headers: form,
+      payload: encoded({ token: tokens.refresh_token }),
+    })
+    expect((await search()).statusCode).toBe(401)
+    expect((await app.inject({ url: '/api/recipes' })).statusCode).toBe(200)
+  })
+
+  it('gives both scopes when none is named, and never more than was asked for', async () => {
+    const both = 'recipes:read recipes:write'
+    expect((await (await setup()).connect()).tokens.scope).toBe(both)
+    expect((await (await setup(both)).connect()).tokens.scope).toBe(both)
+    expect((await (await setup('recipes:read offline_access')).connect()).tokens.scope).toBe('recipes:read')
+
+    const { app, cookie, query } = await setup('everything')
+    const refused = await app.inject({ url: `/oauth/authorize?${query}`, headers: { cookie } })
+    expect(new URL(String(refused.headers.location)).searchParams.get('error')).toBe('invalid_scope')
   })
 
   it('refuses a wrong verifier, a denied request and a forged consent', async () => {

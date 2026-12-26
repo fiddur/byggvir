@@ -7,7 +7,7 @@ import { html } from './html.ts'
 
 export type LegalPage = 'privacy' | 'terms'
 
-export const LEGAL_UPDATED = '2026-12-25'
+export const LEGAL_UPDATED = '2026-12-26'
 
 interface LegalFacts {
   site: SiteSettings
@@ -133,8 +133,8 @@ const privacySv = (facts: LegalFacts): Html => {
     <h2>Vem som får uppgifterna</h2>
     <p>
       Uppgifterna finns på sajtens egen server och i dess säkerhetskopior. De lämnas bara vidare om lagen
-      kräver det. Ansluter du själv en app eller en AI-assistent till ditt konto kan den läsa och ändra
-      recepten på dina vägnar tills du tar bort den under Inställningar.
+      kräver det. Ansluter du själv en app eller en AI-assistent till ditt konto kan den läsa recepten på dina
+      vägnar, och ändra dem om du har godkänt det, tills du tar bort den under Inställningar.
     </p>
     <h2>Hur länge de sparas</h2>
     <p>
@@ -226,8 +226,8 @@ const privacyEn = (facts: LegalFacts): Html => {
     <h2>Who receives the data</h2>
     <p>
       The data is on the site's own server and in its backups. It is passed on only if the law requires it. If
-      you connect an app or an AI assistant to your account, it can read and change the recipes on your behalf
-      until you remove it under Settings.
+      you connect an app or an AI assistant to your account, it can read the recipes on your behalf, and
+      change them if you approved that, until you remove it under Settings.
     </p>
     <h2>How long it is kept</h2>
     <p>

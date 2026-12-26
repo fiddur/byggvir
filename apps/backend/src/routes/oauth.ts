@@ -28,6 +28,8 @@ const texts = {
     wants: 'vill ansluta till',
     as: 'Du är inloggad som',
     can: 'Appen kommer att kunna läsa, skapa och ändra recept åt dig. Du kan när som helst ta bort åtkomsten under Inställningar.',
+    can_read:
+      'Appen kommer att kunna läsa alla recept, även privata recept och utkast, men inte skapa eller ändra något. Du kan när som helst ta bort åtkomsten under Inställningar.',
     back: 'Efter godkännande skickas du till',
     allow: 'Tillåt',
     deny: 'Neka',
@@ -41,6 +43,8 @@ const texts = {
     wants: 'wants to connect to',
     as: 'You are signed in as',
     can: 'The app will be able to read, create and change recipes for you. You can remove the access at any time under Settings.',
+    can_read:
+      'The app will be able to read all recipes, including private ones and drafts, but not create or change anything. You can remove the access at any time under Settings.',
     back: 'After approval you are sent to',
     allow: 'Allow',
     deny: 'Deny',
@@ -138,7 +142,7 @@ export const registerOauthRoutes = (app: FastifyInstance, deps: Deps): void => {
     const { asked } = checked
     const body = html`<h1>${say.title}</h1>
       <p><strong>${asked.client_name}</strong> ${say.wants} <strong>${site.site_name}</strong>.</p>
-      <p>${say.can}</p>
+      <p>${asked.read_only ? say.can_read : say.can}</p>
       <p class="who">
         ${say.as} ${viewer.account.name}. ${say.back} <code>${new URL(asked.redirect_uri).origin}</code>.
       </p>

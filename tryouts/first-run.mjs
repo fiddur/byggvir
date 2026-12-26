@@ -759,8 +759,38 @@ try {
   }).then((r) => r.text())
   expect(called.includes('fran-assistenten'), 'the assistant can create a recipe with its token')
 
+  authorize.searchParams.set('scope', 'recipes:read')
+  await page.goto(authorize.toString())
+  await page.getByText('men inte skapa eller ändra något').waitFor()
+  await page.screenshot({ path: path.join(shots, 'consent-read-only.png'), fullPage: true })
+  returned = undefined
+  await page.getByRole('button', { name: 'Tillåt' }).click()
+  await waitFor(() => returned !== undefined)
+  const readerTokens = await fetch(meta.token_endpoint, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      code: returned.searchParams.get('code'),
+      client_id: client.client_id,
+      code_verifier: verifier,
+    }),
+  }).then((r) => r.json())
+  const asReader = (method) =>
+    fetch(`${base}/api/recipes`, {
+      method,
+      headers: { authorization: `Bearer ${readerTokens.access_token}`, 'content-type': 'application/json' },
+      ...(method === 'POST' ? { body: JSON.stringify({ title: 'Nej' }) } : {}),
+    })
+  expect(
+    (await asReader('GET')).status === 200 && (await asReader('POST')).status === 401,
+    'an app with read-only access can search but not create',
+  )
+
   await page.goto(`${base}/app/settings`)
-  await page.getByText('Provassistent').waitFor()
+  await page.getByText('Provassistent').first().waitFor()
+  await page.getByText('Bara läsa').waitFor()
+  await page.screenshot({ path: path.join(shots, 'connected-apps.png'), fullPage: true })
   expect(true, 'the assistant is listed under connected apps')
   await page.getByText('2 livsmedel, hämtade').waitFor()
   expect(true, 'the nutrition data ticked at first run has been fetched')

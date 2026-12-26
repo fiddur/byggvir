@@ -231,7 +231,9 @@ export interface DeviceLinkInfo {
   already_signed_in: boolean
 }
 
-export type AppInfo = TokenInfo
+export interface AppInfo extends TokenInfo {
+  read_only: boolean
+}
 
 export interface Credentials {
   passkeys: PasskeyInfo[]

@@ -6,7 +6,7 @@ import path from 'node:path'
 
 import type { Deps } from './deps.ts'
 
-import { fail, sameOrigin, viewerOf } from './http.ts'
+import { fail, hasDeadAppToken, sameOrigin, viewerOf } from './http.ts'
 import { registerMcp } from './mcp.ts'
 import { registerApiRoutes } from './routes/api.ts'
 import { registerAuthRoutes } from './routes/auth.ts'
@@ -43,6 +43,12 @@ export const buildApp = (deps: Deps, { logger = false }: { logger?: boolean } = 
       !sameOrigin(request, deps)
     ) {
       void fail(reply, 403, 'cross_origin')
+
+      return
+    }
+
+    if (hasDeadAppToken(request, deps)) {
+      void fail(reply.header('www-authenticate', 'Bearer error="invalid_token"'), 401, 'invalid_token')
 
       return
     }

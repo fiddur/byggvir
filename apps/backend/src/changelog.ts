@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 50,
+    date: '2026-12-26',
+    title: {
+      sv: 'Appar kan få läsa utan att ändra',
+      en: 'Apps can be allowed to read without changing anything',
+    },
+    text: {
+      sv: 'En app, till exempel en matdagbok, kan nu be om att bara få läsa. Då når den alla recept, även privata och utkast, men kan inte skapa eller ändra något. Sidan där du godkänner appen säger vilket som gäller, och under Inställningar står det vid varje ansluten app.',
+      en: 'An app, such as a food diary, can now ask only to read. It then reaches all recipes, including private ones and drafts, but cannot create or change anything. The page where you approve the app says which it is, and Settings shows it for each connected app.',
+    },
+  },
+  {
     id: 49,
     date: '2026-12-26',
     title: {

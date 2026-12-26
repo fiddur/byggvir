@@ -132,6 +132,17 @@ standard MCP authorization: OAuth 2.1 with PKCE, discovery documents under `/.we
 Metadata Documents and dynamic client registration. Access tokens last an hour and are renewed with a
 refresh token.
 
+Apps choose how much they ask for with the OAuth `scope`, and the approval page says what it means:
+
+| Scope           | Meaning                                                                  |
+| --------------- | ------------------------------------------------------------------------ |
+| `recipes:read`  | Read all recipes, including private ones and drafts, but change nothing. |
+| `recipes:write` | Also create and change recipes. Includes reading.                        |
+
+An app that names no scope gets both. With `recipes:read` only the reading MCP tools are offered. The token of a
+connected app also works for reading over HTTP: `GET /api/recipes`, `/api/recipes/<id>`, `/api/categories`,
+`/api/tags` and `/r/<slug>.json`. An expired or removed token gets a 401 there, not the public answer.
+
 For scripts and clients that cannot sign in, create an access token under Settings and send it as
 `Authorization: Bearer byg_…`. That token also works for the REST API under `/api`.
 

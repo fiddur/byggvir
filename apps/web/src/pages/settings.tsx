@@ -279,7 +279,10 @@ export const Settings = ({ me, say, lang, reload }: Shared) => {
             <li key={entry.id}>
               <span class="grow">
                 {entry.name}
-                <div class="tagline">{entry.last_used_at?.slice(0, 10) ?? entry.created_at.slice(0, 10)}</div>
+                <div class="tagline">
+                  {say(entry.read_only ? 'app_reads' : 'app_writes')} ·{' '}
+                  {entry.last_used_at?.slice(0, 10) ?? entry.created_at.slice(0, 10)}
+                </div>
               </span>
               <button
                 type="button"

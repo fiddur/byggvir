@@ -18,6 +18,12 @@ const REQUEST_SECONDS = 900
 const ACCESS_SECONDS = 3600
 const REFRESH_SECONDS = 60 * 60 * 24 * 90
 const MAX_CLIENTS = 2000
+const READ = 'recipes:read'
+const WRITE = 'recipes:write'
+
+export const SCOPES = [READ, WRITE]
+
+const scopeOf = (readOnly: boolean): string => (readOnly ? READ : SCOPES.join(' '))
 
 type Time = Pick<Deps, 'db' | 'now'>
 
@@ -31,6 +37,7 @@ export const metadataOf = (config: Deps['config']) => ({
     resource: resourceOf(config),
     authorization_servers: [config.public_url],
     bearer_methods_supported: ['header'],
+    scopes_supported: SCOPES,
     resource_name: 'Byggvir',
   },
   server: {
@@ -39,6 +46,7 @@ export const metadataOf = (config: Deps['config']) => ({
     token_endpoint: `${config.public_url}/oauth/token`,
     registration_endpoint: `${config.public_url}/oauth/register`,
     revocation_endpoint: `${config.public_url}/oauth/revoke`,
+    scopes_supported: SCOPES,
     response_types_supported: ['code'],
     response_modes_supported: ['query'],
     grant_types_supported: ['authorization_code', 'refresh_token'],
@@ -175,6 +183,7 @@ export interface Asked {
   redirect_uri: string
   state: string | null
   code_challenge: string
+  read_only: boolean
   expires_at: string
 }
 
@@ -182,10 +191,17 @@ export type Checked =
   | { ok: true; asked: Asked }
   | { ok: false; error: string; redirect?: { uri: string; state: string | null } }
 
+const scopesIn = (raw: string | undefined): string[] => {
+  const asked = (raw ?? '').split(' ').filter((entry) => entry !== '')
+
+  return asked.length === 0 ? SCOPES : asked.filter((entry) => SCOPES.includes(entry))
+}
+
 const flawIn = (config: Deps['config'], query: Record<string, string | undefined>): string | undefined => {
   if (query.response_type !== 'code') return 'unsupported_response_type'
   if (query.code_challenge === undefined || query.code_challenge.length < 43) return 'invalid_request'
   if (query.code_challenge_method !== 'S256') return 'invalid_request'
+  if (scopesIn(query.scope).length === 0) return 'invalid_scope'
 
   const resource = query.resource?.replace(/\/+$/, '').toLowerCase()
   const own = [resourceOf(config), config.public_url].map((entry) => entry.toLowerCase())
@@ -220,6 +236,7 @@ export const checkRequest = async (
       redirect_uri,
       state,
       code_challenge,
+      read_only: !scopesIn(query.scope).includes(WRITE),
       expires_at: later(deps.now, REQUEST_SECONDS),
     },
   }
@@ -231,6 +248,7 @@ const askedSchema = z.object({
   redirect_uri: z.string(),
   state: z.string().nullable(),
   code_challenge: z.string(),
+  read_only: z.boolean(),
   expires_at: z.string(),
 })
 
@@ -285,6 +303,7 @@ export const issueCode = ({ db, now }: Time, asked: Asked, accountId: string): s
       account_id: accountId,
       redirect_uri: asked.redirect_uri,
       code_challenge: asked.code_challenge,
+      read_only: asked.read_only,
       expires_at: later(now, CODE_SECONDS),
     })
     .run()
@@ -297,9 +316,10 @@ export interface Tokens {
   token_type: 'Bearer'
   expires_in: number
   refresh_token: string
+  scope: string
 }
 
-const fresh = (now: () => Date) => {
+const fresh = (now: () => Date, readOnly: boolean) => {
   const access = mintToken()
   const refresh = mintToken()
 
@@ -309,6 +329,7 @@ const fresh = (now: () => Date) => {
       token_type: 'Bearer' as const,
       expires_in: ACCESS_SECONDS,
       refresh_token: `byr_${refresh.token}`,
+      scope: scopeOf(readOnly),
     },
     row: {
       access_hash: access.token_hash,
@@ -338,13 +359,14 @@ export const exchangeCode = ({ db, now }: Time, given: CodeExchange): Tokens | u
   const challenge = createHash('sha256').update(given.code_verifier).digest('base64url')
   if (challenge !== row.code_challenge) return undefined
 
-  const made = fresh(now)
+  const made = fresh(now, row.read_only)
   db.insert(oauthGrant)
     .values({
       id: newId(),
       account_id: row.account_id,
       client_id: row.client_id,
       client_name: row.client_name,
+      read_only: row.read_only,
       created_at: now().toISOString(),
       ...made.row,
     })
@@ -367,7 +389,7 @@ export const refreshTokens = (
   if (row === undefined || row.refresh_expires_at <= now().toISOString()) return undefined
   if (given.client_id !== undefined && given.client_id !== row.client_id) return undefined
 
-  const made = fresh(now)
+  const made = fresh(now, row.read_only)
   db.update(oauthGrant).set(made.row).where(eq(oauthGrant.id, row.id)).run()
 
   return made.tokens
@@ -379,13 +401,14 @@ export const revokeToken = (db: Database, token: string): void => {
   if (token.startsWith('byr_')) db.delete(oauthGrant).where(eq(oauthGrant.refresh_hash, hash)).run()
 }
 
-export const accountForAccessToken = ({ db, now }: Time, bearer: string) => {
+export const accessFor = ({ db, now }: Time, bearer: string) => {
   if (!bearer.startsWith('bya_')) return undefined
 
   const row = db
     .select({
       id: oauthGrant.id,
       account_id: oauthGrant.account_id,
+      read_only: oauthGrant.read_only,
       access_expires_at: oauthGrant.access_expires_at,
     })
     .from(oauthGrant)
@@ -395,7 +418,9 @@ export const accountForAccessToken = ({ db, now }: Time, bearer: string) => {
 
   db.update(oauthGrant).set({ last_used_at: now().toISOString() }).where(eq(oauthGrant.id, row.id)).run()
 
-  return accountOf(db, row.account_id)
+  const account = accountOf(db, row.account_id)
+
+  return account === undefined ? undefined : { account, read_only: row.read_only }
 }
 
 export const appsOf = (db: Database, accountId: string): AppInfo[] =>
@@ -403,6 +428,7 @@ export const appsOf = (db: Database, accountId: string): AppInfo[] =>
     .select({
       id: oauthGrant.id,
       name: oauthGrant.client_name,
+      read_only: oauthGrant.read_only,
       created_at: oauthGrant.created_at,
       last_used_at: oauthGrant.last_used_at,
     })
