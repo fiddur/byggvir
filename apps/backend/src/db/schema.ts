@@ -137,6 +137,7 @@ export const food = sqliteTable(
     spelling_ok: integer('spelling_ok', { mode: 'boolean' }).notNull().default(false),
     nutrition_food_id: text('nutrition_food_id'),
     base_food_id: text('base_food_id'),
+    recipe_id: text('recipe_id'),
     nutrition: text('nutrition', { mode: 'json' }).$type<NutrientValues>(),
     not_counted: integer('not_counted', { mode: 'boolean' }).notNull().default(false),
   },

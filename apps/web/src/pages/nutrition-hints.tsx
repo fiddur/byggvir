@@ -42,6 +42,11 @@ const ValueRow = ({ gap, say, lang, act }: RowProps) => (
   <li>
     <span class="grow">
       {gap.food}
+      {gap.inside.length === 0 ? null : (
+        <span class="tagline">
+          {say('hint_inside')} {gap.inside.join(', ')}
+        </span>
+      )}
       {gap.suggestion === null ? null : (
         <span class="tagline">
           {say('source_suggestion')}: {gap.suggestion.name}
@@ -54,6 +59,11 @@ const ValueRow = ({ gap, say, lang, act }: RowProps) => (
     {gap.suggestion === null ? null : (
       <button type="button" onClick={() => act({ nutrition_food_id: gap.suggestion?.id })}>
         {say('source_use')}
+      </button>
+    )}
+    {gap.recipe === null ? null : (
+      <button type="button" onClick={() => act({ recipe_id: gap.recipe?.id })}>
+        {say('hint_made_with')} {gap.recipe.title}
       </button>
     )}
     <button type="button" onClick={() => act({ not_counted: true })}>

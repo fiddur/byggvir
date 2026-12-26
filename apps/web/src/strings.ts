@@ -35,6 +35,12 @@ const sv = {
   source_base_help:
     'Till exempel ett märke av smör som bygger på smör. Näringsvärden, vikt och allergener följer med tills du ändrar dem här.',
   source_choose: 'Välj',
+  source_recipe: 'Eller säg att den görs med ett recept',
+  source_recipe_help:
+    'Då används receptets näringsvärden och allergener, och receptsidor länkar dit. ”1 sats” väger hela receptet och ”2 portioner” två av dess portioner.',
+  nutrition_made_with: 'görs med receptet',
+  hint_made_with: 'Görs med receptet',
+  hint_inside: 'receptet saknar värden för',
   source_remove: 'Ta bort kopplingen',
   source_not_counted: 'Räknas inte',
   source_not_counted_help:
@@ -327,6 +333,12 @@ const en: Record<Key, string> = {
   source_base_help:
     'For example a brand of butter that builds on butter. Nutrition values, weight and allergens follow along until you change them here.',
   source_choose: 'Choose',
+  source_recipe: 'Or say that it is made with a recipe',
+  source_recipe_help:
+    'Then the recipe’s nutrition values and allergens are used, and recipe pages link to it. “1 batch” weighs the whole recipe and “2 servings” two of its servings.',
+  nutrition_made_with: 'made with the recipe',
+  hint_made_with: 'Made with the recipe',
+  hint_inside: 'the recipe lacks values for',
   source_remove: 'Remove the link',
   source_not_counted: 'Not counted',
   source_not_counted_help:

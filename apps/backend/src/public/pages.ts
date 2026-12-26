@@ -403,7 +403,8 @@ const ingredientData = ({ amount, amount_max, unit, note, g_per_dl }: Ingredient
 const ingredientText = (context: PageContext, row: Ingredient, subRecipes: Map<string, string>): Html => {
   const { amount, note } = row
   const shown = showMeasures(row, 1, context.measures, context.lang)
-  const sub = row.sub_recipe_id === null ? undefined : subRecipes.get(row.sub_recipe_id)
+  const linked = row.sub_recipe_id ?? row.made_with_recipe_id
+  const sub = linked === null ? undefined : subRecipes.get(linked)
   const name = row.food ?? (amount === null ? row.text : '')
 
   return html`${amount === null ? '' : html`<span class="qty">${shown.quantity}</span><span class="also">${measureText.also(shown.also)}</span> `}${sub === undefined ? name : html`<a href="/r/${sub}">${name}</a>`}${note === null ? '' : html`<span class="note">${measureText.note(shown.note)}</span>`}`

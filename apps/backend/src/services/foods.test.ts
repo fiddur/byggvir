@@ -78,6 +78,7 @@ describe('foods', () => {
 })
 
 describe('where nutrition values come from', () => {
+  const rounded = (value: number | null | undefined) => Math.round(value ?? 0)
   const butter = { energy_kcal: 766, fat: 86.3, protein: 0.6, salt: 1.2 }
 
   const stocked = () => {
@@ -271,5 +272,63 @@ describe('where nutrition values come from', () => {
     expect(checkNutrition(deps.db, lines('100 g saltat smör')).gaps).toMatchObject([
       { food: 'saltat smör', reason: 'no_values', suggestion: { name: 'Smör fett 80%' } },
     ])
+  })
+
+  it('lets a food be made with a recipe in the collection', () => {
+    const { deps, id } = stocked()
+    const input = (title: string, servings: number | null, ...texts: string[]) =>
+      recipeInputSchema.parse({ title, servings, ingredients: texts.map((text) => ({ text })) })
+    const paste = createRecipe(deps, input('Smörkräm', 4, '100 g smör', '100 g russin', '1 dl mjölk'), null)
+    const cake = createRecipe(deps, input('Tårta', null, '50 g smörkräm', '100 g smör'), null)
+    const shown = () => getRecipe(deps.db, { id: cake.id, editor: true })
+    const lines = (...texts: string[]) => ({ ingredients: texts.map((text) => ({ text })) })
+
+    expect(checkNutrition(deps.db, lines('50 g smörkräm')).gaps).toMatchObject([
+      { food: 'smörkräm', reason: 'no_values', recipe: { id: paste.id, title: 'Smörkräm' }, inside: [] },
+    ])
+    expect(
+      checkNutrition(deps.db, { ...lines('50 g smörkräm'), recipe_id: paste.id }).gaps[0]?.recipe,
+    ).toBeNull()
+
+    expect(updateFood(deps.db, id('smörkräm'), { recipe_id: 'nowhere' })).toBe('unknown_source')
+    expect(updateFood(deps.db, id('smör'), { recipe_id: cake.id })).toBe('loop')
+    expect(updateFood(deps.db, id('smörkräm'), { recipe_id: paste.id })).toMatchObject({
+      nutrition_source: 'recipe',
+      recipe: { id: paste.id, slug: paste.slug, title: 'Smörkräm' },
+    })
+    expect(updateFood(deps.db, id('smör'), { recipe_id: cake.id })).toBe('loop')
+
+    expect(shown()?.ingredients[0]).toMatchObject({ sub_recipe_id: null, made_with_recipe_id: paste.id })
+    expect(shown()?.allergens).toContain('milk')
+    expect(shown()?.nutrition).toMatchObject({
+      state: 'incomplete',
+      missing: [{ name: 'smörkräm (mjölk)', reason: 'no_values' }],
+    })
+    expect(checkNutrition(deps.db, lines('50 g smörkräm')).gaps).toMatchObject([
+      { food: 'smörkräm', reason: 'no_values', suggestion: null, recipe: null, inside: ['mjölk'] },
+    ])
+    updateRecipe(deps, cake.id, { is_public: true, is_draft: false })
+    expect(getRecipe(deps.db, { id: cake.id, editor: false })?.nutrition?.missing).toMatchObject([
+      { name: 'smörkräm' },
+    ])
+
+    updateFood(deps.db, id('mjölk'), { nutrition: { energy_kcal: 60 } })
+    expect(rounded(getFood(deps.db, id('smörkräm'))?.nutrition.energy_kcal)).toBe(370)
+    expect(rounded(shown()?.nutrition?.per_100_g.energy_kcal)).toBe(634)
+
+    const whole = createRecipe(deps, input('Hel', null, '1 sats smörkräm'), null)
+    const two = createRecipe(deps, input('Två', null, '2 portioner smörkräm'), null)
+    const weight = (made: { id: string }) =>
+      getRecipe(deps.db, { id: made.id, editor: true })?.nutrition?.weight_g
+
+    expect(rounded(weight(whole))).toBe(300)
+    expect(rounded(weight(two))).toBe(150)
+
+    updateFood(deps.db, id('smörkräm'), { nutrition_food_id: 'n-butter' })
+    expect(getFood(deps.db, id('smörkräm'))).toMatchObject({
+      nutrition_source: 'nutrition_food',
+      recipe: null,
+    })
+    expect(shown()?.ingredients[0]?.made_with_recipe_id).toBeNull()
   })
 })

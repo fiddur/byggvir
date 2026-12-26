@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 47,
+    date: '2026-12-26',
+    title: {
+      sv: 'Ett recept kan vara en ingrediens',
+      en: 'A recipe can be an ingredient',
+    },
+    text: {
+      sv: 'En ingrediens kan nu göras med ett recept i samlingen, till exempel surdeg med receptet Rågsurdeg. Då följer receptets näringsvärden och allergener med, och receptsidan länkar dit. Skriv ”1 sats” för hela receptet eller ”2 portioner” för två av dess portioner. Redigeraren föreslår kopplingen när en ingrediens heter som ett recept, och du kan välja den på sidan Ingredienser.',
+      en: 'An ingredient can now be made with a recipe in the collection, such as sourdough with the recipe Rågsurdeg. The recipe’s nutrition values and allergens then follow along, and the recipe page links to it. Write “1 batch” for the whole recipe or “2 servings” for two of its servings. The editor suggests the link when an ingredient has the name of a recipe, and you can choose it on the Ingredients page.',
+    },
+  },
+  {
     id: 46,
     date: '2026-12-26',
     title: {

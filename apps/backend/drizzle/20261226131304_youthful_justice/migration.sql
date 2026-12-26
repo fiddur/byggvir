@@ -1,0 +1,1 @@
+ALTER TABLE `food` ADD `recipe_id` text;

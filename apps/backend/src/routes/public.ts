@@ -251,7 +251,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       return reply.header('access-control-allow-origin', '*').send(shared)
     }
 
-    const subIds = found.ingredients.flatMap((row) => row.sub_recipe_id ?? [])
+    const subIds = found.ingredients.flatMap((row) => row.sub_recipe_id ?? row.made_with_recipe_id ?? [])
 
     return page(
       reply,

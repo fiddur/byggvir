@@ -18,11 +18,19 @@ export interface Ingredient {
   allergens_assessed: boolean
   base_ingredient_id: string | null
   sub_recipe_id: string | null
+  made_with_recipe_id: string | null
 }
 
 export type FoodValueSource = 'own' | 'base' | 'built_in' | null
 
-export type NutritionSource = 'nutrition_food' | 'base_food' | 'own' | 'built_in' | 'not_counted' | null
+export type NutritionSource =
+  | 'nutrition_food'
+  | 'base_food'
+  | 'recipe'
+  | 'own'
+  | 'built_in'
+  | 'not_counted'
+  | null
 
 export interface Food {
   id: string
@@ -36,6 +44,7 @@ export interface Food {
   nutrition_source: NutritionSource
   nutrition_food: NutritionFoodHit | null
   base_food: { id: string; name: string } | null
+  recipe: RecipeRef | null
   energy_kcal: number | null
   nutrition_suggestions: NutritionFoodHit[]
   recipe_count: number
@@ -61,6 +70,8 @@ export interface NutritionCheckGap {
   text: string
   reason: 'no_values' | 'no_weight'
   suggestion: NutritionFoodHit | null
+  recipe: RecipeRef | null
+  inside: string[]
 }
 
 export interface NutritionCheck {
