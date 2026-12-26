@@ -2,7 +2,8 @@
 
 This is for anyone building an app that logs or imports a recipe from its web address. It was written with
 [Aurboda](https://github.com/fiddur/aurboda) in mind, where the wish is to log any standard recipe page and use
-detailed nutrients when the page has them. Nothing here needs an account or a key.
+detailed nutrients when the page has them. Public recipes need no account or key. For
+private ones, see [Private recipes](#private-recipes).
 
 A Byggvir recipe page offers two things:
 
@@ -197,6 +198,29 @@ Create a food item for the recipe with the `per_portion` values, `default_quanti
 the weight is useful, use the `per_100_g` values with `default_quantity` 100 and `default_unit` `g`, and add a portion
 that equals `portion_weight_g`, so that both "2 portions" and "150 g" can be logged. Recognise the same recipe next time
 by host and `id`. This is a suggestion based on Aurboda's published tool descriptions, not on its code.
+
+## Private recipes
+
+An app can let a person sign in to their Byggvir collection and then read everything they can, including private
+recipes and drafts. This is OAuth 2.1 with PKCE (`S256`) and public clients, without a client secret.
+
+1. Read `<site>/.well-known/oauth-authorization-server`. If `recipes:read` is missing in `scopes_supported`, the site
+   runs an older Byggvir without read-only access.
+2. Identify the app with the address of a Client ID Metadata Document as `client_id`, or register at
+   `registration_endpoint`.
+3. Send the person's browser to `authorization_endpoint` with `scope=recipes:read`. Without a scope the app asks to
+   change recipes too. Use their ordinary browser, where their passkey is.
+4. Exchange the code at `token_endpoint`. The answer's `scope` says what was granted. The access token lasts an hour.
+   Each refresh gives a new refresh token and ends the old one, so do not refresh twice at once.
+5. Send `Authorization: Bearer <access token>` to `GET /api/recipes?q=…&limit=…` (search),
+   `GET /api/recipes/<id>`, `/api/categories`, `/api/tags` and `/r/<slug>.json`. The token is not accepted anywhere
+   else over HTTP. On `/mcp` it gives the reading tools.
+6. A 401 with `{"error": "invalid_token"}` means that the token has expired or been removed: refresh once, and ask the
+   person to sign in again if that fails.
+7. When the person disconnects, send the refresh token as `token` to `revocation_endpoint`. They can also remove the
+   app under Settings in Byggvir.
+
+Pictures at `/img/…` need no token. Send the token only to the site it came from.
 
 ## Any recipe site
 

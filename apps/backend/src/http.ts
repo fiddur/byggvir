@@ -7,7 +7,7 @@ import { allergenIds } from '@byggvir/shared'
 import type { Deps } from './deps.ts'
 
 import { accountForApiToken, accountOf } from './services/accounts.ts'
-import { accountForAccessToken } from './services/oauth.ts'
+import { accessFor } from './services/oauth.ts'
 
 export const SESSION_COOKIE = 'byggvir_session'
 
@@ -47,25 +47,36 @@ export const signOut = (reply: FastifyReply, deps: Deps): void => {
 export interface Viewer {
   account: Account
   via: 'session' | 'token'
+  read_only: boolean
 }
 
 const resolved = new WeakMap<FastifyRequest, Viewer | undefined>()
 
+const APP_READS = /^\/(api\/(recipes(\/[^/]+)?|categories|tags)|r\/[^/]+\.json)$/
+
+const bearerOf = (request: FastifyRequest): string | undefined =>
+  /^Bearer\s+(.+)$/i.exec(request.headers.authorization ?? '')?.[1]
+
+const isAppRead = (request: FastifyRequest): boolean =>
+  (request.method === 'GET' || request.method === 'HEAD') && APP_READS.test(request.url.split('?')[0] ?? '')
+
 const read = (request: FastifyRequest, deps: Deps): Viewer | undefined => {
-  const bearer = /^Bearer\s+(.+)$/i.exec(request.headers.authorization ?? '')?.[1]
+  const bearer = bearerOf(request)
   if (bearer !== undefined) {
     const forMcp = request.url.split('?')[0] === '/mcp'
-    const account =
-      accountForApiToken(deps, bearer) ?? (forMcp ? accountForAccessToken(deps, bearer) : undefined)
+    const account = accountForApiToken(deps, bearer)
+    if (account !== undefined) return { account, via: 'token', read_only: false }
 
-    return account === undefined ? undefined : { account, via: 'token' }
+    const access = forMcp || isAppRead(request) ? accessFor(deps, bearer) : undefined
+
+    return access === undefined ? undefined : { ...access, via: 'token' }
   }
 
   const token = readCookie(request.headers.cookie, SESSION_COOKIE)
   const payload = token === undefined ? undefined : deps.sessions.read(token)
   const account = payload === undefined ? undefined : accountOf(deps.db, payload.account_id)
 
-  return account === undefined ? undefined : { account, via: 'session' }
+  return account === undefined ? undefined : { account, via: 'session', read_only: false }
 }
 
 export const viewerOf = (request: FastifyRequest, deps: Deps): Viewer | undefined => {
@@ -73,6 +84,11 @@ export const viewerOf = (request: FastifyRequest, deps: Deps): Viewer | undefine
 
   return resolved.get(request)
 }
+
+export const hasDeadAppToken = (request: FastifyRequest, deps: Deps): boolean =>
+  bearerOf(request)?.startsWith('bya_') === true &&
+  isAppRead(request) &&
+  viewerOf(request, deps) === undefined
 
 export const sameOrigin = (request: FastifyRequest, deps: Deps): boolean => {
   const origin = request.headers.origin

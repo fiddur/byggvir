@@ -129,7 +129,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
 
     if (found === undefined) return fail(reply, 404, 'not_found')
 
-    return viewer === undefined ? found : { ...found, share_url: shareUrl(deps, found) }
+    return viewer === undefined || viewer.read_only ? found : { ...found, share_url: shareUrl(deps, found) }
   })
 
   app.post('/api/recipes', (request, reply) => {

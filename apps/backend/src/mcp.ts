@@ -39,6 +39,7 @@ import {
   searchNutritionFoods,
   startNutritionImport,
 } from './services/nutrition-data.ts'
+import { SCOPES } from './services/oauth.ts'
 import {
   createRecipe,
   createVariation,
@@ -79,6 +80,12 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
   const { db, config } = deps
   const editor = viewer !== undefined
   const server = new McpServer({ name: 'byggvir', version: '0.1.0' })
+  const registerTool: McpServer['registerTool'] = (name, about, handler) => {
+    const tool = server.registerTool(name, about, handler)
+    if (viewer?.read_only === true && about.annotations?.readOnlyHint !== true) tool.remove()
+
+    return tool
+  }
   const linked = <Value extends { slug: string }>(recipe: Value) => ({
     ...recipe,
     url: `${config.public_url}/r/${recipe.slug}`,
@@ -102,7 +109,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     }
   }
 
-  server.registerTool(
+  registerTool(
     'search_recipes',
     {
       description:
@@ -144,7 +151,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
       ),
   )
 
-  server.registerTool(
+  registerTool(
     'get_recipe',
     {
       description:
@@ -162,11 +169,14 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
 
       if (found === undefined) return refuse('No such recipe.')
 
-      return answer({ ...linked(found), ...(editor ? { share_url: shareUrl(deps, found) } : {}) })
+      return answer({
+        ...linked(found),
+        ...(editor && !viewer.read_only ? { share_url: shareUrl(deps, found) } : {}),
+      })
     },
   )
 
-  server.registerTool(
+  registerTool(
     'list_categories',
     {
       description: 'All categories with their slugs. The same as GET /api/categories.',
@@ -175,7 +185,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     () => answer(listCategories(db)),
   )
 
-  server.registerTool(
+  registerTool(
     'list_tags',
     {
       description: 'All tags with how many recipes carry each. The same as GET /api/tags.',
@@ -184,7 +194,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     () => answer(listTags(db, editor)),
   )
 
-  server.registerTool(
+  registerTool(
     'list_foods',
     {
       description:
@@ -195,7 +205,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     (filter) => (viewer === undefined ? refuse(SIGN_IN) : answer(listFoods(db, filter))),
   )
 
-  server.registerTool(
+  registerTool(
     'get_food',
     {
       description:
@@ -210,7 +220,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'update_food',
     {
       description:
@@ -228,7 +238,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'add_food',
     {
       description:
@@ -239,7 +249,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     (input) => (viewer === undefined ? refuse(SIGN_IN) : answer(addFood(db, input))),
   )
 
-  server.registerTool(
+  registerTool(
     'check_ingredients',
     {
       description:
@@ -253,7 +263,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
         : answer({ hints: checkIngredients(db, input), nutrition: checkNutrition(db, input) }),
   )
 
-  server.registerTool(
+  registerTool(
     'create_recipe',
     {
       description:
@@ -268,7 +278,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'update_recipe',
     {
       description:
@@ -285,7 +295,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'delete_recipe',
     {
       description:
@@ -300,7 +310,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'create_variation',
     {
       description:
@@ -317,7 +327,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'rate_recipe',
     {
       description:
@@ -332,7 +342,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'import_recipe_from_url',
     {
       description:
@@ -351,7 +361,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'set_recipe_image_from_url',
     {
       description:
@@ -369,7 +379,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'store_image_from_url',
     {
       description:
@@ -386,7 +396,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'create_image_upload',
     {
       description:
@@ -403,7 +413,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'get_image_upload',
     {
       description:
@@ -420,7 +430,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'create_category',
     {
       description: 'Create a category. The same as POST /api/categories.',
@@ -434,7 +444,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'search_nutrition_foods',
     {
       description:
@@ -449,7 +459,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
       viewer === undefined ? refuse(SIGN_IN) : answer(searchNutritionFoods(db, q, limit ?? 20)),
   )
 
-  server.registerTool(
+  registerTool(
     'get_nutrition_food',
     {
       description:
@@ -464,7 +474,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'get_nutrition_import',
     {
       description:
@@ -474,7 +484,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     () => (viewer === undefined ? refuse(SIGN_IN) : answer(getNutritionImport(deps))),
   )
 
-  server.registerTool(
+  registerTool(
     'start_nutrition_import',
     {
       description:
@@ -488,7 +498,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'delete_nutrition_data',
     {
       description:
@@ -503,7 +513,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     },
   )
 
-  server.registerTool(
+  registerTool(
     'get_changelog',
     {
       description:
@@ -513,7 +523,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
     () => (viewer === undefined ? refuse(SIGN_IN) : answer(getChangelog(db, viewer.account.id))),
   )
 
-  server.registerTool(
+  registerTool(
     'mark_changelog_seen',
     {
       description:
@@ -529,7 +539,7 @@ export const buildMcpServer = (deps: Deps, viewer: Viewer | undefined): McpServe
 }
 
 export const registerMcp = (app: FastifyInstance, deps: Deps): void => {
-  const challenge = `Bearer resource_metadata="${deps.config.public_url}/.well-known/oauth-protected-resource"`
+  const challenge = `Bearer resource_metadata="${deps.config.public_url}/.well-known/oauth-protected-resource", scope="${SCOPES.join(' ')}"`
 
   const serve = async (request: FastifyRequest, reply: FastifyReply, viewer: Viewer | undefined) => {
     const server = buildMcpServer(deps, viewer)
