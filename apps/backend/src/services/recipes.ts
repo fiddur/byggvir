@@ -1,4 +1,14 @@
-import type { Allergen, Ingredient, Named, Recipe, RecipeRef, RecipeSummary, Step } from '@byggvir/shared'
+import type {
+  Allergen,
+  Ingredient,
+  Named,
+  NutritionRow,
+  Recipe,
+  RecipeNutrition,
+  RecipeRef,
+  RecipeSummary,
+  Step,
+} from '@byggvir/shared'
 import type { IngredientInput, RecipeData, RecipePatch, StepInput } from '@byggvir/shared/schemas'
 import type { SQL } from 'drizzle-orm'
 
@@ -7,6 +17,8 @@ import {
   allergenIds,
   foldText,
   parseIngredientLine,
+  recipeNutrition,
+  rowWeight,
   slugify,
   typedClaims,
 } from '@byggvir/shared'
@@ -14,6 +26,7 @@ import { and, asc, desc, eq, inArray, isNull, ne, notInArray, or, sql } from 'dr
 
 import type { Database, Transaction } from '../db/client.ts'
 import type { Assessment } from './allergens.ts'
+import type { FoodChains } from './food-sources.ts'
 
 import {
   category,
@@ -33,7 +46,8 @@ import {
 } from '../db/schema.ts'
 import { newId } from '../tokens.ts'
 import { assessRow, combined } from './allergens.ts'
-import { foodChains } from './food-sources.ts'
+import { foodChains, foodNutrition } from './food-sources.ts'
+import { builtInPieceWeight } from './piece-weights.ts'
 
 type Reader = Database | Transaction
 
@@ -333,6 +347,50 @@ const ingredientsOf = (db: Reader, recipeId: string): Ingredient[] => {
     }))
 }
 
+const pieceOf = (chains: FoodChains, unit: string | null, foodId: string | null, name: string | null) =>
+  unit === null || unit === 'st'
+    ? chains.pieceWeight(foodId, name).value
+    : builtInPieceWeight(name === null ? null : `${unit} ${name}`)
+
+const nutritionOf = (
+  db: Reader,
+  held: { id: string; servings: number | null; finished_weight_g: number | null },
+): RecipeNutrition | null => {
+  const chains = foodChains(db)
+  const valuesOf = foodNutrition(db, chains)
+  const rows = db
+    .select({
+      text: ingredient.original_text,
+      amount: ingredient.amount,
+      amount_max: ingredient.amount_max,
+      unit: ingredient.unit,
+      note: ingredient.note,
+      food_id: ingredient.food_id,
+      food: food.name,
+    })
+    .from(ingredient)
+    .leftJoin(food, eq(food.id, ingredient.food_id))
+    .where(and(eq(ingredient.recipe_id, held.id), eq(ingredient.is_header, false)))
+    .orderBy(asc(ingredient.position))
+    .all()
+    .flatMap((row): NutritionRow[] => {
+      const facts = valuesOf(row.food_id)
+      const g_per_dl = chains.density(row.food_id, row.food, row.note).value
+      const weight = rowWeight({ ...row, g_per_dl }, pieceOf(chains, row.unit, row.food_id, row.food))
+      if (facts.source === 'not_counted' || weight === 'no_amount') return []
+
+      return [
+        {
+          name: row.food ?? row.text,
+          grams: weight === 'no_weight' ? null : weight.grams,
+          values: Object.keys(facts.values).length === 0 ? null : facts.values,
+        },
+      ]
+    })
+
+  return recipeNutrition(rows, held)
+}
+
 const stepsOf = (db: Reader, recipeId: string): Step[] => {
   const rows = db.select().from(step).where(eq(step.recipe_id, recipeId)).orderBy(asc(step.position)).all()
   if (rows.length === 0) return []
@@ -425,6 +483,8 @@ export const getRecipe = (db: Reader, lookup: Lookup): Recipe | undefined => {
     ...summary,
     servings: row.servings,
     servings_text: row.servings_text,
+    finished_weight_g: row.finished_weight_g,
+    nutrition: nutritionOf(db, row),
     prep_minutes: row.prep_minutes,
     cook_minutes: row.cook_minutes,
     source_url: row.source_url,
@@ -800,6 +860,7 @@ export const createRecipe = (
         description: input.description,
         servings: input.servings,
         servings_text: input.servings_text,
+        finished_weight_g: input.finished_weight_g,
         prep_minutes: input.prep_minutes,
         cook_minutes: input.cook_minutes,
         source_url: input.source_url,
@@ -839,12 +900,14 @@ export const createRecipe = (
 
 const columns = (patch: RecipePatch) => {
   const { title, description, servings, servings_text, prep_minutes, cook_minutes } = patch
+  const { finished_weight_g } = patch
   const { source_url, source_name, source_relation, is_public, is_draft, variant_of } = patch
   const all = {
     title,
     description,
     servings,
     servings_text,
+    finished_weight_g,
     prep_minutes,
     cook_minutes,
     source_url,
@@ -956,6 +1019,7 @@ export const createVariation = (
       description: base.description,
       servings: base.servings,
       servings_text: base.servings_text,
+      finished_weight_g: base.finished_weight_g,
       prep_minutes: base.prep_minutes,
       cook_minutes: base.cook_minutes,
       source_url: base.source_url,

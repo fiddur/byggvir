@@ -28,6 +28,26 @@ const basis = (recipe: Recipe): unknown[] => {
   return [webSource(recipe) ?? { '@type': 'CreativeWork', name: recipe.source_name ?? recipe.source_url }]
 }
 
+const grams = (value: number | undefined): string | undefined =>
+  value === undefined ? undefined : `${Math.round(value * 10) / 10} g`
+
+const nutritionOf = ({ nutrition }: Recipe): Record<string, unknown> | undefined => {
+  const values = nutrition?.per_portion
+  if (nutrition?.state !== 'complete' || values === null || values === undefined) return undefined
+
+  return {
+    '@type': 'NutritionInformation',
+    calories: values.energy_kcal === undefined ? undefined : `${Math.round(values.energy_kcal)} kcal`,
+    fatContent: grams(values.fat),
+    saturatedFatContent: grams(values.saturated_fat),
+    carbohydrateContent: grams(values.carbohydrate),
+    sugarContent: grams(values.sugars),
+    fiberContent: grams(values.fibre),
+    proteinContent: grams(values.protein),
+    sodiumContent: values.sodium === undefined ? undefined : `${Math.round(values.sodium)} mg`,
+  }
+}
+
 export const recipeJsonLd = (
   recipe: Recipe,
   base: string,
@@ -75,6 +95,7 @@ export const recipeJsonLd = (
             bestRating: 5,
             worstRating: 1,
           },
+    nutrition: nutritionOf(recipe),
     sameAs: recipe.source_relation === 'copy' ? (webSource(recipe) ?? undefined) : undefined,
     isBasedOn: [...basis(recipe), ...(recipe.base === null ? [] : [`${base}/r/${recipe.base.slug}`])],
   }

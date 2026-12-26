@@ -21,6 +21,7 @@ interface Draft {
   description: string
   servings: string
   servings_text: string
+  finished_weight_g: string
   prep_minutes: string
   cook_minutes: string
   source_name: string
@@ -40,6 +41,7 @@ const blank: Draft = {
   description: '',
   servings: '4',
   servings_text: '',
+  finished_weight_g: '',
   prep_minutes: '',
   cook_minutes: '',
   source_name: '',
@@ -95,6 +97,7 @@ const draftOf = (recipe: Recipe): Draft => ({
   description: recipe.description,
   servings: recipe.servings === null ? '' : String(recipe.servings),
   servings_text: recipe.servings_text ?? '',
+  finished_weight_g: recipe.finished_weight_g === null ? '' : String(recipe.finished_weight_g),
   prep_minutes: recipe.prep_minutes === null ? '' : String(recipe.prep_minutes),
   cook_minutes: recipe.cook_minutes === null ? '' : String(recipe.cook_minutes),
   source_name: recipe.source_name ?? '',
@@ -167,6 +170,7 @@ const inputOf = (draft: Draft, loaded: Recipe | undefined): RecipeInput => ({
   description: draft.description.trim(),
   servings: numberOrNull(draft.servings),
   servings_text: textOrNull(draft.servings_text),
+  finished_weight_g: numberOrNull(draft.finished_weight_g),
   prep_minutes: numberOrNull(draft.prep_minutes),
   cook_minutes: numberOrNull(draft.cook_minutes),
   source_name: textOrNull(draft.source_name),
@@ -269,6 +273,7 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
       | 'title'
       | 'servings'
       | 'servings_text'
+      | 'finished_weight_g'
       | 'prep_minutes'
       | 'cook_minutes'
       | 'source_name'
@@ -374,6 +379,7 @@ export const Editor = ({ say, lang, id }: Shared & { id?: string }) => {
         {field('servings_text', say('servings_text'))}
         {field('prep_minutes', say('prep_minutes'), 'numeric')}
         {field('cook_minutes', say('cook_minutes'), 'numeric')}
+        {field('finished_weight_g', say('finished_weight'), 'decimal')}
       </div>
       <div class="editor-columns">
         <div class="stack">

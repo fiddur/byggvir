@@ -799,6 +799,10 @@ try {
   await sugar.getByRole('button', { name: 'Välj' }).click()
   await sugar.getByText('Nu: bygger på mandel · 400 kcal').waitFor()
   expect(true, 'an ingredient can build on another ingredient')
+  await page.goto(`${base}/r/torrone`)
+  await page.getByText('Näringsvärdet visas inte för besökare ännu.').waitFor()
+  await page.getByText(/Saknar näringsvärde: .*honung/).waitFor()
+  expect(true, 'an editor sees why a recipe has no nutrition facts yet')
   await page.goto(`${base}/app/settings`)
   await page.getByRole('checkbox', { name: 'English' }).waitFor()
 

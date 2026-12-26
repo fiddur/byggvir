@@ -110,6 +110,14 @@ const recipeFields = {
   description: longText.describe('Markdown; raw HTML is shown as text'),
   servings: z.number().min(0).max(10_000).nullable(),
   servings_text: shortText.nullable().describe('What a serving is, e.g. "bröd" or "bitar"'),
+  finished_weight_g: z
+    .number()
+    .min(1)
+    .max(1_000_000)
+    .nullable()
+    .describe(
+      'What the finished recipe weighs in grams, when known. Used for nutrition per 100 g; without it the weight of the ingredients is used, which is too much for anything that boils down or bakes',
+    ),
   prep_minutes: minutes,
   cook_minutes: minutes,
   source_url: z.string().trim().max(2000).nullable(),
@@ -135,6 +143,7 @@ export const recipeInputSchema = z
     description: recipeFields.description.default(''),
     servings: recipeFields.servings.default(null),
     servings_text: recipeFields.servings_text.default(null),
+    finished_weight_g: recipeFields.finished_weight_g.default(null),
     prep_minutes: recipeFields.prep_minutes.default(null),
     cook_minutes: recipeFields.cook_minutes.default(null),
     source_url: recipeFields.source_url.default(null),

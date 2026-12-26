@@ -34,6 +34,11 @@ const grams: readonly (readonly [number, string])[] = [
   [8, 'torkade aprikoser'],
   [18, 'torkade fikon'],
   [4, 'kanelstänger, kanelstång'],
+  [3, 'klyfta vitlök'],
+  [50, 'paket jäst'],
+  [12, 'paket torrjäst'],
+  [400, 'burk kokosmjölk, burk krossade tomater, burk kikärtor, burk bönor'],
+  [30, 'knippe dill, knippe persilja, knippe koriander, knippe gräslök'],
 ]
 
 const byName = new Map(

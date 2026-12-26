@@ -37,6 +37,7 @@ import type { LegalPage } from './legal.ts'
 import { html, lines, paragraphs, raw, scriptJson } from './html.ts'
 import { recipeJsonLd, webSource } from './jsonld.ts'
 import { LEGAL_UPDATED, legalBody } from './legal.ts'
+import { nutritionSection } from './nutrition-label.ts'
 
 export interface PageContext {
   lang: Lang
@@ -777,7 +778,7 @@ export const recipePage = (
           <ul>
             ${recipe.ingredients.map((row) => ingredientRow(context, row, sub_recipes))}
           </ul>
-          ${allergensSection(context, recipe)}
+          ${allergensSection(context, recipe)} ${nutritionSection(context, recipe)}
         </section>
         <section class="steps">
           <h2>${t(lang, 'steps')}</h2>

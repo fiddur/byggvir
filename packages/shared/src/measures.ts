@@ -277,6 +277,30 @@ export const showMeasures = (
   return { quantity: shown, also: '', note: scaled(rest), estimated: guessed && !own }
 }
 
+const PINCH_G = 0.4
+const SPOON_ML = 15
+const SPOON_G_PER_DL = 60
+
+export type RowWeight = { grams: number } | 'no_amount' | 'no_weight'
+
+export const rowWeight = (row: MeasuredRow, g_per_piece: number | null): RowWeight => {
+  if (row.amount === null || row.amount <= 0) return 'no_amount'
+
+  const count = middle({ low: row.amount, high: row.amount_max })
+  if (row.unit === 'nypa') return { grams: count * PINCH_G }
+  if (!isMeasured(row)) return g_per_piece === null ? 'no_weight' : { grams: count * g_per_piece }
+
+  const { pair } = splitPair(row)
+  const weight = inKind(row, 'weight', pairDensity(row, pair) ?? row.g_per_dl ?? undefined)
+  if (weight !== undefined) return { grams: middle(weight) }
+
+  const volume = baseAmount(row)
+
+  return volume !== undefined && middle(volume) <= SPOON_ML
+    ? { grams: (middle(volume) * SPOON_G_PER_DL) / 100 }
+    : 'no_weight'
+}
+
 const FAR = 1.4
 
 export const measureConflict = (row: MeasuredRow, lang: Lang): string | undefined => {

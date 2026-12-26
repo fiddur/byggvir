@@ -1,5 +1,6 @@
 import type { Allergen } from './allergens.ts'
 import type { NutrientValues } from './nutrients.ts'
+import type { RecipeNutrition } from './nutrition.ts'
 import type { Lang } from './units.ts'
 
 export interface Ingredient {
@@ -108,6 +109,8 @@ export type SourceRelation = 'copy' | 'adapted'
 export interface Recipe extends RecipeSummary {
   servings: number | null
   servings_text: string | null
+  finished_weight_g: number | null
+  nutrition: RecipeNutrition | null
   prep_minutes: number | null
   cook_minutes: number | null
   source_url: string | null

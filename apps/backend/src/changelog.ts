@@ -2,6 +2,15 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 45,
+    date: '2026-12-26',
+    title: { sv: 'Näringsvärde på recepten', en: 'Nutrition facts on the recipes' },
+    text: {
+      sv: 'Under ingredienserna står nu en rad med energi, fett, protein och kolhydrat per portion. Den öppnas till en näringsdeklaration per 100 g och per portion, med vitaminer och mineraler. Värdena räknas från ingredienserna och visas för besökare först när nästan alla ingredienser har näringsvärde och vikt. I redigeraren finns ett nytt valfritt fält för färdig vikt, för rätter som kokar ihop eller gräddas.',
+      en: 'Below the ingredients there is now a line with energy, fat, protein and carbohydrate per serving. It opens into a nutrition label per 100 g and per serving, with vitamins and minerals. The values are counted from the ingredients, and visitors see them only when nearly every ingredient has nutrition values and a weight. The editor has a new optional field for the finished weight, for dishes that boil down or bake.',
+    },
+  },
+  {
     id: 44,
     date: '2026-12-26',
     title: { sv: 'Näringsvärden för ingredienser', en: 'Nutrition values for ingredients' },

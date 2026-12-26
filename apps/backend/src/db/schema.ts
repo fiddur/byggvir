@@ -188,6 +188,7 @@ export const recipe = sqliteTable(
     description: text('description').notNull().default(''),
     servings: real('servings'),
     servings_text: text('servings_text'),
+    finished_weight_g: real('finished_weight_g'),
     prep_minutes: integer('prep_minutes'),
     cook_minutes: integer('cook_minutes'),
     source_url: text('source_url'),

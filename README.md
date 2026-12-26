@@ -42,7 +42,13 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
   chosen on the Ingredients page: a food in that copy, another ingredient that it builds on (a branded
   butter on smör, which also passes on weight per dl and allergens), values typed from the package, or
   "not counted". Typed values win over the source one by one. Everyday Swedish names are linked by
-  themselves from a built-in list. Nutrition facts on the recipes build on this and are not shown yet.
+  themselves from a built-in list.
+- Nutrition facts on the recipe page: a closed line per serving that opens into a label per 100 g and per
+  serving, with vitamins and minerals against the EU reference intakes. Counted from the ingredients when
+  the page is made. Visitors see it when ingredients without values make up at most 10 % of the weight
+  ("at least" above 2 %); otherwise only editors see what is missing. An optional finished weight makes
+  per 100 g right for things that boil down or bake. Public pages carry the values per serving as
+  schema.org data when nothing is missing.
 - Recipes can be public or private, and can be drafts. Drafts are shared between everyone who can sign in.
 - A share icon by the title, for people who are signed in, gives the link to a recipe. For a private recipe
   or a draft the link carries a key, and anyone who has it can read that recipe. Such links do not expire;
@@ -79,7 +85,7 @@ seemed a fitting name for a recipe keeper. The icon is an ear of barley.
 - Installable as an app (PWA); pages that have been viewed work offline.
 - A logo for the front page and an icon (favicon, header, app icon) can be uploaded under Settings.
 
-Not built yet: nutrition facts on the recipes, shopping list and meal plan (planned as separate tools that read the structured data), comments and
+Not built yet: shopping list and meal plan (planned as separate tools that read the structured data), comments and
 ratings from visitors.
 
 ## Run it
