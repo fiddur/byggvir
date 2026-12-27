@@ -9,8 +9,8 @@ export const changelog: readonly ChangelogEntry[] = [
       en: 'The nutrition table fits',
     },
     text: {
-      sv: 'Texten i näringstabellen står inte längre kant i kant med ramen, utan har samma marginal som översiktstabellen under den. På mobilen får hela tabellen plats på skärmen, också när den visar både per 100 g och per portion.',
-      en: 'The text in the nutrition table no longer sits right against the frame, and has the same margin as the overview table below it. On a phone the whole table now fits the screen, also when it shows both per 100 g and per portion.',
+      sv: 'På mobilen får näringstabellen plats på skärmen, även när den visar både per 100 g och per portion, och texten står inte längre kant i kant med ramen. Där ett värde är ett minimum står det nu ”minst 8,9 g” i båda kolumnerna.',
+      en: 'On a phone the nutrition table now fits the screen, even when it shows both per 100 g and per portion, and its text no longer sits right against the frame. Where a value is a minimum, both columns now read “at least 8.9 g”.',
     },
   },
   {

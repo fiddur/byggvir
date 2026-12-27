@@ -1297,7 +1297,7 @@ html:has(.overview) {
 
 .nutrition-table th,
 .nutrition-table td {
-  padding: 0.25rem 1rem;
+  padding: 0.25rem 0.4rem 0.25rem 0;
   border-bottom: 1px solid var(--line);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1312,7 +1312,7 @@ html:has(.overview) {
 }
 
 .nutrition-table tr.part th {
-  padding-left: 2rem;
+  padding-left: 1rem;
   font-weight: normal;
 }
 
@@ -1320,48 +1320,52 @@ html:has(.overview) {
   font-size: 0.85rem;
 }
 
+.overview .nutrition-table th {
+  padding-right: 1rem;
+  padding-left: 1rem;
+}
+
+.overview .nutrition-table tr.part th {
+  padding-left: 2rem;
+}
+
 @media (max-width: 46rem) {
-  .nutrition-table th,
   .nutrition-table td {
+    white-space: normal;
+  }
+
+  .overview .nutrition-table th {
+    min-width: 0;
     padding-right: 0.35rem;
     padding-left: 0.65rem;
   }
 
-  .nutrition-table th {
-    min-width: 0;
-  }
-
-  .nutrition-table tbody td {
-    width: auto;
-  }
-
-  .nutrition-table tr.part th {
+  .overview .nutrition-table tr.part th {
     padding-left: 1.65rem;
   }
 
-  .nutrition-table .energy {
-    white-space: normal;
-  }
-
-  .nutrition-table .energy span {
-    white-space: nowrap;
+  .overview .nutrition-table tbody td {
+    width: auto;
   }
 }
 
 @media (max-width: 22rem) {
   .nutrition-table th,
-  .nutrition-table td {
-    padding-right: 0.25rem;
-    padding-left: 0.4rem;
-    font-size: 0.82rem;
+  .nutrition-table td,
+  .overview .nutrition-table tbody td {
+    font-size: 0.8rem;
   }
 
   .nutrition-table thead th {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
 
-  .nutrition-table tr.part th {
-    padding-left: 1.1rem;
+  .overview .nutrition-table th {
+    padding-left: 0.5rem;
+  }
+
+  .overview .nutrition-table tr.part th {
+    padding-left: 1.3rem;
   }
 }
 

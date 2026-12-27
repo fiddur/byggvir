@@ -127,6 +127,31 @@ describe('app', () => {
     })
   })
 
+  it('puts "at least" before the amount in the nutrition table, per 100 g and per portion', async () => {
+    const deps = testDeps()
+    createRecipe(
+      deps,
+      recipeInputSchema.parse({
+        title: 'Smörgröt',
+        is_public: true,
+        servings: 4,
+        ingredients: [{ text: '100 g smör' }, { text: '300 g havregryn' }],
+      }),
+      null,
+    )
+    const give = (name: string, nutrition: Record<string, number>) => {
+      const id = listFoods(deps.db).find((food) => food.name === name)?.id ?? ''
+      updateFood(deps.db, id, { nutrition })
+    }
+    give('smör', { energy_kcal: 766, fat: 86.3, protein: 2 })
+    give('havregryn', { energy_kcal: 380, fat: 7 })
+
+    const page = await buildApp(deps).inject({ url: '/r/smorgrot', headers: { 'accept-language': 'en' } })
+
+    expect(page.body).toContain('<td>at least 0.5\u00a0g</td><td>at least 0.5\u00a0g</td>')
+    expect(page.body).toContain('<td>27\u00a0g</td><td>27\u00a0g</td>')
+  })
+
   it('makes timers of the times in a step, or of its minutes when the text has none', async () => {
     const deps = testDeps()
     createRecipe(
