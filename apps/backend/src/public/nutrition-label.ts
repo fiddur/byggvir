@@ -8,6 +8,7 @@ import { html } from './html.ts'
 
 const SOURCE_URL = 'https://www.livsmedelsverket.se/livsmedelsdatabasen'
 const SMALL_SHARE = 0.01
+const NBSP = '\u00a0'
 
 const amount = (value: number, lang: Lang): string =>
   value.toLocaleString(lang === 'sv' ? 'sv-SE' : 'en-GB', {
@@ -15,10 +16,12 @@ const amount = (value: number, lang: Lang): string =>
     useGrouping: value >= 10_000,
   })
 
-const cell = (values: NutrientValues | null, id: NutrientId, unit: string, lang: Lang): Html | '' => {
+const cell = (values: NutrientValues | null, id: NutrientId, prefix: string, lang: Lang): Html | '' => {
   const value = values?.[id]
 
-  return values === null ? '' : html`<td>${value === undefined ? '–' : `${amount(value, lang)} ${unit}`}</td>`
+  return values === null
+    ? ''
+    : html`<td>${value === undefined ? '–' : `${prefix}${amount(value, lang)}${NBSP}g`}</td>`
 }
 
 const pieces = (recipe: Recipe): boolean => recipe.servings_text?.trim().toLowerCase() === 'st'
@@ -43,8 +46,8 @@ const mainTable = (lang: Lang, recipe: Recipe, held: RecipeNutrition): Html => {
     values === null
       ? ''
       : html`<td>
-          ${amount(values.energy_kj ?? (values.energy_kcal ?? 0) * 4.184, lang)} kJ /
-          ${amount(values.energy_kcal ?? 0, lang)} kcal
+          ${`${amount(values.energy_kj ?? (values.energy_kcal ?? 0) * 4.184, lang)}${NBSP}kJ${NBSP}/`}
+          ${`${amount(values.energy_kcal ?? 0, lang)}${NBSP}kcal`}
         </td>`
 
   return html`<table class="nutrition-table">
@@ -65,7 +68,7 @@ const mainTable = (lang: Lang, recipe: Recipe, held: RecipeNutrition): Html => {
 
         return html`<tr class="${part ? 'part' : ''}">
           <th scope="row">${part ? `${t(lang, 'of_which')} ${name.toLowerCase()}` : name}</th>
-          ${cell(held.per_100_g, id, `${least(id)}g`.trim(), lang)}${cell(held.per_portion, id, 'g', lang)}
+          ${cell(held.per_100_g, id, least(id), lang)}${cell(held.per_portion, id, least(id), lang)}
         </tr>`
       })}
     </tbody>
@@ -103,10 +106,9 @@ const micros = (lang: Lang, recipe: Recipe, held: RecipeNutrition): Html | '' =>
             html`<tr>
               <th scope="row">${entry.name[lang]}</th>
               <td>
-                ${held.at_least.includes(entry.id) ? `${t(lang, 'nutrition_at_least')} ` : ''}${amount(entry.value, lang)}
-                ${entry.unit}
+                ${held.at_least.includes(entry.id) ? `${t(lang, 'nutrition_at_least')} ` : ''}${`${amount(entry.value, lang)}${NBSP}${entry.unit}`}
               </td>
-              <td>${Math.round(entry.share * 100)} %</td>
+              <td>${`${Math.round(entry.share * 100)}${NBSP}%`}</td>
             </tr>`,
         )}
       </tbody>

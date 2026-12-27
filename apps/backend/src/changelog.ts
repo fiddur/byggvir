@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 51,
+    date: '2026-12-27',
+    title: {
+      sv: 'Näringstabellen får plats',
+      en: 'The nutrition table fits',
+    },
+    text: {
+      sv: 'På mobilen får näringstabellen plats på skärmen, även när den visar både per 100 g och per portion, och texten står inte längre kant i kant med ramen. Där ett värde är ett minimum står det nu ”minst 8,9 g” i båda kolumnerna.',
+      en: 'On a phone the nutrition table now fits the screen, even when it shows both per 100 g and per portion, and its text no longer sits right against the frame. Where a value is a minimum, both columns now read “at least 8.9 g”.',
+    },
+  },
+  {
     id: 50,
     date: '2026-12-26',
     title: {

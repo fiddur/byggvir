@@ -1320,6 +1320,55 @@ html:has(.overview) {
   font-size: 0.85rem;
 }
 
+.overview .nutrition-table th {
+  padding-right: 1rem;
+  padding-left: 1rem;
+}
+
+.overview .nutrition-table tr.part th {
+  padding-left: 2rem;
+}
+
+@media (max-width: 46rem) {
+  .nutrition-table td {
+    white-space: normal;
+  }
+
+  .overview .nutrition-table th {
+    min-width: 0;
+    padding-right: 0.35rem;
+    padding-left: 0.65rem;
+  }
+
+  .overview .nutrition-table tr.part th {
+    padding-left: 1.65rem;
+  }
+
+  .overview .nutrition-table tbody td {
+    width: auto;
+  }
+}
+
+@media (max-width: 22rem) {
+  .nutrition-table th,
+  .nutrition-table td,
+  .overview .nutrition-table tbody td {
+    font-size: 0.8rem;
+  }
+
+  .nutrition-table thead th {
+    font-size: 0.76rem;
+  }
+
+  .overview .nutrition-table th {
+    padding-left: 0.5rem;
+  }
+
+  .overview .nutrition-table tr.part th {
+    padding-left: 1.3rem;
+  }
+}
+
 .nutrition-micros {
   margin: 0.6rem 0 0.4rem;
 }
