@@ -1327,8 +1327,41 @@ html:has(.overview) {
     padding-left: 0.65rem;
   }
 
+  .nutrition-table th {
+    min-width: 0;
+  }
+
+  .nutrition-table tbody td {
+    width: auto;
+  }
+
   .nutrition-table tr.part th {
     padding-left: 1.65rem;
+  }
+
+  .nutrition-table .energy {
+    white-space: normal;
+  }
+
+  .nutrition-table .energy span {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 22rem) {
+  .nutrition-table th,
+  .nutrition-table td {
+    padding-right: 0.25rem;
+    padding-left: 0.4rem;
+    font-size: 0.82rem;
+  }
+
+  .nutrition-table thead th {
+    font-size: 0.78rem;
+  }
+
+  .nutrition-table tr.part th {
+    padding-left: 1.1rem;
   }
 }
 

@@ -42,9 +42,9 @@ const mainTable = (lang: Lang, recipe: Recipe, held: RecipeNutrition): Html => {
   const energy = (values: NutrientValues | null): Html | '' =>
     values === null
       ? ''
-      : html`<td>
-          ${amount(values.energy_kj ?? (values.energy_kcal ?? 0) * 4.184, lang)} kJ /
-          ${amount(values.energy_kcal ?? 0, lang)} kcal
+      : html`<td class="energy">
+          <span>${amount(values.energy_kj ?? (values.energy_kcal ?? 0) * 4.184, lang)} kJ</span> /
+          <span>${amount(values.energy_kcal ?? 0, lang)} kcal</span>
         </td>`
 
   return html`<table class="nutrition-table">

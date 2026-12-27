@@ -5,12 +5,12 @@ export const changelog: readonly ChangelogEntry[] = [
     id: 51,
     date: '2026-12-27',
     title: {
-      sv: 'Luft i näringstabellen',
-      en: 'Room in the nutrition table',
+      sv: 'Näringstabellen får plats',
+      en: 'The nutrition table fits',
     },
     text: {
-      sv: 'Texten i näringstabellen står inte längre kant i kant med ramen. Den har nu samma marginal som översiktstabellen under den.',
-      en: 'The text in the nutrition table no longer sits right against the frame. It now has the same margin as the overview table below it.',
+      sv: 'Texten i näringstabellen står inte längre kant i kant med ramen, utan har samma marginal som översiktstabellen under den. På mobilen får hela tabellen plats på skärmen, också när den visar både per 100 g och per portion.',
+      en: 'The text in the nutrition table no longer sits right against the frame, and has the same margin as the overview table below it. On a phone the whole table now fits the screen, also when it shows both per 100 g and per portion.',
     },
   },
   {
