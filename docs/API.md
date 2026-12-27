@@ -9,8 +9,6 @@ recipes from another app, [RECIPE-DATA.md](RECIPE-DATA.md) is the shorter way.
 | `<PUBLIC_URL>/mcp/public` | The same server without sign-in. Reads public recipes only. |
 | `<PUBLIC_URL>/api`        | REST, for scripts and apps.                                 |
 
-To try it without an account, point an assistant at `https://byggvir.hokasgard.se/mcp/public`.
-
 ## Connect an AI assistant
 
 Add `<PUBLIC_URL>/mcp` (streamable HTTP) in an assistant that supports MCP sign-in. It opens a Byggvir page

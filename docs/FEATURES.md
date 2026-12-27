@@ -22,7 +22,7 @@ public pages on [byggvir.hokasgard.se](https://byggvir.hokasgard.se/).
   language. An admin chooses under Settings.
 - Light or dark after the device.
 - The front page has an introduction that the admin writes, a search field that shows matches while you
-  type, and categories, tags and allergy filters that can be combined. There are category and tag pages too.
+  type, and categories, tags and allergy filters that can be combined. Each category also has its own page.
 - Installable as an app (PWA). Pages that have been viewed work offline.
 
 ## The recipe page
@@ -37,8 +37,8 @@ public pages on [byggvir.hokasgard.se](https://byggvir.hokasgard.se/).
   then pause, add or take off minutes. A range starts at its lower end. Timers run in the browser, follow
   along between pages, survive a reload, and keep the screen on for up to three hours. They ring only while
   the page is open.
-- **Comments.** Public recipes can have a comment section where visitors sign in and write what they
-  thought. An admin turns it on under Settings with the address of an Oratorium server.
+- **Comments.** Public recipes can have a comment section where visitors sign in to comment and rate.
+  An admin turns it on under Settings with the address of an Oratorium server and the id of the site there.
 
 ## Weight and volume
 
@@ -75,8 +75,8 @@ claimed in the structured data either.
 
 An administrator can fetch a local copy of Livsmedelsverket's food database (about 2,600 foods, some 55
 values per 100 g each, CC BY 4.0) under Settings, at first run, or with
-`pnpm --filter byggvir-backend import:nutrition`. The copy lives in the SQLite file, so it is part of the
-backup, and can be searched over the API and MCP.
+`docker compose exec byggvir node src/cli/import-nutrition.ts`. The copy lives in the SQLite file, so it is
+part of the backup, and can be searched over the API and MCP.
 
 ### Where each ingredient gets its values
 
@@ -93,7 +93,7 @@ Each ingredient takes its values from one source, chosen on the Ingredients page
 
 ### On the recipe page
 
-A closed line per serving opens into a label per 100 g and per serving, with vitamins and minerals against
+A closed line, per serving or per 100 g, opens into a label per 100 g and per serving, with vitamins and minerals against
 the EU reference intakes. It is counted from the ingredients when the page is made.
 
 - Visitors see it when ingredients without values make up at most 10 % of the weight, and as "at least"

@@ -5,7 +5,8 @@ Byggvir is one container with no database server. Everything it stores is in one
 ## Start
 
 ```sh
-cp .env.example .env      # set PUBLIC_URL
+cp .env.example .env                           # set PUBLIC_URL
+mkdir -p data && sudo chown 1000:1000 data     # the container runs as uid 1000
 docker compose up -d
 docker compose logs byggvir | grep join
 ```
@@ -14,14 +15,11 @@ The log shows a one-time link, `<PUBLIC_URL>/app/join?token=…`. Open it to cre
 becomes the administrator. After that the link is dead and new people come in through invites from the
 People page.
 
-The container runs as the user `node` (uid 1000), so the data directory must be writable by it:
-`mkdir -p data && sudo chown 1000:1000 data`.
-
 ## Reverse proxy
 
 Put a reverse proxy with HTTPS in front. Passkeys only work over HTTPS and are tied to the host name in
-`PUBLIC_URL`, so decide the address before creating accounts. Changing it later means everyone has to
-register a new passkey.
+`PUBLIC_URL`, so decide the address before creating accounts. Changing it later locks out everyone who
+signs in only with a passkey; Google sign-in still works.
 
 Allow request bodies of 30 MB, for picture uploads.
 

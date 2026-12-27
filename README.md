@@ -14,13 +14,14 @@ Swedish). Try [a recipe](https://byggvir.hokasgard.se/r/pepparkakor), or the
 - **Recipes that are easy to cook from.** Scale the batch, read amounts in weight, volume or both, and tap
   a time in a step to start a timer. An overview table shows what is mixed with what.
 - **Allergens and nutrition worked out from the ingredients**, not from tags someone has to remember. A
-  recipe is only called free from something when every ingredient has been checked.
-- **Write the way you already do.** Type "2 dl vetemjöl, siktat" and Byggvir reads the amount, unit and
-  food. Or paste a web address and get a draft, with the source credited.
+  recipe is only called free from something when every ingredient has been checked. Nutrition values come
+  from the Swedish Food Agency's database.
+- **Write the way you already do.** Type "2 dl vetemjöl, siktat" or "2 cups flour, sifted" and Byggvir reads
+  the amount, unit and food. Or paste a web address and get a draft, with the source credited.
 - **Open to other apps.** Every recipe is schema.org data and plain JSON, and a REST API and an MCP server
   let an AI assistant search, import and edit.
 - **No passwords.** Sign in with a passkey or Google. New people come in through invite links.
-- **Yours to run.** A fast public site in Swedish, English or both, light or dark, installable as an app
+- **Yours to run.** A server-rendered public site in Swedish, English or both, light or dark, installable as an app
   with offline reading. Everything lives in one directory that you back up.
 
 [![A recipe page: batch size, measures, an overview table, ingredients by step, a timer and allergens](docs/images/recipe.png)](https://byggvir.hokasgard.se/r/pepparkakor)
@@ -33,12 +34,11 @@ Swedish). Try [a recipe](https://byggvir.hokasgard.se/r/pepparkakor), or the
   <img src="docs/images/phone-nutrition.png" width="31%" alt="The nutrition label of a recipe, with a timer still running from another page" />
 </p>
 
-Everything it does is described in [docs/FEATURES.md](docs/FEATURES.md).
-
 ## Run it
 
 ```sh
-cp .env.example .env      # set PUBLIC_URL
+cp .env.example .env                           # set PUBLIC_URL
+mkdir -p data && sudo chown 1000:1000 data     # the container runs as uid 1000
 docker compose up -d
 docker compose logs byggvir | grep join
 ```
