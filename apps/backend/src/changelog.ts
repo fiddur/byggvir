@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 51,
+    date: '2026-12-27',
+    title: {
+      sv: 'Luft i näringstabellen',
+      en: 'Room in the nutrition table',
+    },
+    text: {
+      sv: 'Texten i näringstabellen står inte längre kant i kant med ramen. Den har nu samma marginal som översiktstabellen under den.',
+      en: 'The text in the nutrition table no longer sits right against the frame. It now has the same margin as the overview table below it.',
+    },
+  },
+  {
     id: 50,
     date: '2026-12-26',
     title: {

@@ -1297,7 +1297,7 @@ html:has(.overview) {
 
 .nutrition-table th,
 .nutrition-table td {
-  padding: 0.25rem 0.4rem 0.25rem 0;
+  padding: 0.25rem 1rem;
   border-bottom: 1px solid var(--line);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1312,12 +1312,24 @@ html:has(.overview) {
 }
 
 .nutrition-table tr.part th {
-  padding-left: 1rem;
+  padding-left: 2rem;
   font-weight: normal;
 }
 
 .nutrition-table thead th {
   font-size: 0.85rem;
+}
+
+@media (max-width: 46rem) {
+  .nutrition-table th,
+  .nutrition-table td {
+    padding-right: 0.35rem;
+    padding-left: 0.65rem;
+  }
+
+  .nutrition-table tr.part th {
+    padding-left: 1.65rem;
+  }
 }
 
 .nutrition-micros {
