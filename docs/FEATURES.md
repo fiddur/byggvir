@@ -93,8 +93,8 @@ Each ingredient takes its values from one source, chosen on the Ingredients page
 
 ### On the recipe page
 
-A closed line, per serving or per 100 g, opens into a label per 100 g and per serving, with vitamins and minerals against
-the EU reference intakes. It is counted from the ingredients when the page is made.
+A closed line, per serving or per 100 g, opens into a label per 100 g and per serving, with vitamins and
+minerals against the EU reference intakes. It is counted from the ingredients when the page is made.
 
 - Visitors see it when ingredients without values make up at most 10 % of the weight, and as "at least"
   above 2 %. Otherwise only editors see what is missing.

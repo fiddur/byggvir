@@ -21,8 +21,8 @@ Swedish). Try [a recipe](https://byggvir.hokasgard.se/r/pepparkakor), or the
 - **Open to other apps.** Every recipe is schema.org data and plain JSON, and a REST API and an MCP server
   let an AI assistant search, import and edit.
 - **No passwords.** Sign in with a passkey or Google. New people come in through invite links.
-- **Yours to run.** A server-rendered public site in Swedish, English or both, light or dark, installable as an app
-  with offline reading. Everything lives in one directory that you back up.
+- **Yours to run.** A server-rendered public site in Swedish, English or both, light or dark, installable
+  as an app with offline reading. Everything lives in one directory that you back up.
 
 [![A recipe page: batch size, measures, an overview table, ingredients by step, a timer and allergens](docs/images/recipe.png)](https://byggvir.hokasgard.se/r/pepparkakor)
 
