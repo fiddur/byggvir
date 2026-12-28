@@ -128,7 +128,7 @@ export const runShopping = (opener: HTMLButtonElement, lang: Lang): void => {
     let household: string | null | undefined
     let asking = 0
     let is_busy = false
-    let attempt = { id: crypto.randomUUID(), sent: '' }
+    const change_ids = new Map<string, string>()
 
     const chosen = (): ShoppingList | undefined => lists.find(({ id }) => id === select.value)
     const ticked = (): ShoppingRow[] => shown.filter(({ box }) => box.checked).map(({ row }) => row)
@@ -316,8 +316,8 @@ export const runShopping = (opener: HTMLButtonElement, lang: Lang): void => {
       if (is_busy || list === undefined || items.length === 0) return
 
       const sent = JSON.stringify([list.id, items])
-      if (attempt.sent !== '' && attempt.sent !== sent) attempt = { id: crypto.randomUUID(), sent }
-      attempt.sent = sent
+      const change_id = change_ids.get(sent) ?? crypto.randomUUID()
+      change_ids.set(sent, change_id)
       is_busy = true
       calm(t(lang, 'shopping_sending'))
       update()
@@ -325,7 +325,7 @@ export const runShopping = (opener: HTMLButtonElement, lang: Lang): void => {
         const { added } = await api.post<{ added: number }>('/api/grotti/add', {
           recipe_id,
           list_id: list.id,
-          change_id: attempt.id,
+          change_id,
           items,
         })
         holdLastList(list.id)
