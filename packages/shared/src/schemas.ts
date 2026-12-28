@@ -277,6 +277,12 @@ export const joinSchema = z.object({
 
 export const deviceLinkSchema = z.object({ token: z.string().min(10).max(200) })
 
+const serverAddress = z
+  .string()
+  .trim()
+  .max(300)
+  .regex(/^(|https?:\/\/[a-z0-9.-]+(:\d+)?)\/*$/i)
+
 export const siteSettingsSchema = z.object({
   site_name: z.string().trim().min(1).max(100),
   intro: longText,
@@ -285,16 +291,13 @@ export const siteSettingsSchema = z.object({
     .min(1)
     .max(2),
   default_lang: z.enum(['sv', 'en']),
-  comments_url: z
-    .string()
-    .trim()
-    .max(300)
-    .regex(/^(|https?:\/\/[a-z0-9.-]+(:\d+)?)\/*$/i),
+  comments_url: serverAddress,
   comments_site: z
     .string()
     .trim()
     .max(100)
     .regex(/^[a-z0-9_-]*$/i),
+  grotti_url: serverAddress,
   contact_name: z.string().trim().max(100),
   contact_email: z.union([z.literal(''), z.email().max(200)]),
 })
@@ -306,6 +309,15 @@ export const googleSettingsSchema = z.object({
     .max(300)
     .regex(/^[\w-]+\.apps\.googleusercontent\.com$/),
   client_secret: z.string().trim().min(1).max(300).optional(),
+})
+
+export const grottiConnectSchema = z.object({
+  address: z.string().trim().min(1).max(300),
+  back: z
+    .string()
+    .max(200)
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
 })
 
 export const tokenInputSchema = z.object({ name: z.string().trim().min(1).max(100) })

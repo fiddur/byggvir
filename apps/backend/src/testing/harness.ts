@@ -8,6 +8,7 @@ import { createSessions } from '../auth/session.ts'
 import { readConfig } from '../config.ts'
 import { createDb } from '../db/client.ts'
 import { runMigrations } from '../db/migrate.ts'
+import { createRenewals } from '../services/renewals.ts'
 
 export const testDeps = (overrides: Partial<Deps> = {}): Deps => {
   const handle = createDb({ url: ':memory:' })
@@ -27,6 +28,8 @@ export const testDeps = (overrides: Partial<Deps> = {}): Deps => {
     now,
     sessions: createSessions({ secret: config.session_secret, now, ttlSeconds: config.session_ttl_seconds }),
     fetch: () => Promise.reject(new Error('no network in tests')),
+    ask_outside: () => Promise.reject(new Error('no network in tests')),
+    renewals: createRenewals(),
     ...overrides,
   }
 }

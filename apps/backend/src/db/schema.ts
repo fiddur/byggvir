@@ -396,3 +396,32 @@ export const oauthGrant = sqliteTable(
   },
   (table) => [index('oauth_grant_account_idx').on(table.account_id)],
 )
+
+export const grottiConnection = sqliteTable('grotti_connection', {
+  id: text('id').primaryKey(),
+  account_id: text('account_id')
+    .notNull()
+    .unique()
+    .references(() => account.id, { onDelete: 'cascade' }),
+  address: text('address').notNull(),
+  client_id: text('client_id').notNull(),
+  name: text('name').notNull(),
+  rights: text('rights').notNull(),
+  access_token: text('access_token'),
+  refresh_token: text('refresh_token'),
+  access_expires_at: text('access_expires_at').notNull(),
+  connected_at: text('connected_at').notNull(),
+})
+
+export const grottiAttempt = sqliteTable('grotti_attempt', {
+  state: text('state').primaryKey(),
+  account_id: text('account_id')
+    .notNull()
+    .references(() => account.id, { onDelete: 'cascade' }),
+  address: text('address').notNull(),
+  issuer: text('issuer').notNull(),
+  client_id: text('client_id').notNull(),
+  code_verifier: text('code_verifier').notNull(),
+  back: text('back'),
+  expires_at: text('expires_at').notNull(),
+})

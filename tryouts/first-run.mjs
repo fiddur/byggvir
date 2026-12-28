@@ -5,6 +5,8 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+import { startGrotti } from './grotti-server.mjs'
+
 const { chromium } = createRequire(import.meta.url)('playwright')
 
 const port = 3222
@@ -31,6 +33,8 @@ const foodSource = createServer((request, response) => {
   response.setHeader('content-type', 'application/json')
   response.end(JSON.stringify(body))
 }).listen(8977, '127.0.0.1')
+
+const grotti = startGrotti(8978)
 
 const server = spawn('node', ['apps/backend/src/server.ts'], {
   cwd: root,
@@ -981,6 +985,32 @@ try {
   await page.getByRole('link', { name: 'Koppla Google' }).waitFor({ state: 'detached' })
   expect(true, 'and it can be turned off again')
 
+  const grottiSite = page.locator('form', { has: page.getByLabel('Grotti-serverns adress') })
+  await grottiSite.getByLabel('Grotti-serverns adress').fill(grotti.address)
+  await grottiSite.getByRole('button', { name: 'Spara' }).click()
+  const grottiPanel = page.locator('#grotti')
+  await page.waitForFunction(
+    (address) => document.querySelector('#grotti input')?.value === address,
+    grotti.address,
+  )
+  expect(true, "the administrator's Grotti address is suggested to those who connect their own")
+  await grottiPanel.getByLabel('Adressen till din Grotti').fill('http://127.0.0.1:8977')
+  await grottiPanel.getByRole('button', { name: 'Anslut' }).click()
+  await grottiPanel.getByText('Adressen måste börja med https').waitFor()
+  expect(true, 'any other address on the local network is refused')
+  await grottiPanel.getByLabel('Adressen till din Grotti').fill(grotti.address)
+  await grottiPanel.screenshot({ path: path.join(shots, 'grotti-connect.png') })
+  await grottiPanel.getByRole('button', { name: 'Anslut' }).click()
+  await page.getByRole('link', { name: 'Tillåt' }).click()
+  await grottiPanel.getByText('Nu är din Grotti ansluten.').waitFor()
+  await grottiPanel.getByText('Ansluten till localhost:8978 som Elin Ek').waitFor()
+  expect(!page.url().includes('?'), 'a Grotti account is connected by approving there')
+  await grottiPanel.screenshot({ path: path.join(shots, 'grotti-connected.png') })
+  await grottiPanel.getByRole('button', { name: 'Koppla från' }).click()
+  await grottiPanel.getByLabel('Adressen till din Grotti').waitFor()
+  await waitFor(() => grotti.refresh.size === 0)
+  expect(true, 'and disconnecting also withdraws the keys in Grotti')
+
   await page.getByRole('button', { name: 'Skapa länk och QR-kod' }).click()
   await page.getByRole('img', { name: 'QR-kod med inloggningslänken' }).waitFor()
   await page.screenshot({ path: path.join(shots, 'device-link.png'), fullPage: true })
@@ -1077,4 +1107,5 @@ try {
 } finally {
   server.kill()
   foodSource.close()
+  grotti.close()
 }

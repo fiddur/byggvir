@@ -1,3 +1,5 @@
+import type { FastifyServerOptions } from 'fastify'
+
 import multipart from '@fastify/multipart'
 import fastifyStatic from '@fastify/static'
 import Fastify from 'fastify'
@@ -10,6 +12,7 @@ import { fail, hasDeadAppToken, sameOrigin, viewerOf } from './http.ts'
 import { registerMcp } from './mcp.ts'
 import { registerApiRoutes } from './routes/api.ts'
 import { registerAuthRoutes } from './routes/auth.ts'
+import { registerGrottiRoutes } from './routes/grotti.ts'
 import { registerOauthRoutes } from './routes/oauth.ts'
 import { registerPublicRoutes } from './routes/public.ts'
 import { registerUploadRoutes } from './routes/uploads.ts'
@@ -18,7 +21,7 @@ const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 const TOKEN_ONLY = new Set(['/mcp', '/mcp/public', '/oauth/token', '/oauth/register', '/oauth/revoke'])
 
-export const buildApp = (deps: Deps, { logger = false }: { logger?: boolean } = {}) => {
+export const buildApp = (deps: Deps, { logger = false }: Pick<FastifyServerOptions, 'logger'> = {}) => {
   const app = Fastify({ logger, trustProxy: true, bodyLimit: 2_000_000 })
 
   app.addContentTypeParser(
@@ -79,6 +82,7 @@ export const buildApp = (deps: Deps, { logger = false }: { logger?: boolean } = 
   registerAuthRoutes(app, deps)
   registerOauthRoutes(app, deps)
   registerApiRoutes(app, deps)
+  registerGrottiRoutes(app, deps)
   registerMcp(app, deps)
   registerUploadRoutes(app, deps)
   registerPublicRoutes(app, deps)

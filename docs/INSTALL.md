@@ -35,7 +35,11 @@ Allow request bodies of 30 MB, for picture uploads.
 | `DATA_DIR`                                  | Where everything is stored, `/data` in the image.                                  |
 
 The rest is set in the app under Settings: languages, logo and icon, Google sign-in, nutrition data,
-comments, and who runs the site for the privacy policy and terms.
+comments, the address of a Grotti server to suggest to those who connect their own account, and who runs the
+site for the privacy policy and terms.
+
+People can connect a Grotti at any public https address. A Grotti on the local network, or without https,
+works only when it is the address set under Settings.
 
 ## Updates
 
@@ -53,7 +57,8 @@ and the image has a Docker health check.
 ## Backup
 
 Everything is in the data directory: `byggvir.sqlite`, the `images` folder and two small secret files. Keep
-backups private, since the database can also hold the Google client secret. Stop the container and copy the
+backups private, since the database can also hold the Google client secret and the keys to
+people's Grotti accounts. Stop the container and copy the
 directory, or copy it while running after:
 
 ```sh

@@ -10,6 +10,7 @@ import { newestChangelogId } from '../changelog.ts'
 import { account, apiToken, identity, invite, passkey } from '../db/schema.ts'
 import { digestOf, mintToken, newId } from '../tokens.ts'
 import { googleClient } from './google.ts'
+import { disconnectGrotti } from './grotti.ts'
 
 const INVITE_DAYS = 14
 
@@ -131,7 +132,8 @@ export const listInvites = (db: Database): InviteInfo[] =>
 export const deleteInvite = (db: Database, id: string): boolean =>
   db.delete(invite).where(eq(invite.id, id)).run().changes > 0
 
-export const deleteAccount = (db: Database, id: string): boolean => {
+export const deleteAccount = (deps: Pick<Deps, 'db' | 'ask_outside'>, id: string): boolean => {
+  const { db } = deps
   const target = accountOf(db, id)
   if (target === undefined) return false
 
@@ -141,6 +143,8 @@ export const deleteAccount = (db: Database, id: string): boolean => {
     .where(eq(account.role, 'admin'))
     .get()
   if (target.role === 'admin' && (admins?.count ?? 0) <= 1) return false
+
+  disconnectGrotti(deps, id)
 
   return db.delete(account).where(eq(account.id, id)).run().changes > 0
 }
