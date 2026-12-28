@@ -86,7 +86,7 @@ describe('device links', () => {
       name: 'Sara',
       already_signed_in: true,
     })
-    deleteAccount(deps.db, 'a2')
+    deleteAccount(deps, 'a2')
     expect((await post('/api/auth/device-link/use', { token })).statusCode).toBe(404)
   })
 })

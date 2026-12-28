@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 52,
+    date: '2026-12-28',
+    title: {
+      sv: 'Anslut din Grotti',
+      en: 'Connect your Grotti',
+    },
+    text: {
+      sv: 'Under Inställningar kan du ansluta ditt konto i Grotti, appen för inköpslistor och skafferi. Du loggar in i Grotti, väljer vilka listor och hushåll Byggvir får använda, och kan koppla från när du vill.',
+      en: 'Under Settings you can connect your account in Grotti, the app for shopping lists and the pantry. You sign in to Grotti, choose which lists and households Byggvir may use, and can disconnect whenever you like.',
+    },
+  },
+  {
     id: 51,
     date: '2026-12-27',
     title: {

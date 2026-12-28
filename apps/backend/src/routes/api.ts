@@ -345,11 +345,11 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
   app.get('/api/tags', (request) => ({ tags: listTags(db, viewerOf(request, deps) !== undefined) }))
 
   app.get('/api/settings', (request) => {
-    const { contact_email, ...site } = getSettings(db)
+    const { contact_email, grotti_url, ...site } = getSettings(db)
 
     return {
       ...site,
-      ...(viewerOf(request, deps)?.account.role === 'admin' ? { contact_email } : {}),
+      ...(viewerOf(request, deps)?.account.role === 'admin' ? { contact_email, grotti_url } : {}),
       logo_url: logoUrl(db),
       icon_url: iconVersion(db) === null ? null : `/icon-192.png?v=${iconVersion(db)}`,
     }
@@ -469,7 +469,7 @@ export const registerApiRoutes = (app: FastifyInstance, deps: Deps): void => {
   app.delete<Id>('/api/accounts/:id', (request, reply) => {
     if (admin(request, reply) === undefined) return reply
 
-    return deleteAccount(db, request.params.id) ? { ok: true } : fail(reply, 409, 'cannot_delete')
+    return deleteAccount(deps, request.params.id) ? { ok: true } : fail(reply, 409, 'cannot_delete')
   })
 
   app.get('/api/invites', (request, reply) => {

@@ -7,7 +7,7 @@ import { html } from './html.ts'
 
 export type LegalPage = 'privacy' | 'terms'
 
-export const LEGAL_UPDATED = '2026-12-26'
+export const LEGAL_UPDATED = '2026-12-28'
 
 interface LegalFacts {
   site: SiteSettings
@@ -130,6 +130,15 @@ const privacySv = (facts: LegalFacts): Html => {
             </p>`
         : ''
     }
+    <h2>När du ansluter din Grotti</h2>
+    <p>
+      Grotti är en app för inköpslistor och skafferi som körs på en egen server. Ansluter du ditt konto där
+      sparar sajten serverns adress, ditt namn i Grotti, vad du har godkänt och de nycklar som ger tillgång.
+      Nycklarna visas aldrig för någon. Grotti får veta sajtens namn och adress och när anslutningen används.
+      När du lägger ingredienser på en inköpslista skickas receptets namn, dess adress och ingredienserna till
+      din Grotti, och de sparas där. När du kopplar från under Inställningar raderas allt detta här, och
+      sajten ber Grotti att sluta godta nycklarna.
+    </p>
     <h2>Vem som får uppgifterna</h2>
     <p>
       Uppgifterna finns på sajtens egen server och i dess säkerhetskopior. De lämnas bara vidare om lagen
@@ -139,8 +148,9 @@ const privacySv = (facts: LegalFacts): Html => {
     <h2>Hur länge de sparas</h2>
     <p>
       Kontots uppgifter sparas så länge kontot finns. När en administratör tar bort kontot försvinner namn,
-      e-postadress, passkeys, Google-koppling, nycklar och betyg. Recepten och bilderna finns kvar i
-      samlingen, utan koppling till dig. I säkerhetskopior finns uppgifterna kvar tills kopiorna byts ut.
+      e-postadress, passkeys, Google-koppling, Grotti-anslutning, nycklar och betyg. Recepten och bilderna
+      finns kvar i samlingen, utan koppling till dig. I säkerhetskopior finns uppgifterna kvar tills kopiorna
+      byts ut.
     </p>
     <h2>Dina rättigheter</h2>
     <p>
@@ -223,6 +233,15 @@ const privacyEn = (facts: LegalFacts): Html => {
             </p>`
         : ''
     }
+    <h2>When you connect your Grotti</h2>
+    <p>
+      Grotti is an app for shopping lists and the pantry that runs on a server of its own. If you connect your
+      account there, the site stores the address of the server, your name in Grotti, what you approved and the
+      keys that give access. The keys are never shown to anyone. Grotti learns the name and address of this
+      site and when the connection is used. When you put ingredients on a shopping list, the name of the
+      recipe, its address and the ingredients are sent to your Grotti and stored there. When you disconnect
+      under Settings all of this is deleted here, and the site asks Grotti to stop accepting the keys.
+    </p>
     <h2>Who receives the data</h2>
     <p>
       The data is on the site's own server and in its backups. It is passed on only if the law requires it. If
@@ -232,8 +251,9 @@ const privacyEn = (facts: LegalFacts): Html => {
     <h2>How long it is kept</h2>
     <p>
       Account data is kept for as long as the account exists. When an administrator deletes the account, the
-      name, email address, passkeys, Google link, tokens and ratings are removed. The recipes and pictures
-      stay in the collection, with no connection to you. Backups hold the data until they are replaced.
+      name, email address, passkeys, Google link, Grotti connection, tokens and ratings are removed. The
+      recipes and pictures stay in the collection, with no connection to you. Backups hold the data until they
+      are replaced.
     </p>
     <h2>Your rights</h2>
     <p>

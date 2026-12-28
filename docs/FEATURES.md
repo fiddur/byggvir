@@ -12,6 +12,7 @@ public pages on [byggvir.hokasgard.se](https://byggvir.hokasgard.se/).
 - [Import and sources](#import-and-sources)
 - [Sharing and visibility](#sharing-and-visibility)
 - [People and sign-in](#people-and-sign-in)
+- [Grotti](#grotti)
 - [For other apps](#for-other-apps)
 - [Running a site](#running-a-site)
 - [Not built yet](#not-built-yet)
@@ -150,6 +151,16 @@ and says so below its title.
 - An administrator turns on Google sign-in under Settings, which shows the redirect address to register and
   takes the client ID and secret. The secret cannot be read back, and API tokens and MCP cannot reach these
   settings.
+
+## Grotti
+
+[Grotti](https://github.com/fiddur/grotti) is a separate app for shopping lists and the pantry. Everyone who
+can sign in connects their own account there, under Settings.
+
+- You write the address of your Grotti, sign in there and approve Byggvir. It asks only to add to lists and
+  to see what is at home, and in Grotti you choose which lists and households that covers.
+- An administrator can fill in an address to suggest.
+- Disconnecting deletes the keys here and withdraws them in Grotti. So does deleting the account.
 
 ## For other apps
 

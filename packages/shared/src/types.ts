@@ -183,6 +183,20 @@ export interface GoogleSettings {
   redirect_uri: string
 }
 
+export interface GrottiConnection {
+  address: string
+  name: string
+  state: 'connected' | 'sign_in_again'
+  can_add: boolean
+  can_compare: boolean
+  connected_at: string
+}
+
+export interface GrottiSettings {
+  connection: GrottiConnection | null
+  suggested_address: string | null
+}
+
 export interface PasskeyInfo {
   id: string
   name: string

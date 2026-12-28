@@ -10,6 +10,7 @@ import { MarkdownField } from '../markdown-field.tsx'
 import { addPasskey } from '../passkey.ts'
 import { errorText } from '../strings.ts'
 import { GooglePanel } from './google.tsx'
+import { GrottiPanel } from './grotti.tsx'
 import { LanguageFields } from './language-fields.tsx'
 import { DeviceLinkPanel } from './link.tsx'
 import { NutritionPanel } from './nutrition.tsx'
@@ -21,6 +22,7 @@ export const Settings = ({ me, say, lang, reload }: Shared) => {
   const [tokenName, setTokenName] = useState('')
   const [token, setToken] = useState<string>()
   const [saved, setSaved] = useState(false)
+  const [saves, setSaves] = useState(0)
   const [failure, setFailure] = useState<unknown>()
   const admin = me.account?.role === 'admin'
 
@@ -56,6 +58,7 @@ export const Settings = ({ me, say, lang, reload }: Shared) => {
               await api.patch('/api/settings', site)
               await reload()
               setSaved(true)
+              setSaves((count) => count + 1)
             })()
           }}
         >
@@ -111,6 +114,22 @@ export const Settings = ({ me, say, lang, reload }: Shared) => {
                 onInput={(event) => {
                   setSaved(false)
                   setSite({ ...site, comments_site: event.currentTarget.value })
+                }}
+              />
+            </label>
+          </div>
+          <div class="stack">
+            Grotti
+            <p class="help">{say('grotti_site_help')}</p>
+            <label>
+              {say('grotti_site_address')}
+              <input
+                type="url"
+                placeholder="https://grotti.example.org"
+                value={site.grotti_url}
+                onInput={(event) => {
+                  setSaved(false)
+                  setSite({ ...site, grotti_url: event.currentTarget.value })
                 }}
               />
             </label>
@@ -269,6 +288,7 @@ export const Settings = ({ me, say, lang, reload }: Shared) => {
         </div>
       </div>
       <DeviceLinkPanel say={say} />
+      <GrottiPanel say={say} saves={saves} />
       <div class="panel stack">
         <strong>{say('apps')}</strong>
         <p class="help">

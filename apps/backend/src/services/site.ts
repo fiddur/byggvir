@@ -16,6 +16,7 @@ const defaults: SiteSettings = {
   default_lang: 'sv',
   comments_url: '',
   comments_site: '',
+  grotti_url: '',
   contact_name: '',
   contact_email: '',
 }
@@ -43,6 +44,7 @@ export const getSettings = (db: Database): SiteSettings => {
     default_lang: used.includes(default_lang) ? default_lang : (used[0] ?? defaults.default_lang),
     comments_url: rows.get('comments_url') ?? defaults.comments_url,
     comments_site: rows.get('comments_site') ?? defaults.comments_site,
+    grotti_url: rows.get('grotti_url') ?? defaults.grotti_url,
     contact_name: rows.get('contact_name') ?? defaults.contact_name,
     contact_email: rows.get('contact_email') ?? defaults.contact_email,
   }
@@ -74,7 +76,7 @@ export const setSettings = (db: Database, values: Partial<SiteSettings>): SiteSe
   for (const [key, value] of Object.entries(values)) {
     if (value === undefined) continue
     const text = Array.isArray(value) ? value.join(',') : value
-    const stored = key === 'comments_url' ? text.replace(/\/+$/, '') : text
+    const stored = key === 'comments_url' || key === 'grotti_url' ? text.replace(/\/+$/, '') : text
     db.insert(setting)
       .values({ key, value: stored })
       .onConflictDoUpdate({ target: setting.key, set: { value: stored } })

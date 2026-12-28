@@ -58,5 +58,7 @@ the page text, so the assistant can tidy up with `update_recipe`.
 `create_image_upload` gives a link where you upload a picture from your phone or computer. It works once
 and lasts for an hour.
 
-Google sign-in settings and the link that signs you in on another device are not reachable over MCP or with
-API tokens.
+Google sign-in settings, the link that signs you in on another device and the connection to a person's own
+Grotti (`/api/grotti`) are not reachable over MCP or with API tokens. The Grotti connection gives access to
+another service on the person's behalf, so only the signed-in person can use it. An assistant that should
+write on the shopping list connects to Grotti's own MCP server.

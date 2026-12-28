@@ -4,6 +4,8 @@ import { readConfig } from './config.ts'
 import { createDb } from './db/client.ts'
 import { runMigrations } from './db/migrate.ts'
 import { accountCount } from './services/accounts.ts'
+import { askOutside } from './services/outgoing.ts'
+import { createRenewals } from './services/renewals.ts'
 
 const config = readConfig(process.env)
 const handle = createDb({ url: `${config.data_dir}/byggvir.sqlite` })
@@ -17,6 +19,8 @@ const app = buildApp(
     now,
     sessions: createSessions({ secret: config.session_secret, now, ttlSeconds: config.session_ttl_seconds }),
     fetch,
+    ask_outside: askOutside,
+    renewals: createRenewals(),
   },
   { logger: true },
 )
