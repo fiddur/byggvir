@@ -320,6 +320,31 @@ export const grottiConnectSchema = z.object({
     .optional(),
 })
 
+const grottiId = z.string().regex(/^[\w-]{1,60}$/)
+
+export const grottiCompareSchema = z.object({
+  recipe_id: id,
+  servings: z.number().positive().max(100_000),
+  household_id: grottiId.nullable(),
+})
+
+export const grottiAddSchema = z.object({
+  recipe_id: id,
+  list_id: grottiId,
+  change_id: z.string().regex(/^[\w-]{16,60}$/),
+  items: z
+    .array(
+      z.object({
+        ingredient_id: id,
+        amount: z.number().min(0).max(1_000_000).nullable(),
+        unit: z.string().trim().min(1).max(40).nullable(),
+        thing_id: grottiId.nullable(),
+      }),
+    )
+    .min(1)
+    .max(300),
+})
+
 export const tokenInputSchema = z.object({ name: z.string().trim().min(1).max(100) })
 
 export const imageUploadInputSchema = z.object({

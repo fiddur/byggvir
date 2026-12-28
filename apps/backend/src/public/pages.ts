@@ -23,6 +23,7 @@ import {
   measureModes,
   measureText,
   overviewOf,
+  shoppingName,
   showMeasures,
   splitTimes,
   summaryParts,
@@ -524,6 +525,16 @@ const measuresControl = ({ lang, measures, signed_in }: PageContext, recipe: Rec
   </div>`
 }
 
+const shoppingButton = ({ lang, signed_in }: PageContext, recipe: Recipe): Html | '' =>
+  signed_in && recipe.ingredients.some((row) => shoppingName(row) !== undefined)
+    ? html`<div class="to-shopping">
+        <button type="button" class="shopping-open" data-recipe="${recipe.id}" data-slug="${recipe.slug}">
+          ${t(lang, 'shopping_title')}
+        </button>
+        <span class="shopping-news" role="status"></span>
+      </div>`
+    : ''
+
 const servingsControl = (lang: Lang, recipe: Recipe): Html => {
   const base = recipe.servings ?? 1
   const label =
@@ -777,6 +788,7 @@ export const recipePage = (
         <section class="ingredients">
           <h2>${t(lang, 'ingredients')}</h2>
           ${overview === undefined ? html`${servingsControl(lang, recipe)} ${measuresControl(context, recipe)}` : ''}
+          ${shoppingButton(context, recipe)}
           <ul>
             ${recipe.ingredients.map((row) => ingredientRow(context, row, sub_recipes))}
           </ul>

@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { grottiConnectSchema } from '@byggvir/shared/schemas'
+import { grottiAddSchema, grottiCompareSchema, grottiConnectSchema } from '@byggvir/shared/schemas'
 import { z } from 'zod'
 
 import type { Deps } from '../deps.ts'
@@ -9,6 +9,8 @@ import type { GrottiProblem } from '../services/grotti-client.ts'
 import { bodyOf, fail, viewerOf } from '../http.ts'
 import { problemOf } from '../services/grotti-client.ts'
 import { disconnectGrotti, finishConnecting, getGrotti, startConnecting } from '../services/grotti.ts'
+import { getRecipe } from '../services/recipes.ts'
+import { addToList, compareRecipe, shoppingLists } from '../services/shopping.ts'
 
 const statuses: Record<GrottiProblem, number> = {
   grotti_address: 400,
@@ -16,6 +18,9 @@ const statuses: Record<GrottiProblem, number> = {
   grotti_needs_https: 400,
   grotti_not_connected: 409,
   grotti_sign_in_again: 409,
+  grotti_not_allowed: 409,
+  grotti_list_gone: 409,
+  grotti_recipe_changed: 409,
   grotti_not_found: 502,
   grotti_no_answer: 502,
 }
@@ -91,5 +96,38 @@ export const registerGrottiRoutes = (app: FastifyInstance, deps: Deps): void => 
     disconnectGrotti(deps, account_id)
 
     return { ok: true }
+  })
+
+  app.get('/api/grotti/lists', (request, reply) => {
+    const account_id = person(request, reply)
+    if (account_id === undefined) return reply
+
+    return answering(request, reply, async () => ({ lists: await shoppingLists(deps, account_id) }))
+  })
+
+  app.post('/api/grotti/compare', (request, reply) => {
+    const account_id = person(request, reply)
+    if (account_id === undefined) return reply
+
+    const body = bodyOf(grottiCompareSchema, request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    const recipe = getRecipe(db, { id: body.recipe_id, editor: true })
+    if (recipe === undefined) return fail(reply, 404, 'not_found')
+
+    return answering(request, reply, () => compareRecipe(deps, account_id, recipe, body))
+  })
+
+  app.post('/api/grotti/add', (request, reply) => {
+    const account_id = person(request, reply)
+    if (account_id === undefined) return reply
+
+    const body = bodyOf(grottiAddSchema, request)
+    if (body === undefined) return fail(reply, 400, 'invalid')
+
+    const recipe = getRecipe(db, { id: body.recipe_id, editor: true })
+    if (recipe === undefined) return fail(reply, 404, 'not_found')
+
+    return answering(request, reply, () => addToList(deps, account_id, recipe, body))
   })
 }

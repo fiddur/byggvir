@@ -157,6 +157,19 @@ and says so below its title.
 [Grotti](https://github.com/fiddur/grotti) is a separate app for shopping lists and the pantry. Everyone who
 can sign in connects their own account there, under Settings.
 
+**Add to shopping list.** A button by the ingredients compares them with what is at home, for the chosen
+number of servings, and puts what is missing on a list you choose.
+
+- What is missing or short is ticked from the start, with the amount that has to be bought. What is at home
+  can be ticked too.
+- Without a household, or without the right to see what is at home, everything is ticked with its whole
+  amount, and a line says why nothing is compared.
+- Each thing on the list carries the name of the recipe and a link to it. For a private recipe or a draft,
+  others on the list see the name but not the address.
+- An ingredient that is a recipe of its own is added by name, not with what it is made of.
+
+**Connecting.**
+
 - You write the address of your Grotti, sign in there and approve Byggvir. It asks only to add to lists and
   to see what is at home, and in Grotti you choose which lists and households that covers.
 - An administrator can fill in an address to suggest.
@@ -183,4 +196,4 @@ Setting up and looking after an installation is described in [INSTALL.md](INSTAL
 
 ## Not built yet
 
-Shopping list and meal plan. They are planned as separate tools that read the structured data.
+Meal plan. It is planned as a separate tool that reads the structured data.

@@ -1,4 +1,7 @@
+import type { AtHomeState, Quantity } from '@byggvir/shared'
+
 import { createHash, randomUUID } from 'node:crypto'
+import { z } from 'zod'
 
 import type { AskOutside, OutsideAnswer } from '../services/outgoing.ts'
 
@@ -15,9 +18,90 @@ interface MadeList {
   household_id: string | null
 }
 
+interface AtHome {
+  thing_id: string
+  amount: number | null
+  unit: string | null
+  place?: string
+  is_always?: boolean
+}
+
+interface OnList {
+  name: string
+  amount: number | null
+  unit: string | null
+  thing_id: string | null
+  recipe_name: string
+  recipe_url: string
+  recipe_private: boolean
+}
+
+const compareSchema = z.strictObject({
+  ingredients: z
+    .array(
+      z.strictObject({
+        name: z.string().trim().min(1).max(200),
+        amount: z.number().min(0).max(1_000_000).optional(),
+        amount_max: z.number().min(0).max(1_000_000).optional(),
+        unit: z.string().trim().min(1).max(40).optional(),
+        note: z.string().max(2000).optional(),
+        grams_per_dl: z.number().positive().max(3000).optional(),
+      }),
+    )
+    .min(1)
+    .max(300),
+})
+
+const itemsSchema = z.strictObject({
+  items: z
+    .array(
+      z.strictObject({
+        name: z.string().trim().min(1).max(200),
+        amount: z.number().min(0).max(1_000_000).optional(),
+        unit: z.string().trim().min(1).max(40).optional(),
+        thing_id: z.string().min(1).max(60).optional(),
+        recipe_name: z.string().min(1).max(200),
+        recipe_url: z.url(),
+        recipe_private: z.boolean(),
+      }),
+    )
+    .min(1)
+    .max(200),
+  change: z.strictObject({ id: z.string().regex(/^[\w-]{16,60}$/), made_at: z.iso.datetime() }),
+})
+
+const isJson = (text: string): boolean => {
+  try {
+    JSON.parse(text)
+
+    return true
+  } catch {
+    return false
+  }
+}
+
 const json = (body: unknown, status = 200): OutsideAnswer => ({ status, body: JSON.stringify(body) })
 
 const refused = (status: number, error: string): OutsideAnswer => json({ error }, status)
+
+const homeOf = (home: AtHome | undefined): Quantity[] =>
+  home === undefined || home.amount === null ? [] : [{ amount: home.amount, unit: home.unit }]
+
+const outcomeOf = (
+  home: AtHome | undefined,
+  needed: Quantity | null,
+): { state: AtHomeState; to_buy: Quantity | null } => {
+  if (home === undefined) return { state: 'missing', to_buy: needed }
+  if (home.is_always === true) return { state: 'always', to_buy: null }
+  if (needed === null || home.amount === null || home.unit !== needed.unit) {
+    return { state: 'some', to_buy: null }
+  }
+  const amount = needed.amount - home.amount
+
+  return amount > 0
+    ? { state: 'short', to_buy: { amount, unit: needed.unit } }
+    : { state: 'enough', to_buy: null }
+}
 
 export const makeGrotti = (address = 'https://grotti.example.org', now = () => new Date()) => {
   const held = {
@@ -34,6 +118,74 @@ export const makeGrotti = (address = 'https://grotti.example.org', now = () => n
   const households = [{ id: 'ekbacken', name: 'Ekbacken' }]
   const lists: MadeList[] = [{ id: 'vecka', name: 'Veckohandling', household_id: 'ekbacken' }]
   const seen: { method: string; path: string; body: string; is_trusted: boolean; token: string }[] = []
+
+  const pantry = new Map<string, AtHome>()
+  const on_lists = new Map<string, OnList[]>()
+  const done = new Map<string, OutsideAnswer>()
+
+  const compare = (body: string): OutsideAnswer => {
+    const asked = isJson(body) ? compareSchema.safeParse(JSON.parse(body)).data : undefined
+    if (asked === undefined) return refused(400, 'invalid')
+
+    return json({
+      household_id: 'ekbacken',
+      ingredients: asked.ingredients.map(({ name, amount, amount_max = amount, unit = null }, index) => {
+        const home = pantry.get(name)
+        const needed = amount_max === undefined ? null : { amount: amount_max, unit }
+
+        return {
+          id: String(index + 1),
+          name,
+          thing_id: home?.thing_id ?? null,
+          needed,
+          at_home: homeOf(home),
+          places: home?.place === undefined ? [] : [home.place],
+          ...outcomeOf(home, needed),
+        }
+      }),
+    })
+  }
+
+  const put = (list_id: string, body: string): OutsideAnswer => {
+    const asked = isJson(body) ? itemsSchema.safeParse(JSON.parse(body)).data : undefined
+    if (asked === undefined) return refused(400, 'invalid')
+    const before = done.get(asked.change.id)
+    if (before !== undefined) return before
+
+    const added = asked.items.map(({ amount, unit, thing_id, ...item }) => ({
+      ...item,
+      amount: amount ?? null,
+      unit: unit ?? null,
+      thing_id: thing_id ?? null,
+    }))
+    on_lists.set(list_id, [...(on_lists.get(list_id) ?? []), ...added])
+    const answer = json({ changes: added.map(() => ({ kind: 'item', id: newId() })), seen: 7 }, 201)
+    done.set(asked.change.id, answer)
+
+    return answer
+  }
+
+  const inHouseholds = (body: string, id: string, action: string): OutsideAnswer => {
+    if (!held.rights.includes('pantry:read')) return refused(403, 'not_allowed')
+    if (action === '') return json({ households })
+
+    return households.some((one) => one.id === id) ? compare(body) : refused(404, 'not_found')
+  }
+
+  const inLists = (body: string, id: string, action: string): OutsideAnswer => {
+    if (action === '') return json({ lists })
+    if (!held.rights.includes('lists:add')) return refused(403, 'not_allowed')
+
+    return lists.some((one) => one.id === id) ? put(id, body) : refused(404, 'not_found')
+  }
+
+  const withLists = (path: string, body: string): OutsideAnswer => {
+    const [, kind, id = '', action = ''] =
+      /^\/api\/(lists|households)(?:\/([^/]+)\/(items|compare))?$/.exec(path) ?? []
+    if (kind === undefined) return refused(404, 'not_found')
+
+    return kind === 'lists' ? inLists(body, id, action) : inHouseholds(body, id, action)
+  }
 
   const giveTokens = (): OutsideAnswer => {
     const access_token = `grotti_access_${mintToken().token}`
@@ -97,7 +249,7 @@ export const makeGrotti = (address = 'https://grotti.example.org', now = () => n
     if ((access.get(token) ?? 0) <= now().getTime()) return refused(401, 'not_signed_in')
     if (path === '/api/me') return json({ id: 'elin', name: 'Elin Ek', rights: held.rights })
 
-    return refused(404, 'not_found')
+    return withLists(path, body)
   }
 
   const ask_outside: AskOutside = async (
@@ -131,7 +283,20 @@ export const makeGrotti = (address = 'https://grotti.example.org', now = () => n
     refresh.clear()
   }
 
-  return { address, held, access, refresh, households, lists, seen, ask_outside, approve, forget }
+  return {
+    address,
+    held,
+    access,
+    refresh,
+    households,
+    lists,
+    pantry,
+    on_lists,
+    seen,
+    ask_outside,
+    approve,
+    forget,
+  }
 }
 
 export type MadeGrotti = ReturnType<typeof makeGrotti>
