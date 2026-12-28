@@ -194,6 +194,17 @@ export const finishConnecting = async (
   }
 }
 
+export const refreshGrotti = async (deps: GrottiUser, account_id: string): Promise<GrottiConnection> => {
+  const me = readMe(await askGrotti(deps, account_id, '/api/me'))
+  const { id } = connectedRow(deps.db, account_id)
+  deps.db.update(grottiConnection).set(heldMe(me)).where(eq(grottiConnection.id, id)).run()
+
+  return connectionOf(connectedRow(deps.db, account_id))
+}
+
+export const heldConnection = (db: Database, account_id: string): GrottiConnection =>
+  connectionOf(connectedRow(db, account_id))
+
 export const disconnectGrotti = (deps: GrottiAsker, account_id: string): void => {
   const row = rowOf(deps.db, account_id)
   if (row === undefined) return

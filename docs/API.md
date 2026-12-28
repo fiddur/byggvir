@@ -59,6 +59,7 @@ the page text, so the assistant can tidy up with `update_recipe`.
 and lasts for an hour.
 
 Google sign-in settings, the link that signs you in on another device and the connection to a person's own
-Grotti (`/api/grotti`) are not reachable over MCP or with API tokens. The Grotti connection gives access to
-another service on the person's behalf, so only the signed-in person can use it. An assistant that should
-write on the shopping list connects to Grotti's own MCP server.
+Grotti (everything under `/api/grotti`, also comparing a recipe with what is at home and adding to a shopping
+list) are not reachable over MCP or with API tokens. Someone who lets an assistant change recipes here has
+not let it change their shopping list. An assistant that should do that connects to Grotti's own MCP server,
+which has `compare_ingredients` and `add_recipe_to_list`.

@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 53,
+    date: '2026-12-28',
+    title: {
+      sv: 'Lägg ingredienserna på inköpslistan',
+      en: 'Put the ingredients on the shopping list',
+    },
+    text: {
+      sv: 'Vid ingredienserna finns nu knappen ”Lägg på inköpslista”. Den jämför receptet med vad som finns hemma i din Grotti, för så många portioner som du har valt, och lägger det som fattas på listan du väljer. Du ser varje ingrediens först och kan ändra vad som ska med. Första gången får du ansluta din Grotti.',
+      en: 'By the ingredients there is now a button, “Add to shopping list”. It compares the recipe with what is at home in your Grotti, for the servings you have chosen, and puts what is missing on the list you pick. You see every ingredient first and can change what goes along. The first time, you connect your Grotti.',
+    },
+  },
+  {
     id: 52,
     date: '2026-12-28',
     title: {

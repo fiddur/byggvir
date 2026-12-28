@@ -18,6 +18,9 @@ const problemSchema = z.enum([
   'grotti_no_answer',
   'grotti_not_connected',
   'grotti_sign_in_again',
+  'grotti_not_allowed',
+  'grotti_list_gone',
+  'grotti_recipe_changed',
 ])
 
 export type GrottiProblem = z.output<typeof problemSchema>

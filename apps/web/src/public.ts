@@ -13,6 +13,7 @@ import {
 } from '@byggvir/shared'
 
 import { runFilters } from './filters.ts'
+import { runShopping } from './shopping.ts'
 import { runTimers } from './timers.ts'
 
 const YEAR = 60 * 60 * 24 * 365
@@ -52,6 +53,7 @@ const ingredients = (control: HTMLElement): void => {
   let measures = heldMeasures()
 
   const show = (): void => {
+    control.dataset.current = String(current)
     if (amount !== null && amount !== document.activeElement) amount.value = formatServings(current, lang)
 
     const shown = rows.map(({ item, row }) => {
@@ -130,6 +132,9 @@ const ingredients = (control: HTMLElement): void => {
 for (const control of document.querySelectorAll<HTMLElement>('.servings')) ingredients(control)
 
 runTimers(document.documentElement.lang === 'en' ? 'en' : 'sv')
+
+const shopping = document.querySelector<HTMLButtonElement>('button.shopping-open')
+if (shopping !== null) runShopping(shopping, document.documentElement.lang === 'en' ? 'en' : 'sv')
 
 const filters = document.querySelector<HTMLFormElement>('.filters')
 if (filters !== null) runFilters(filters)

@@ -136,8 +136,8 @@ const privacySv = (facts: LegalFacts): Html => {
       sparar sajten serverns adress, ditt namn i Grotti, vad du har godkänt och de nycklar som ger tillgång.
       Nycklarna visas aldrig för någon. Grotti får veta sajtens namn och adress och när anslutningen används.
       När du lägger ingredienser på en inköpslista skickas receptets namn, dess adress och ingredienserna till
-      din Grotti, och de sparas där. När du kopplar från under Inställningar raderas allt detta här, och
-      sajten ber Grotti att sluta godta nycklarna.
+      din Grotti, och de sparas där. Vilken lista du valde senast sparas i webbläsaren. När du kopplar från
+      under Inställningar raderas allt detta här, och sajten ber Grotti att sluta godta nycklarna.
     </p>
     <h2>Vem som får uppgifterna</h2>
     <p>
@@ -239,8 +239,9 @@ const privacyEn = (facts: LegalFacts): Html => {
       account there, the site stores the address of the server, your name in Grotti, what you approved and the
       keys that give access. The keys are never shown to anyone. Grotti learns the name and address of this
       site and when the connection is used. When you put ingredients on a shopping list, the name of the
-      recipe, its address and the ingredients are sent to your Grotti and stored there. When you disconnect
-      under Settings all of this is deleted here, and the site asks Grotti to stop accepting the keys.
+      recipe, its address and the ingredients are sent to your Grotti and stored there. The list you chose
+      last is kept in the browser. When you disconnect under Settings all of this is deleted here, and the
+      site asks Grotti to stop accepting the keys.
     </p>
     <h2>Who receives the data</h2>
     <p>

@@ -23,14 +23,18 @@ export const startGrotti = (port) => {
     }
     const parts = []
     for await (const part of request) parts.push(part)
-    const answer = await made.ask_outside(url, {
-      method: request.method,
-      headers: request.headers,
-      body: Buffer.concat(parts).toString('utf8'),
-    })
-    response.statusCode = answer.status
-    response.setHeader('content-type', 'application/json')
-    response.end(answer.body)
+    try {
+      const answer = await made.ask_outside(url, {
+        method: request.method,
+        headers: request.headers,
+        body: Buffer.concat(parts).toString('utf8'),
+      })
+      response.statusCode = answer.status
+      response.setHeader('content-type', 'application/json')
+      response.end(answer.body)
+    } catch {
+      request.socket.destroy()
+    }
   }).listen(port, '127.0.0.1')
 
   return { ...made, close: () => server.close() }

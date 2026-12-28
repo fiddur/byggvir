@@ -14,6 +14,8 @@ import {
   timerStep,
 } from '@byggvir/shared'
 
+import { element } from './element.ts'
+
 const HELD = 'byggvir_timers'
 const RING_EVERY = 2000
 const ASK_AGAIN = 10_000
@@ -121,18 +123,6 @@ const onEveryHalfSecond = (run: () => void): (() => void) => {
 
     return () => clearInterval(interval)
   }
-}
-
-const element = <Name extends keyof HTMLElementTagNameMap>(
-  name: Name,
-  className: string,
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[Name] => {
-  const made = document.createElement(name)
-  made.className = className
-  made.append(...children)
-
-  return made
 }
 
 interface Row {

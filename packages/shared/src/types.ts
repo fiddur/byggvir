@@ -197,6 +197,38 @@ export interface GrottiSettings {
   suggested_address: string | null
 }
 
+export interface Quantity {
+  amount: number
+  unit: string | null
+}
+
+export interface ShoppingList {
+  id: string
+  name: string
+  household_id: string | null
+  household_name: string | null
+}
+
+export type AtHomeState = 'missing' | 'short' | 'some' | 'enough' | 'always'
+
+export interface ShoppingRow {
+  ingredient_id: string
+  name: string
+  state: AtHomeState | null
+  at_home: Quantity[]
+  places: string[]
+  to_add: Quantity | null
+  thing_id: string | null
+}
+
+export type NotCompared = 'no_household' | 'no_right' | 'household_not_chosen'
+
+export interface ShoppingComparison {
+  compared: boolean
+  why: NotCompared | null
+  rows: ShoppingRow[]
+}
+
 export interface PasskeyInfo {
   id: string
   name: string

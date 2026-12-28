@@ -1011,6 +1011,79 @@ try {
   await waitFor(() => grotti.refresh.size === 0)
   expect(true, 'and disconnecting also withdraws the keys in Grotti')
 
+  await page.evaluate(
+    async (ingredients) => {
+      await fetch('/api/recipes', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ title: 'Mandelscones', servings: 4, is_public: true, ingredients }),
+      })
+    },
+    ['# Deg', '3½ dl mandelmjöl', '2 ägg', '2 msk smör', '1 dl mjölk', 'salt'].map((text) => ({ text })),
+  )
+  grotti.lists.push({ id: 'presenter', name: 'Presenter', household_id: null })
+  grotti.pantry.set('mandelmjöl', { thing_id: 't1', amount: 2.5, unit: 'dl', place: 'Skafferiet' })
+  grotti.pantry.set('ägg', { thing_id: 't2', amount: 8, unit: null, place: 'Kylen' })
+  grotti.pantry.set('smör', { thing_id: 't3', amount: 250, unit: 'g' })
+  grotti.pantry.set('salt', { thing_id: 't4', amount: null, unit: null, is_always: true })
+  const asVisitor = await fetch(`${base}/r/mandelscones`).then((answer) => answer.text())
+  expect(!asVisitor.includes('shopping-open'), 'visitors see no shopping list button')
+
+  await page.goto(`${base}/r/mandelscones`)
+  await page.getByRole('button', { name: 'Lägg på inköpslista' }).click()
+  await grottiPanel.getByRole('link', { name: 'Till receptet' }).waitFor()
+  await grottiPanel.getByRole('button', { name: 'Anslut' }).click()
+  await page.getByRole('link', { name: 'Tillåt' }).click()
+  const shopping = page.getByRole('dialog', { name: 'Lägg på inköpslista' })
+  await shopping.getByText('1 dl fattas, 2½ dl hemma (Skafferiet)').waitFor()
+  expect(
+    page.url() === `${base}/r/mandelscones`,
+    'the shopping list button leads by way of Settings back to the recipe, and compares',
+  )
+  const ticked = () => shopping.getByRole('checkbox', { checked: true }).count()
+  expect((await ticked()) === 2, 'what is missing or short at home is ticked')
+  await shopping.getByRole('button', { name: 'Lägg 2 saker på listan' }).waitFor()
+  await page.screenshot({ path: path.join(shots, 'shopping.png') })
+  await shopping.getByLabel('Lista').selectOption({ label: 'Presenter' })
+  await shopping.getByText('hör inte till något hushåll').waitFor()
+  await shopping.getByRole('button', { name: 'Lägg 5 saker på listan' }).waitFor()
+  expect(true, 'a list outside a household takes everything')
+  await page.keyboard.press('Escape')
+  await shopping.waitFor({ state: 'detached' })
+
+  await page.locator('.servings input').fill('2,5')
+  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'Lägg på inköpslista' }).click()
+  await shopping.getByRole('button', { name: 'Lägg 1 sak på listan' }).waitFor()
+  expect(true, 'the typed number of servings decides what is short')
+  await shopping.getByRole('checkbox', { name: /ägg/ }).check()
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.screenshot({ path: path.join(shots, 'shopping-phone.png') })
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.setViewportSize({ width: 1100, height: 900 })
+  grotti.held.loses_answer = true
+  await shopping.getByRole('button', { name: 'Lägg 2 saker på listan' }).click()
+  await shopping.getByText('Det gick inte att få svar från Grotti').waitFor()
+  expect((await ticked()) === 2, 'a lost answer keeps what was ticked and never says that it is done')
+  await page.screenshot({ path: path.join(shots, 'shopping-lost.png') })
+  grotti.held.loses_answer = false
+  await shopping.getByRole('button', { name: 'Lägg 2 saker på listan' }).click()
+  await shopping.getByText('Klart, 2 saker finns på Veckohandling.').waitFor()
+  const bought = grotti.on_lists.get('vecka') ?? []
+  expect(
+    bought.map((one) => `${one.name} ${one.amount}`).join() === 'ägg 1.25,mjölk 0.625' &&
+      bought.every(({ recipe_name }) => recipe_name === 'Mandelscones'),
+    'trying again puts everything on the list once, with the name of the recipe',
+  )
+  await page.screenshot({ path: path.join(shots, 'shopping-done.png') })
+  await page.keyboard.press('Escape')
+  grotti.forget()
+  await page.getByRole('button', { name: 'Lägg på inköpslista' }).click()
+  await grottiPanel.getByText('Grotti släpper inte längre in Byggvir').waitFor()
+  await grottiPanel.getByRole('button', { name: 'Anslut igen' }).waitFor()
+  expect(true, 'when Byggvir was removed in Grotti the button leads to connecting again')
+
   await page.getByRole('button', { name: 'Skapa länk och QR-kod' }).click()
   await page.getByRole('img', { name: 'QR-kod med inloggningslänken' }).waitFor()
   await page.screenshot({ path: path.join(shots, 'device-link.png'), fullPage: true })
