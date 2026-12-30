@@ -382,7 +382,7 @@ fun Tick(text: String, isOn: Boolean, onChange: (Boolean) -> Unit, modifier: Mod
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> Chooser(
-    label: String,
+    label: String?,
     value: T,
     choices: List<T>,
     nameOf: @Composable (T) -> String,
@@ -398,7 +398,7 @@ fun <T> Chooser(
             Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
             readOnly = true,
             singleLine = true,
-            label = { Text(label) },
+            label = label?.let { { Text(it) } },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(isOpen) },
         )
         ExposedDropdownMenu(isOpen, { isOpen = false }) {

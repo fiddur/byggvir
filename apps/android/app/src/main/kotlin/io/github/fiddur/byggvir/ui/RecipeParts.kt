@@ -145,13 +145,14 @@ private fun NumberBox(
     val focus = LocalFocusManager.current
     val written = rememberTextFieldState(resting)
     val hear by rememberUpdatedState(onWritten)
+    val shown by rememberUpdatedState(resting)
     var isWriting by remember { mutableStateOf(false) }
 
     LaunchedEffect(resting, isWriting) {
         if (!isWriting) written.setTextAndPlaceCursorAtEnd(resting)
     }
     LaunchedEffect(written) {
-        snapshotFlow { written.text.toString() }.drop(1).collect { if (isWriting) hear(it) }
+        snapshotFlow { written.text.toString() }.drop(1).collect { if (isWriting || it != shown) hear(it) }
     }
 
     BasicTextField(

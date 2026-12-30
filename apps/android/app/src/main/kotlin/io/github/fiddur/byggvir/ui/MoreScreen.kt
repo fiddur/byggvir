@@ -79,7 +79,7 @@ fun MoreScreen(phone: Phone, site: Site) {
     }
 
     Frame(say(PhoneText.MORE), onBack = null) { padding ->
-        Sheet(padding) {
+        Sheet(padding, Modifier.testTag("more_page")) {
             if (account == null) {
                 Panel {
                     Text(say(PhoneText.SIGN_IN_HELP), style = MaterialTheme.typography.bodyMedium)

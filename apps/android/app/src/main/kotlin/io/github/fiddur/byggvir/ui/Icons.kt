@@ -82,6 +82,7 @@ object Icons {
         circle(12f, 12f, 3f) +
             "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1",
     )
+    val eye by drawing("eye", "M2.5 12c5-8 14-8 19 0c-5 8-14 8-19 0z" + circle(12f, 12f, 3f))
     val news by drawing("news", "M4 10v4h3l8 4V6l-8 4zM18.5 9.5a3.5 3.5 0 0 1 0 5M8 14.5l1 5h2.5l-1-4")
     val leave by drawing("leave", "M14 4H5v16h9M10 12h10M16.5 8.5L20 12l-3.5 3.5")
     val enter by drawing("enter", "M10 4h9v16h-9M4 12h10M10.5 8.5L14 12l-3.5 3.5")

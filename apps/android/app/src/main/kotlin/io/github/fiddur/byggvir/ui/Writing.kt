@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
@@ -61,7 +62,7 @@ fun rememberWriting(value: String): MutableState<TextFieldValue> {
 private fun Tool(name: Wording, onClick: () -> Unit, face: @Composable () -> Unit) {
     val said = say(name)
 
-    IconButton(onClick, Modifier.size(44.dp).semantics { contentDescription = said }) { face() }
+    IconButton(onClick, Modifier.size(41.dp, 44.dp).semantics { contentDescription = said }) { face() }
 }
 
 @Composable
@@ -132,7 +133,9 @@ fun MarkdownField(
                     }
                 }
             }
-            FilterChip(isShown, { isShown = !isShown }, { Text(say(EditorText.MARKDOWN_PREVIEW)) })
+            IconToggleButton(isShown, { isShown = it }, Modifier.size(44.dp).testTag("preview")) {
+                Drawing(Icons.eye, label = say(EditorText.MARKDOWN_PREVIEW), tint = if (isShown) colors.accent else colors.ink)
+            }
         }
         if (isShown) {
             Surface(
@@ -156,7 +159,7 @@ fun MarkdownField(
                 },
                 modifier.fillMaxWidth().focusRequester(focus),
                 label = { Text(label) },
-                supportingText = { Text(say(if (storing.isBusy) EditorText.UPLOADING else EditorText.MARKDOWN_HELP)) },
+                supportingText = { Text(say(if (storing.isBusy) EditorText.UPLOADING else PhoneText.MARKDOWN_HELP)) },
                 minLines = minLines,
             )
         }

@@ -142,7 +142,7 @@ class EditingTest {
         find(tag("site_name"))
         shoot("site-settings")
         write("site_name", "Ekbackens kök")
-        reach(tag("save_site"), By.scrollable(true))
+        reach(tag("save_site"), tag("settings"))
         press("save_site")
         find(By.text("Saved"))
         assertEquals("Ekbackens kök", ask("/api/settings").getString("site_name"))
@@ -154,7 +154,7 @@ class EditingTest {
     @Test
     fun signsOut() = phone.does {
         press("tab_more")
-        reach(tag("sign_out"), By.scrollable(true))
+        reach(tag("sign_out"), tag("more_page"))
         press("sign_out")
         press("yes")
         find(tag("sign_in"))

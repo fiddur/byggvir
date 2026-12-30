@@ -294,16 +294,24 @@ fun SettingsScreen(route: SettingsRoute) {
         Column(Modifier.padding(top = padding.calculateTopPadding())) {
             if (isAdmin) {
                 PrimaryTabRow(if (isSite) 1 else 0, containerColor = colors.page) {
-                    Tab(!isSite, { isSite = false }, text = { Text(say(PhoneText.MY_SETTINGS)) })
+                    Tab(
+                        !isSite,
+                        { isSite = false },
+                        text = { Text(say(PhoneText.MY_SETTINGS)) },
+                        unselectedContentColor = colors.quiet,
+                    )
                     Tab(
                         isSite,
                         { isSite = true },
                         Modifier.testTag("site_settings"),
                         text = { Text(say(PhoneText.SITE_SETTINGS)) },
+                        unselectedContentColor = colors.quiet,
                     )
                 }
             }
-            Sheet(belowBar(padding)) { if (isAdmin && isSite) SiteSettingsParts() else AccountSettings(route.recipe) }
+            Sheet(belowBar(padding), Modifier.testTag("settings")) {
+                if (isAdmin && isSite) SiteSettingsParts() else AccountSettings(route.recipe)
+            }
         }
     }
 }

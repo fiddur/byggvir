@@ -282,11 +282,16 @@ private fun Welcome(settings: SiteSettings?, isEmpty: Boolean) {
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             settings?.logoUrl?.let { AsyncImage(site.whole(it), null, Modifier.size(84.dp)) }
-            Text(
-                if (isEmpty) settings?.siteName.orEmpty() else say(SiteText.WELCOME),
-                Modifier.weight(1f).semantics { heading() },
-                style = MaterialTheme.typography.headlineLarge,
-            )
+            Column(Modifier.weight(1f)) {
+                if (settings != null && settings.logoUrl == null && !isEmpty) {
+                    Text(settings.siteName, color = colors.accent, style = MaterialTheme.typography.titleMedium)
+                }
+                Text(
+                    if (isEmpty) settings?.siteName.orEmpty() else say(SiteText.WELCOME),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+            }
         }
         settings?.intro?.takeIf { it.isNotBlank() }?.let { Prose(it, going::follow) }
         if (isEmpty) Help(say(SiteText.EMPTY_SITE))

@@ -26,6 +26,7 @@ class ReadingTest {
         shoot("connect")
 
         write("address", site)
+        assertTrue(isGone(By.textStartsWith("Nothing answers")))
         press("connect")
         find(tag("front"))
         find(By.text("Ekbackens recept"))
@@ -83,6 +84,7 @@ class ReadingTest {
         BetweenServer().use { between ->
             open(between.address)
             write("search", "brownies")
+            find(By.text("1 recipe"))
             pressText("Mandelbrownies")
             find(tag("recipe"))
             device.pressBack()
@@ -92,6 +94,7 @@ class ReadingTest {
             shell("am force-stop $APP")
             start()
             write("search", "brownies")
+            find(By.text("1 recipe"))
             pressText("Mandelbrownies")
             find(tag("recipe"))
             find(By.textStartsWith("No contact with the server"))

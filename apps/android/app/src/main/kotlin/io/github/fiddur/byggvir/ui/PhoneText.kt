@@ -75,6 +75,10 @@ enum class PhoneText(override val sv: String, override val en: String) : Wording
     APP("Appen", "The app"),
     VERSION("Version", "Version"),
     COMMENTS_OPEN("Läs och skriv kommentarer", "Read and write comments"),
+    MARKDOWN_HELP(
+        "Texten formateras med Markdown. Beskriv bilder mellan hakparenteserna, för den som inte ser dem.",
+        "The text is formatted with Markdown. Describe pictures between the square brackets, for those who cannot see them.",
+    ),
     IMPORT_HELP(
         "Klistra in en länk till ett recept. Du kan också dela en sida till Byggvir från webbläsaren.",
         "Paste a link to a recipe. You can also share a page to Byggvir from the browser.",

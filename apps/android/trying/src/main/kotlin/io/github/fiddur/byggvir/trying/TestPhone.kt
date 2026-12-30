@@ -102,7 +102,18 @@ class TestPhone(
 
     fun has(what: BySelector, wait: Long = 0): Boolean = device.wait(Until.hasObject(what), wait) == true
 
-    fun press(what: BySelector) = repeatedly { find(what).click() }
+    fun press(what: BySelector) = repeatedly { still(what).click() }
+
+    private fun still(what: BySelector): UiObject2 {
+        repeat(10) {
+            val before = find(what).visibleBounds
+            Thread.sleep(150)
+            val found = find(what)
+            if (found.visibleBounds == before) return found
+        }
+
+        return find(what)
+    }
 
     fun press(name: String) = press(tag(name))
 

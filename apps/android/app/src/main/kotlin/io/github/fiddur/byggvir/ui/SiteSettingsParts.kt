@@ -90,8 +90,9 @@ private fun Languages(held: SiteSettings, onChange: (SiteSettings) -> Unit) {
         }
     }
     if (held.langs.size > 1) {
+        Help(say(EditorText.DEFAULT_LANG))
         Chooser(
-            say(EditorText.DEFAULT_LANG),
+            null,
             held.defaultLang,
             held.langs,
             { it.ownName },
