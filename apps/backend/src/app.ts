@@ -10,6 +10,7 @@ import type { Deps } from './deps.ts'
 
 import { fail, hasDeadAppToken, sameOrigin, viewerOf } from './http.ts'
 import { registerMcp } from './mcp.ts'
+import { registerAndroidRoutes } from './routes/android.ts'
 import { registerApiRoutes } from './routes/api.ts'
 import { registerAuthRoutes } from './routes/auth.ts'
 import { registerGrottiRoutes } from './routes/grotti.ts'
@@ -77,8 +78,9 @@ export const buildApp = (deps: Deps, { logger = false }: Pick<FastifyServerOptio
     done(null, payload)
   })
 
-  app.get('/api/health', () => ({ ok: true, build: process.env.BUILD_SHA ?? 'dev' }))
+  app.get('/api/health', () => ({ ok: true, build: deps.config.build }))
 
+  registerAndroidRoutes(app, deps)
   registerAuthRoutes(app, deps)
   registerOauthRoutes(app, deps)
   registerApiRoutes(app, deps)

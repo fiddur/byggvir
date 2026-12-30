@@ -253,6 +253,19 @@ export interface InviteInfo {
   use_count: number
 }
 
+export interface AndroidApp {
+  size: number
+  sha256: string
+}
+
+export interface VersionInfo {
+  name: 'byggvir'
+  version: string
+  build: string
+  oldest_app: string
+  android_app: AndroidApp | null
+}
+
 export interface DeviceLink {
   url: string
   expires_at: string

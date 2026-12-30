@@ -11,3 +11,9 @@ data/
 .idea
 .vscode
 *.swp
+.gradle/
+.kotlin/
+/apps/android/**/build/
+/apps/android/local.properties
+*.apk
+/shots/

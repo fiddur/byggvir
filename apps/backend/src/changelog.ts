@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 54,
+    date: '2026-12-30',
+    title: {
+      sv: 'Byggvir som Android-app',
+      en: 'Byggvir as an Android app',
+    },
+    text: {
+      sv: 'Nu finns en riktig app för Android med allt som sajten kan. Timrarna ringer även när telefonen är låst eller appen är stängd, och recept du har öppnat går att läsa utan nät. När sajten har appen att hämta finns den under Inställningar, och den säger själv till när det kommer en ny version.',
+      en: 'There is now a real app for Android with everything the site can do. Timers ring even when the phone is locked or the app is closed, and recipes you have opened can be read without a connection. When the site has the app to download you find it under Settings, and it tells you when there is a new version.',
+    },
+  },
+  {
     id: 53,
     date: '2026-12-28',
     title: {

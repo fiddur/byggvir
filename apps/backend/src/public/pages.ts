@@ -10,6 +10,7 @@ import type {
   Recipe,
   RecipeSummary,
   Step,
+  TextKey,
 } from '@byggvir/shared'
 import type { SiteSettings } from '@byggvir/shared/schemas'
 
@@ -50,6 +51,7 @@ export interface PageContext {
   source_url: string
   signed_in: boolean
   assets_version: string
+  has_app: boolean
 }
 
 interface Head {
@@ -67,6 +69,16 @@ const languageLinks = (used: readonly Lang[], kept: string): Html | false =>
   html`<span
     >${used.map((code, index) => html`${index > 0 && ' · '}<a href="?${kept}lang=${code}" rel="nofollow">${langNames[code]}</a>`)}</span
   >`
+
+const footLinks = ({ lang, has_app }: PageContext): Html => {
+  const links: [string, TextKey][] = [
+    ...(has_app ? [['/android', 'android_link'] satisfies [string, TextKey]] : []),
+    ['/privacy', 'privacy_link'],
+    ['/terms', 'terms_link'],
+  ]
+
+  return html`${links.map(([href, key], index) => html`${index > 0 && ' · '}<a href="${href}">${t(lang, key)}</a>`)}`
+}
 
 const layout = (context: PageContext, head: Head, body: Html): string => {
   const { lang, site, base } = context
@@ -127,8 +139,7 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
             >
             ${new Date().getFullYear()}
             <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0</a> ·
-            <a href="/privacy">${t(lang, 'privacy_link')}</a> ·
-            <a href="/terms">${t(lang, 'terms_link')}</a></span
+            ${footLinks(context)}</span
           >
         </footer>
         <script type="module" src="/assets/public.js?v=${context.assets_version}"></script>

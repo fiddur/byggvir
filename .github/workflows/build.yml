@@ -7,17 +7,35 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
+env:
+  BYGGVIR_VERSION: 0.1.${{ github.run_number }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      phone: ${{ steps.changed.outputs.phone }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: See if the change can matter to the Android app
+        id: changed
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth 1 origin "$BASE"
+          matters='^(apps/android|apps/backend/src|packages/shared/src|\.github/workflows)/|^(package\.json|pnpm-lock\.yaml)$'
+          quiet='\.test\.ts$|^apps/backend/src/changelog\.ts$'
+          files=$(git diff --name-only FETCH_HEAD HEAD)
+          if grep -E "$matters" <<< "$files" | grep -qvE "$quiet"; then echo "phone=true" >> "$GITHUB_OUTPUT"; fi
+        env:
+          BASE: ${{ github.base_ref }}
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -28,14 +46,130 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-  image:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.event_name != 'push' }}
+      - name: Test, look for mistakes and build the app
+        working-directory: apps/android
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew :core:test :app:lintDevelop :app:assembleRelease
+      - name: Try the commands that make a key and sign with it, with a key that is thrown away
+        run: apps/android/try-signing.sh apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: unsigned-app
+          path: apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+
+  phone:
+    name: ${{ matrix.called }}
     needs: check
+    if: needs.check.outputs.phone == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 26, target: default, looks: light restart update, called: phone-26 }
+          - { api: 36, target: google_apis, looks: light restart update, called: phone-36 }
+          - { api: 36, target: google_apis, looks: dark wide, called: phone-36-looks }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+      - name: Let the emulator use the machine's virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Try the app on a phone, with a real server
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: apps/android/try.sh ${{ matrix.looks }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.called }}
+          path: shots
+          if-no-files-found: ignore
+
+  sign:
+    needs: android
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: release
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-app
+      - name: Sign the app with the permanent key, if there is one
+        id: sign
+        run: |
+          if [ -z "$ANDROID_KEY" ]; then
+            echo "::warning::There is no key to sign the app with, so this image carries no app. See docs/ANDROID.md."
+            exit 0
+          fi
+          apps/android/sign.sh app-release-unsigned.apk byggvir.apk
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+        env:
+          ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_SIGNER: ${{ vars.ANDROID_SIGNER || secrets.ANDROID_SIGNER }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.sign.outputs.signed == 'true'
+        with:
+          name: signed-app
+          path: byggvir.apk
+          if-no-files-found: error
+
+  image:
+    needs: [check, android, sign]
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success' && needs.android.result == 'success'
+      && (needs.sign.result == 'success'
+      || (needs.sign.result == 'skipped' && !(github.event_name == 'push' && github.ref == 'refs/heads/main'))) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Put the signed app in the image
+        if: needs.sign.outputs.signed == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-app
+          path: apk
       - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
       - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         if: github.event_name != 'pull_request'
@@ -57,7 +191,9 @@ jobs:
           pull: true
           push: ${{ github.event_name != 'pull_request' }}
           platforms: linux/amd64
-          build-args: BUILD_SHA=${{ github.sha }}
+          build-args: |
+            BUILD_SHA=${{ github.sha }}
+            BYGGVIR_VERSION=${{ env.BYGGVIR_VERSION }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

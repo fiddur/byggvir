@@ -9,6 +9,7 @@ import { api } from '../api.ts'
 import { MarkdownField } from '../markdown-field.tsx'
 import { addPasskey } from '../passkey.ts'
 import { errorText } from '../strings.ts'
+import { AndroidPanel } from './android.tsx'
 import { GooglePanel } from './google.tsx'
 import { GrottiPanel } from './grotti.tsx'
 import { LanguageFields } from './language-fields.tsx'
@@ -288,6 +289,7 @@ export const Settings = ({ me, say, lang, reload }: Shared) => {
         </div>
       </div>
       <DeviceLinkPanel say={say} />
+      <AndroidPanel say={say} />
       <GrottiPanel say={say} saves={saves} />
       <div class="panel stack">
         <strong>{say('apps')}</strong>

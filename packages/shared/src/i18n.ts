@@ -130,6 +130,7 @@ const sv = {
   draft: 'Utkast',
   privacy: 'Integritetspolicy',
   terms: 'Användarvillkor',
+  android_link: 'Android-app',
   privacy_link: 'Integritet',
   terms_link: 'Villkor',
   last_updated: 'Senast ändrad',
@@ -276,6 +277,7 @@ const en: Record<TextKey, string> = {
   draft: 'Draft',
   privacy: 'Privacy policy',
   terms: 'Terms of service',
+  android_link: 'Android app',
   privacy_link: 'Privacy',
   terms_link: 'Terms',
   last_updated: 'Last updated',
@@ -289,9 +291,9 @@ const en: Record<TextKey, string> = {
   offline: 'You are offline. Recipes you have opened before can still be read.',
 }
 
-const texts: Record<Lang, Record<TextKey, string>> = { sv, en }
+export const siteTexts: Record<Lang, Record<TextKey, string>> = { sv, en }
 
-export const t = (lang: Lang, key: TextKey): string => texts[lang][key]
+export const t = (lang: Lang, key: TextKey): string => siteTexts[lang][key]
 
 export const langs: readonly Lang[] = ['sv', 'en']
 

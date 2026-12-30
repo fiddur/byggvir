@@ -30,6 +30,7 @@ export const testDeps = (overrides: Partial<Deps> = {}): Deps => {
     fetch: () => Promise.reject(new Error('no network in tests')),
     ask_outside: () => Promise.reject(new Error('no network in tests')),
     renewals: createRenewals(),
+    android_app: null,
     ...overrides,
   }
 }

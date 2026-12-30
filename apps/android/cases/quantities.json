@@ -1,0 +1,6 @@
+[
+{"quantity":{"amount":2,"unit":"msk"},"shown":["2 msk","2 tbsp"]},
+{"quantity":{"amount":0.5,"unit":"påsar"},"shown":["½ påsar","½ påsar"]},
+{"quantity":{"amount":3,"unit":null},"shown":["3","3"]},
+{"quantity":{"amount":2,"unit":"tablespoons"},"shown":["2 tbsp","2 tbsp"]}
+]
