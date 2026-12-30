@@ -124,7 +124,7 @@ class TestPhone(
                 isMore = find(inside).apply { setGestureMargins(20, 160, 20, 220) }.scroll(Direction.DOWN, 0.5f)
             }
             stops = if (isMore) 0 else stops + 1
-            if (stops == 3) return find(what)
+            if (stops >= 3 && found != null) return find(what)
         }
 
         return find(what)
@@ -172,6 +172,7 @@ class TestPhone(
         val folder = File(arguments.getString("additionalTestOutputDir") ?: return)
         device.waitForIdle()
         val picture = instrumentation.uiAutomation.takeScreenshot() ?: return
+        instrumentation.context.externalMediaDirs
         folder.mkdirs()
         File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

@@ -69,7 +69,8 @@ class ReadingTest {
     @Test
     fun picksRecipesByCategoryAndTag() = phone.does {
         open(site)
-        press("filters")
+        press("filter")
+        find(tag("filters"))
         shoot("filters")
         pressText("choklad")
         device.pressBack()
