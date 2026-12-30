@@ -1,1 +1,479 @@
-[{"line":"2 dl vetemjöl, siktat","parsed":{"is_header":false,"amount":2,"amount_max":null,"unit":"dl","food":"vetemjöl","note":"siktat"}},{"line":"2½ dl mjölk","parsed":{"is_header":false,"amount":2.5,"amount_max":null,"unit":"dl","food":"mjölk","note":null}},{"line":"1 1/2 dl socker","parsed":{"is_header":false,"amount":1.5,"amount_max":null,"unit":"dl","food":"socker","note":null}},{"line":"1/2 tsk salt","parsed":{"is_header":false,"amount":0.5,"amount_max":null,"unit":"tsk","food":"salt","note":null}},{"line":"½ tsk salt","parsed":{"is_header":false,"amount":0.5,"amount_max":null,"unit":"tsk","food":"salt","note":null}},{"line":"1,5 kg potatis (mandelpotatis)","parsed":{"is_header":false,"amount":1.5,"amount_max":null,"unit":"kg","food":"potatis","note":"mandelpotatis"}},{"line":"1.5 kg potatis","parsed":{"is_header":false,"amount":1.5,"amount_max":null,"unit":"kg","food":"potatis","note":null}},{"line":"ca 200 g smör, rumsvarmt","parsed":{"is_header":false,"amount":200,"amount_max":null,"unit":"g","food":"smör","note":"rumsvarmt"}},{"line":"ca. 200g smör","parsed":{"is_header":false,"amount":200,"amount_max":null,"unit":"g","food":"smör","note":null}},{"line":"2-3 ägg","parsed":{"is_header":false,"amount":2,"amount_max":3,"unit":null,"food":"ägg","note":null}},{"line":"2 – 3 msk olja, till stekning","parsed":{"is_header":false,"amount":2,"amount_max":3,"unit":"msk","food":"olja","note":"till stekning"}},{"line":"2 till 3 klyftor vitlök","parsed":{"is_header":false,"amount":2,"amount_max":3,"unit":"klyfta","food":"vitlök","note":null}},{"line":"1 to 2 cups flour","parsed":{"is_header":false,"amount":1,"amount_max":2,"unit":"cup","food":"flour","note":null}},{"line":"# Deg","parsed":{"is_header":true,"amount":null,"amount_max":null,"unit":null,"food":"Deg","note":null}},{"line":"## Fyllning ","parsed":{"is_header":true,"amount":null,"amount_max":null,"unit":null,"food":"Fyllning","note":null}},{"line":"Till servering:","parsed":{"is_header":true,"amount":null,"amount_max":null,"unit":null,"food":"Till servering","note":null}},{"line":"Dag 2:","parsed":{"is_header":false,"amount":null,"amount_max":null,"unit":null,"food":"Dag 2:","note":null}},{"line":"salt","parsed":{"is_header":false,"amount":null,"amount_max":null,"unit":null,"food":"salt","note":null}},{"line":"salt och peppar, efter smak","parsed":{"is_header":false,"amount":null,"amount_max":null,"unit":null,"food":"salt och peppar","note":"efter smak"}},{"line":"3 ägg","parsed":{"is_header":false,"amount":3,"amount_max":null,"unit":null,"food":"ägg","note":null}},{"line":"1 burk krossade tomater (400 g)","parsed":{"is_header":false,"amount":1,"amount_max":null,"unit":"burk","food":"krossade tomater","note":"400 g"}},{"line":"2 fl oz rum","parsed":{"is_header":false,"amount":2,"amount_max":null,"unit":"floz","food":"rum","note":null}},{"line":"1 fluid ounce lemon juice","parsed":{"is_header":false,"amount":1,"amount_max":null,"unit":"floz","food":"lemon juice","note":null}},{"line":"100 g smör (ca 1 dl), smält","parsed":{"is_header":false,"amount":100,"amount_max":null,"unit":"g","food":"smör","note":"(ca 1 dl), smält"}},{"line":"1 dl. grädde","parsed":{"is_header":false,"amount":1,"amount_max":null,"unit":"dl","food":"grädde","note":null}},{"line":"10 Msk SOCKER","parsed":{"is_header":false,"amount":10,"amount_max":null,"unit":"msk","food":"SOCKER","note":null}},{"line":"1/0 dl luft","parsed":{"is_header":false,"amount":null,"amount_max":null,"unit":null,"food":"1/0 dl luft","note":null}},{"line":"3 ⅓ dl vatten","parsed":{"is_header":false,"amount":3.3333333333333335,"amount_max":null,"unit":"dl","food":"vatten","note":null}},{"line":"0 dl vatten","parsed":{"is_header":false,"amount":0,"amount_max":null,"unit":"dl","food":"vatten","note":null}},{"line":"5 dl","parsed":{"is_header":false,"amount":5,"amount_max":null,"unit":null,"food":"dl","note":null}},{"line":"  2   dl   mjöl  ","parsed":{"is_header":false,"amount":2,"amount_max":null,"unit":"dl","food":"mjöl","note":null}},{"line":"2 dl mjöl, rågsikt","parsed":{"is_header":false,"amount":2,"amount_max":null,"unit":"dl","food":"mjöl","note":"rågsikt"}},{"line":"1 sats rågsurdeg","parsed":{"is_header":false,"amount":1,"amount_max":null,"unit":"sats","food":"rågsurdeg","note":null}},{"line":", rest","parsed":{"is_header":false,"amount":null,"amount_max":null,"unit":null,"food":null,"note":"rest"}},{"line":"1 st gul lök (stor)","parsed":{"is_header":false,"amount":1,"amount_max":null,"unit":"st","food":"gul lök","note":"stor"}},{"line":"12 st","parsed":{"is_header":false,"amount":12,"amount_max":null,"unit":null,"food":"st","note":null}},{"line":"about 2 cups milk (warm)","parsed":{"is_header":false,"amount":2,"amount_max":null,"unit":"cup","food":"milk","note":"warm"}},{"line":"7 oz butter","parsed":{"is_header":false,"amount":7,"amount_max":null,"unit":"oz","food":"butter","note":null}},{"line":"1½–2 dl vatten","parsed":{"is_header":false,"amount":1.5,"amount_max":2,"unit":"dl","food":"vatten","note":null}},{"line":"½-1 dl vatten","parsed":{"is_header":false,"amount":0.5,"amount_max":1,"unit":"dl","food":"vatten","note":null}},{"line":"nypa salt","parsed":{"is_header":false,"amount":null,"amount_max":null,"unit":null,"food":"nypa salt","note":null}},{"line":"1 nypa salt","parsed":{"is_header":false,"amount":1,"amount_max":null,"unit":"nypa","food":"salt","note":null}},{"line":"1 förp jäst, 50 g","parsed":{"is_header":false,"amount":1,"amount_max":null,"unit":"paket","food":"jäst","note":"50 g"}},{"line":"4 port ris","parsed":{"is_header":false,"amount":4,"amount_max":null,"unit":null,"food":"port ris","note":null}}]
+[
+  {
+    "line": "2 dl vetemjöl, siktat",
+    "parsed": {
+      "is_header": false,
+      "amount": 2,
+      "amount_max": null,
+      "unit": "dl",
+      "food": "vetemjöl",
+      "note": "siktat"
+    }
+  },
+  {
+    "line": "2½ dl mjölk",
+    "parsed": {
+      "is_header": false,
+      "amount": 2.5,
+      "amount_max": null,
+      "unit": "dl",
+      "food": "mjölk",
+      "note": null
+    }
+  },
+  {
+    "line": "1 1/2 dl socker",
+    "parsed": {
+      "is_header": false,
+      "amount": 1.5,
+      "amount_max": null,
+      "unit": "dl",
+      "food": "socker",
+      "note": null
+    }
+  },
+  {
+    "line": "1/2 tsk salt",
+    "parsed": {
+      "is_header": false,
+      "amount": 0.5,
+      "amount_max": null,
+      "unit": "tsk",
+      "food": "salt",
+      "note": null
+    }
+  },
+  {
+    "line": "½ tsk salt",
+    "parsed": {
+      "is_header": false,
+      "amount": 0.5,
+      "amount_max": null,
+      "unit": "tsk",
+      "food": "salt",
+      "note": null
+    }
+  },
+  {
+    "line": "1,5 kg potatis (mandelpotatis)",
+    "parsed": {
+      "is_header": false,
+      "amount": 1.5,
+      "amount_max": null,
+      "unit": "kg",
+      "food": "potatis",
+      "note": "mandelpotatis"
+    }
+  },
+  {
+    "line": "1.5 kg potatis",
+    "parsed": {
+      "is_header": false,
+      "amount": 1.5,
+      "amount_max": null,
+      "unit": "kg",
+      "food": "potatis",
+      "note": null
+    }
+  },
+  {
+    "line": "ca 200 g smör, rumsvarmt",
+    "parsed": {
+      "is_header": false,
+      "amount": 200,
+      "amount_max": null,
+      "unit": "g",
+      "food": "smör",
+      "note": "rumsvarmt"
+    }
+  },
+  {
+    "line": "ca. 200g smör",
+    "parsed": {
+      "is_header": false,
+      "amount": 200,
+      "amount_max": null,
+      "unit": "g",
+      "food": "smör",
+      "note": null
+    }
+  },
+  {
+    "line": "2-3 ägg",
+    "parsed": { "is_header": false, "amount": 2, "amount_max": 3, "unit": null, "food": "ägg", "note": null }
+  },
+  {
+    "line": "2 – 3 msk olja, till stekning",
+    "parsed": {
+      "is_header": false,
+      "amount": 2,
+      "amount_max": 3,
+      "unit": "msk",
+      "food": "olja",
+      "note": "till stekning"
+    }
+  },
+  {
+    "line": "2 till 3 klyftor vitlök",
+    "parsed": {
+      "is_header": false,
+      "amount": 2,
+      "amount_max": 3,
+      "unit": "klyfta",
+      "food": "vitlök",
+      "note": null
+    }
+  },
+  {
+    "line": "1 to 2 cups flour",
+    "parsed": {
+      "is_header": false,
+      "amount": 1,
+      "amount_max": 2,
+      "unit": "cup",
+      "food": "flour",
+      "note": null
+    }
+  },
+  {
+    "line": "# Deg",
+    "parsed": {
+      "is_header": true,
+      "amount": null,
+      "amount_max": null,
+      "unit": null,
+      "food": "Deg",
+      "note": null
+    }
+  },
+  {
+    "line": "## Fyllning ",
+    "parsed": {
+      "is_header": true,
+      "amount": null,
+      "amount_max": null,
+      "unit": null,
+      "food": "Fyllning",
+      "note": null
+    }
+  },
+  {
+    "line": "Till servering:",
+    "parsed": {
+      "is_header": true,
+      "amount": null,
+      "amount_max": null,
+      "unit": null,
+      "food": "Till servering",
+      "note": null
+    }
+  },
+  {
+    "line": "Dag 2:",
+    "parsed": {
+      "is_header": false,
+      "amount": null,
+      "amount_max": null,
+      "unit": null,
+      "food": "Dag 2:",
+      "note": null
+    }
+  },
+  {
+    "line": "salt",
+    "parsed": {
+      "is_header": false,
+      "amount": null,
+      "amount_max": null,
+      "unit": null,
+      "food": "salt",
+      "note": null
+    }
+  },
+  {
+    "line": "salt och peppar, efter smak",
+    "parsed": {
+      "is_header": false,
+      "amount": null,
+      "amount_max": null,
+      "unit": null,
+      "food": "salt och peppar",
+      "note": "efter smak"
+    }
+  },
+  {
+    "line": "3 ägg",
+    "parsed": {
+      "is_header": false,
+      "amount": 3,
+      "amount_max": null,
+      "unit": null,
+      "food": "ägg",
+      "note": null
+    }
+  },
+  {
+    "line": "1 burk krossade tomater (400 g)",
+    "parsed": {
+      "is_header": false,
+      "amount": 1,
+      "amount_max": null,
+      "unit": "burk",
+      "food": "krossade tomater",
+      "note": "400 g"
+    }
+  },
+  {
+    "line": "2 fl oz rum",
+    "parsed": {
+      "is_header": false,
+      "amount": 2,
+      "amount_max": null,
+      "unit": "floz",
+      "food": "rum",
+      "note": null
+    }
+  },
+  {
+    "line": "1 fluid ounce lemon juice",
+    "parsed": {
+      "is_header": false,
+      "amount": 1,
+      "amount_max": null,
+      "unit": "floz",
+      "food": "lemon juice",
+      "note": null
+    }
+  },
+  {
+    "line": "100 g smör (ca 1 dl), smält",
+    "parsed": {
+      "is_header": false,
+      "amount": 100,
+      "amount_max": null,
+      "unit": "g",
+      "food": "smör",
+      "note": "(ca 1 dl), smält"
+    }
+  },
+  {
+    "line": "1 dl. grädde",
+    "parsed": {
+      "is_header": false,
+      "amount": 1,
+      "amount_max": null,
+      "unit": "dl",
+      "food": "grädde",
+      "note": null
+    }
+  },
+  {
+    "line": "10 Msk SOCKER",
+    "parsed": {
+      "is_header": false,
+      "amount": 10,
+      "amount_max": null,
+      "unit": "msk",
+      "food": "SOCKER",
+      "note": null
+    }
+  },
+  {
+    "line": "1/0 dl luft",
+    "parsed": {
+      "is_header": false,
+      "amount": null,
+      "amount_max": null,
+      "unit": null,
+      "food": "1/0 dl luft",
+      "note": null
+    }
+  },
+  {
+    "line": "3 ⅓ dl vatten",
+    "parsed": {
+      "is_header": false,
+      "amount": 3.3333333333333335,
+      "amount_max": null,
+      "unit": "dl",
+      "food": "vatten",
+      "note": null
+    }
+  },
+  {
+    "line": "0 dl vatten",
+    "parsed": {
+      "is_header": false,
+      "amount": 0,
+      "amount_max": null,
+      "unit": "dl",
+      "food": "vatten",
+      "note": null
+    }
+  },
+  {
+    "line": "5 dl",
+    "parsed": {
+      "is_header": false,
+      "amount": 5,
+      "amount_max": null,
+      "unit": null,
+      "food": "dl",
+      "note": null
+    }
+  },
+  {
+    "line": "  2   dl   mjöl  ",
+    "parsed": {
+      "is_header": false,
+      "amount": 2,
+      "amount_max": null,
+      "unit": "dl",
+      "food": "mjöl",
+      "note": null
+    }
+  },
+  {
+    "line": "2 dl mjöl, rågsikt",
+    "parsed": {
+      "is_header": false,
+      "amount": 2,
+      "amount_max": null,
+      "unit": "dl",
+      "food": "mjöl",
+      "note": "rågsikt"
+    }
+  },
+  {
+    "line": "1 sats rågsurdeg",
+    "parsed": {
+      "is_header": false,
+      "amount": 1,
+      "amount_max": null,
+      "unit": "sats",
+      "food": "rågsurdeg",
+      "note": null
+    }
+  },
+  {
+    "line": ", rest",
+    "parsed": {
+      "is_header": false,
+      "amount": null,
+      "amount_max": null,
+      "unit": null,
+      "food": null,
+      "note": "rest"
+    }
+  },
+  {
+    "line": "1 st gul lök (stor)",
+    "parsed": {
+      "is_header": false,
+      "amount": 1,
+      "amount_max": null,
+      "unit": "st",
+      "food": "gul lök",
+      "note": "stor"
+    }
+  },
+  {
+    "line": "12 st",
+    "parsed": {
+      "is_header": false,
+      "amount": 12,
+      "amount_max": null,
+      "unit": null,
+      "food": "st",
+      "note": null
+    }
+  },
+  {
+    "line": "about 2 cups milk (warm)",
+    "parsed": {
+      "is_header": false,
+      "amount": 2,
+      "amount_max": null,
+      "unit": "cup",
+      "food": "milk",
+      "note": "warm"
+    }
+  },
+  {
+    "line": "7 oz butter",
+    "parsed": {
+      "is_header": false,
+      "amount": 7,
+      "amount_max": null,
+      "unit": "oz",
+      "food": "butter",
+      "note": null
+    }
+  },
+  {
+    "line": "1½–2 dl vatten",
+    "parsed": {
+      "is_header": false,
+      "amount": 1.5,
+      "amount_max": 2,
+      "unit": "dl",
+      "food": "vatten",
+      "note": null
+    }
+  },
+  {
+    "line": "½-1 dl vatten",
+    "parsed": {
+      "is_header": false,
+      "amount": 0.5,
+      "amount_max": 1,
+      "unit": "dl",
+      "food": "vatten",
+      "note": null
+    }
+  },
+  {
+    "line": "nypa salt",
+    "parsed": {
+      "is_header": false,
+      "amount": null,
+      "amount_max": null,
+      "unit": null,
+      "food": "nypa salt",
+      "note": null
+    }
+  },
+  {
+    "line": "1 nypa salt",
+    "parsed": {
+      "is_header": false,
+      "amount": 1,
+      "amount_max": null,
+      "unit": "nypa",
+      "food": "salt",
+      "note": null
+    }
+  },
+  {
+    "line": "1 förp jäst, 50 g",
+    "parsed": {
+      "is_header": false,
+      "amount": 1,
+      "amount_max": null,
+      "unit": "paket",
+      "food": "jäst",
+      "note": "50 g"
+    }
+  },
+  {
+    "line": "4 port ris",
+    "parsed": {
+      "is_header": false,
+      "amount": 4,
+      "amount_max": null,
+      "unit": null,
+      "food": "port ris",
+      "note": null
+    }
+  }
+]

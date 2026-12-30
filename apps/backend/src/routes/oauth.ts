@@ -14,6 +14,7 @@ import {
   issueCode,
   metadataOf,
   openRequest,
+  OWN_APP,
   redirectBack,
   refreshTokens,
   registerClient,
@@ -30,6 +31,10 @@ const texts = {
     can: 'Appen kommer att kunna läsa, skapa och ändra recept åt dig. Du kan när som helst ta bort åtkomsten under Inställningar.',
     can_read:
       'Appen kommer att kunna läsa alla recept, även privata recept och utkast, men inte skapa eller ändra något. Du kan när som helst ta bort åtkomsten under Inställningar.',
+    wants_in: 'vill logga in på',
+    can_all:
+      'Appen loggas in som du och kan göra allt som du kan göra här. Du kan när som helst logga ut den under Inställningar.',
+    not_you: 'Tillåt bara om det var du själv som just tryckte på Logga in i appen.',
     back: 'Efter godkännande skickas du till',
     allow: 'Tillåt',
     deny: 'Neka',
@@ -45,6 +50,10 @@ const texts = {
     can: 'The app will be able to read, create and change recipes for you. You can remove the access at any time under Settings.',
     can_read:
       'The app will be able to read all recipes, including private ones and drafts, but not create or change anything. You can remove the access at any time under Settings.',
+    wants_in: 'wants to sign in to',
+    can_all:
+      'The app is signed in as you and can do everything you can do here. You can sign it out at any time under Settings.',
+    not_you: 'Only allow this if it was you who just pressed Sign in in the app.',
     back: 'After approval you are sent to',
     allow: 'Allow',
     deny: 'Deny',
@@ -140,12 +149,16 @@ export const registerOauthRoutes = (app: FastifyInstance, deps: Deps): void => {
     }
 
     const { asked } = checked
+    const own = asked.client_id === OWN_APP
+    const can = own ? say.can_all : asked.read_only ? say.can_read : say.can
+    const next = own ? say.not_you : html`${say.back} <code>${new URL(asked.redirect_uri).origin}</code>.`
     const body = html`<h1>${say.title}</h1>
-      <p><strong>${asked.client_name}</strong> ${say.wants} <strong>${site.site_name}</strong>.</p>
-      <p>${asked.read_only ? say.can_read : say.can}</p>
-      <p class="who">
-        ${say.as} ${viewer.account.name}. ${say.back} <code>${new URL(asked.redirect_uri).origin}</code>.
+      <p>
+        <strong>${asked.client_name}</strong> ${own ? say.wants_in : say.wants}
+        <strong>${site.site_name}</strong>.
       </p>
+      <p>${can}</p>
+      <p class="who">${say.as} ${viewer.account.name}. ${next}</p>
       <form method="post" action="/oauth/authorize" class="actions">
         <input type="hidden" name="request" value="${sealRequest(config, asked, viewer.account.id)}" />
         <button type="submit" name="decision" value="allow" class="allow">${say.allow}</button>

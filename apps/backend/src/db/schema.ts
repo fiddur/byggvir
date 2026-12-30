@@ -391,10 +391,14 @@ export const oauthGrant = sqliteTable(
     access_expires_at: text('access_expires_at').notNull(),
     refresh_hash: text('refresh_hash').notNull().unique(),
     refresh_expires_at: text('refresh_expires_at').notNull(),
+    previous_refresh_hash: text('previous_refresh_hash'),
     created_at: text('created_at').notNull(),
     last_used_at: text('last_used_at'),
   },
-  (table) => [index('oauth_grant_account_idx').on(table.account_id)],
+  (table) => [
+    index('oauth_grant_account_idx').on(table.account_id),
+    index('oauth_grant_previous_idx').on(table.previous_refresh_hash),
+  ],
 )
 
 export const grottiConnection = sqliteTable('grotti_connection', {

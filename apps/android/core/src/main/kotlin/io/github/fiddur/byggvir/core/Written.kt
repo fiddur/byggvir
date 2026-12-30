@@ -509,6 +509,10 @@ enum class SiteText(override val sv: String, override val en: String) : Wording 
         "Användarvillkor",
         "Terms of service",
     ),
+    ANDROID_LINK(
+        "Android-app",
+        "Android app",
+    ),
     PRIVACY_LINK(
         "Integritet",
         "Privacy",

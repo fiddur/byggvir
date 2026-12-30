@@ -4,6 +4,7 @@ import { readConfig } from './config.ts'
 import { createDb } from './db/client.ts'
 import { runMigrations } from './db/migrate.ts'
 import { accountCount } from './services/accounts.ts'
+import { carryApp } from './services/android-app.ts'
 import { askOutside } from './services/outgoing.ts'
 import { createRenewals } from './services/renewals.ts'
 
@@ -21,6 +22,7 @@ const app = buildApp(
     fetch,
     ask_outside: askOutside,
     renewals: createRenewals(),
+    android_app: carryApp(config.apk_file, config.public_url),
   },
   { logger: true },
 )

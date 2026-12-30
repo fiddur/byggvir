@@ -1,6 +1,6 @@
 import type { AppInfo } from '@byggvir/shared'
 
-import { and, asc, count, eq, lt } from 'drizzle-orm'
+import { and, asc, count, eq, lt, or } from 'drizzle-orm'
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 
@@ -18,6 +18,7 @@ const REQUEST_SECONDS = 900
 const ACCESS_SECONDS = 3600
 const REFRESH_SECONDS = 60 * 60 * 24 * 90
 const MAX_CLIENTS = 2000
+export const OWN_APP = 'byggvir-android'
 const READ = 'recipes:read'
 const WRITE = 'recipes:write'
 
@@ -145,10 +146,13 @@ const documentUrl = (clientId: string): boolean => {
 const storedUris = z.array(z.string())
 
 export const clientOf = async (
-  deps: Pick<Deps, 'db' | 'fetch'>,
+  deps: Pick<Deps, 'db' | 'fetch' | 'config'>,
   clientId: string,
   check?: Check,
 ): Promise<Client | undefined> => {
+  if (clientId === OWN_APP) {
+    return { id: OWN_APP, name: 'Byggvir', redirect_uris: [`${deps.config.apk_id}:/signed-in`] }
+  }
   if (clientId.startsWith('byc_')) {
     const row = deps.db.select().from(oauthClient).where(eq(oauthClient.id, clientId)).get()
     const uris = row === undefined ? undefined : storedUris.safeParse(JSON.parse(row.redirect_uris))
@@ -209,6 +213,15 @@ const flawIn = (config: Deps['config'], query: Record<string, string | undefined
   return resource !== undefined && !own.includes(resource) ? 'invalid_target' : undefined
 }
 
+const nameOnPhone = (device: string | undefined): string => {
+  const name = (device ?? '')
+    .replaceAll(/\p{Cc}/gu, '')
+    .trim()
+    .slice(0, 60)
+
+  return name === '' ? 'Byggvir' : `Byggvir (${name})`
+}
+
 export const checkRequest = async (
   deps: Pick<Deps, 'db' | 'fetch' | 'now' | 'config'>,
   query: Record<string, string | undefined>,
@@ -232,7 +245,7 @@ export const checkRequest = async (
     ok: true,
     asked: {
       client_id: client.id,
-      client_name: client.name,
+      client_name: client.id === OWN_APP ? nameOnPhone(query.device_name) : client.name,
       redirect_uri,
       state,
       code_challenge,
@@ -381,16 +394,20 @@ export const refreshTokens = (
 ): Tokens | undefined => {
   if (given.refresh_token?.startsWith('byr_') !== true) return undefined
 
+  const hash = digestOf(given.refresh_token.slice(4))
   const row = db
     .select()
     .from(oauthGrant)
-    .where(eq(oauthGrant.refresh_hash, digestOf(given.refresh_token.slice(4))))
+    .where(or(eq(oauthGrant.refresh_hash, hash), eq(oauthGrant.previous_refresh_hash, hash)))
     .get()
   if (row === undefined || row.refresh_expires_at <= now().toISOString()) return undefined
   if (given.client_id !== undefined && given.client_id !== row.client_id) return undefined
 
   const made = fresh(now, row.read_only)
-  db.update(oauthGrant).set(made.row).where(eq(oauthGrant.id, row.id)).run()
+  db.update(oauthGrant)
+    .set({ ...made.row, previous_refresh_hash: hash })
+    .where(eq(oauthGrant.id, row.id))
+    .run()
 
   return made.tokens
 }
@@ -408,6 +425,7 @@ export const accessFor = ({ db, now }: Time, bearer: string) => {
     .select({
       id: oauthGrant.id,
       account_id: oauthGrant.account_id,
+      client_id: oauthGrant.client_id,
       read_only: oauthGrant.read_only,
       access_expires_at: oauthGrant.access_expires_at,
     })
@@ -416,11 +434,16 @@ export const accessFor = ({ db, now }: Time, bearer: string) => {
     .get()
   if (row === undefined || row.access_expires_at <= now().toISOString()) return undefined
 
-  db.update(oauthGrant).set({ last_used_at: now().toISOString() }).where(eq(oauthGrant.id, row.id)).run()
+  db.update(oauthGrant)
+    .set({ last_used_at: now().toISOString(), previous_refresh_hash: null })
+    .where(eq(oauthGrant.id, row.id))
+    .run()
 
   const account = accountOf(db, row.account_id)
 
-  return account === undefined ? undefined : { account, read_only: row.read_only }
+  return account === undefined
+    ? undefined
+    : { account, read_only: row.read_only, is_own_app: row.client_id === OWN_APP }
 }
 
 export const appsOf = (db: Database, accountId: string): AppInfo[] =>

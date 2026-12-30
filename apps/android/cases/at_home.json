@@ -1,1 +1,49 @@
-[{"row":{"state":null,"at_home":[],"places":[],"to_add":null},"shown":["",""]},{"row":{"state":"missing","at_home":[],"places":[],"to_add":{"amount":2,"unit":"dl"}},"shown":["Finns inte hemma","Not at home"]},{"row":{"state":"short","at_home":[{"amount":100,"unit":"g"}],"places":["Skafferiet"],"to_add":{"amount":1.5,"unit":"dl"}},"shown":["1½ dl fattas, 100 g hemma (Skafferiet)","1½ dl short, 100 g at home (Skafferiet)"]},{"row":{"state":"short","at_home":[],"places":[],"to_add":null},"shown":["Räcker inte","Not enough"]},{"row":{"state":"some","at_home":[],"places":["Kylen","Frysen"],"to_add":null},"shown":["Finns hemma, oklart hur mycket (Kylen, Frysen)","At home, but not how much (Kylen, Frysen)"]},{"row":{"state":"some","at_home":[{"amount":2,"unit":"st"},{"amount":0.5,"unit":"påse"}],"places":[],"to_add":null},"shown":["2 st + ½ påse hemma","2 pcs + ½ påse at home"]},{"row":{"state":"enough","at_home":[{"amount":3,"unit":null}],"places":["Kylen"],"to_add":null},"shown":["Räcker, 3 hemma (Kylen)","Enough, 3 at home (Kylen)"]},{"row":{"state":"always","at_home":[],"places":[],"to_add":null},"shown":["Finns alltid hemma","Always at home"]}]
+[
+  { "row": { "state": null, "at_home": [], "places": [], "to_add": null }, "shown": ["", ""] },
+  {
+    "row": { "state": "missing", "at_home": [], "places": [], "to_add": { "amount": 2, "unit": "dl" } },
+    "shown": ["Finns inte hemma", "Not at home"]
+  },
+  {
+    "row": {
+      "state": "short",
+      "at_home": [{ "amount": 100, "unit": "g" }],
+      "places": ["Skafferiet"],
+      "to_add": { "amount": 1.5, "unit": "dl" }
+    },
+    "shown": ["1½ dl fattas, 100 g hemma (Skafferiet)", "1½ dl short, 100 g at home (Skafferiet)"]
+  },
+  {
+    "row": { "state": "short", "at_home": [], "places": [], "to_add": null },
+    "shown": ["Räcker inte", "Not enough"]
+  },
+  {
+    "row": { "state": "some", "at_home": [], "places": ["Kylen", "Frysen"], "to_add": null },
+    "shown": ["Finns hemma, oklart hur mycket (Kylen, Frysen)", "At home, but not how much (Kylen, Frysen)"]
+  },
+  {
+    "row": {
+      "state": "some",
+      "at_home": [
+        { "amount": 2, "unit": "st" },
+        { "amount": 0.5, "unit": "påse" }
+      ],
+      "places": [],
+      "to_add": null
+    },
+    "shown": ["2 st + ½ påse hemma", "2 pcs + ½ påse at home"]
+  },
+  {
+    "row": {
+      "state": "enough",
+      "at_home": [{ "amount": 3, "unit": null }],
+      "places": ["Kylen"],
+      "to_add": null
+    },
+    "shown": ["Räcker, 3 hemma (Kylen)", "Enough, 3 at home (Kylen)"]
+  },
+  {
+    "row": { "state": "always", "at_home": [], "places": [], "to_add": null },
+    "shown": ["Finns alltid hemma", "Always at home"]
+  }
+]

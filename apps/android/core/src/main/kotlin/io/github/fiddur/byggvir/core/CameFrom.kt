@@ -11,7 +11,7 @@ private const val END_OF_ARCHIVE = 0x06054b50
 private const val END_SIZE = 22
 private const val LONGEST_COMMENT = 0xffff
 private const val LARGEST_BLOCK = 4L * 1024 * 1024
-private const val CAME_FROM = 0x67726f74
+private const val CAME_FROM = 0x62796776
 
 private fun RandomAccessFile.bytes(from: Long, until: Long): ByteBuffer {
     val read = ByteArray(Math.toIntExact(until - from))

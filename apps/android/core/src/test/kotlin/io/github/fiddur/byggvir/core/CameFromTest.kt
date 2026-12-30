@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 private const val SIGNATURE = 0x7109871a
-private const val CAME_FROM = 0x67726f74
+private const val CAME_FROM = 0x62796776
 
 class CameFromTest {
     private val file: File = Files.createTempFile("byggvir", ".apk").toFile()

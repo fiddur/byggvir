@@ -106,7 +106,19 @@ const lines = [
   '4 port ris',
 ]
 
-const amounts = ['ca 2 dl', '180 g', '2-3 msk', '½ dl', '1 1/2 kg', 'about 3 cups', 'dl', '3', '3 ägg', '2 dl mjöl', '']
+const amounts = [
+  'ca 2 dl',
+  '180 g',
+  '2-3 msk',
+  '½ dl',
+  '1 1/2 kg',
+  'about 3 cups',
+  'dl',
+  '3',
+  '3 ägg',
+  '2 dl mjöl',
+  '',
+]
 
 const notes: readonly (readonly [string, string | null])[] = [
   ['ca 2 dl', 'g'],
@@ -164,7 +176,25 @@ const measureRows = (random: Random) => {
   const usual = units.map((def) => def.id)
 
   return times(160, () => {
-    const amount = pick(random, [null, 0, 0.125, 0.25, 0.5, 1, 1.5, 2, 2.33, 3, 7, 12, 50, 100, 180, 425, 1250])
+    const amount = pick(random, [
+      null,
+      0,
+      0.125,
+      0.25,
+      0.5,
+      1,
+      1.5,
+      2,
+      2.33,
+      3,
+      7,
+      12,
+      50,
+      100,
+      180,
+      425,
+      1250,
+    ])
 
     return {
       amount,
@@ -231,10 +261,11 @@ const overviewCases = () => {
     return {
       headers,
       steps,
-      overview: overviewOf(
-        headers.map((is_header) => ({ is_header })),
-        steps,
-      ) ?? null,
+      overview:
+        overviewOf(
+          headers.map((is_header) => ({ is_header })),
+          steps,
+        ) ?? null,
     }
   })
 }
@@ -322,7 +353,12 @@ const timerCases = () => {
 const shoppingRows: Pick<ShoppingRow, 'state' | 'at_home' | 'places' | 'to_add'>[] = [
   { state: null, at_home: [], places: [], to_add: null },
   { state: 'missing', at_home: [], places: [], to_add: { amount: 2, unit: 'dl' } },
-  { state: 'short', at_home: [{ amount: 100, unit: 'g' }], places: ['Skafferiet'], to_add: { amount: 1.5, unit: 'dl' } },
+  {
+    state: 'short',
+    at_home: [{ amount: 100, unit: 'g' }],
+    places: ['Skafferiet'],
+    to_add: { amount: 1.5, unit: 'dl' },
+  },
   { state: 'short', at_home: [], places: [], to_add: null },
   { state: 'some', at_home: [], places: ['Kylen', 'Frysen'], to_add: null },
   {
@@ -373,7 +409,6 @@ const nutrition: RecipeNutrition = {
   ],
 }
 
-
 const recipeWith = (servings_text: string | null, held: RecipeNutrition): Recipe => ({
   id: 'a',
   slug: 'a',
@@ -416,7 +451,13 @@ const labels = () =>
   [
     recipeWith(null, nutrition),
     recipeWith('st', { ...nutrition, state: 'complete', missing: [], at_least: [] }),
-    recipeWith('bitar', { ...nutrition, per_portion: null, portions: null, state: 'nearly', weight_basis: 'finished' }),
+    recipeWith('bitar', {
+      ...nutrition,
+      per_portion: null,
+      portions: null,
+      state: 'nearly',
+      weight_basis: 'finished',
+    }),
   ].flatMap((recipe) =>
     langs.map((lang) => {
       const section = nutritionSection({ lang, signed_in: false }, recipe)
@@ -457,7 +498,10 @@ export const cases = (): Record<string, unknown> => ({
   })),
   times: instructions.map((text) => ({ text, parts: splitTimes(text) })),
   timers: timerCases(),
-  minutes: [5, 60, 75, 600].map((total) => ({ total, shown: langs.map((lang) => formatMinutes(total, lang)) })),
+  minutes: [5, 60, 75, 600].map((total) => ({
+    total,
+    shown: langs.map((lang) => formatMinutes(total, lang)),
+  })),
   overviews: overviewCases(),
   guesses: guessCases(),
   carried: carriedCases(),
@@ -473,9 +517,16 @@ export const cases = (): Record<string, unknown> => ({
     { amount: 2, unit: 'tablespoons' },
   ].map((quantity) => ({ quantity, shown: langs.map((lang: Lang) => quantityText(quantity, lang)) })),
   labels: labels(),
-  claims: ['Glutenfritt', 'glutenfri', 'Gluten free', 'nötfria', 'Vegetariskt', 'ÄGGFRITT', 'laktosfritt'].map((tag) => ({
+  claims: [
+    'Glutenfritt',
+    'glutenfri',
+    'Gluten free',
+    'nötfria',
+    'Vegetariskt',
+    'ÄGGFRITT',
+    'laktosfritt',
+  ].map((tag) => ({
     tag,
     claim: allergenClaim(tag) ?? null,
   })),
 })
-

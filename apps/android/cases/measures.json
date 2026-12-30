@@ -1,1 +1,1330 @@
-[{"row":{"amount":7,"amount_max":null,"unit":"cup","note":"2-3 msk","g_per_dl":140},"factor":1,"choice":"ml-50","lang":"en","shown":{"quantity":"1655 ml","also":"","note":"2-3 msk","estimated":false},"conflict":null},{"row":{"amount":0,"amount_max":null,"unit":"dl","note":"siktat","g_per_dl":60},"factor":1,"choice":"written-0","lang":"sv","shown":{"quantity":"0 dl","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":1,"amount_max":null,"unit":"tsk","note":"100-120 g, kallt","g_per_dl":null},"factor":10,"choice":"both-200","lang":"en","shown":{"quantity":"10 tsp","also":"1000–1200 g","note":"kallt","estimated":false},"conflict":null},{"row":{"amount":null,"amount_max":null,"unit":"kg","note":"2-3 msk","g_per_dl":100},"factor":2,"choice":"spoons-0","lang":"sv","shown":{"quantity":"","also":"","note":"4-6 msk","estimated":false},"conflict":null},{"row":{"amount":0.25,"amount_max":0.375,"unit":"cl","note":"1 cup","g_per_dl":100},"factor":0.25,"choice":"both-50","lang":"en","shown":{"quantity":"0.06–0.09 cl","also":"0.6–0.9 g","note":"¼ cup","estimated":true},"conflict":null},{"row":{"amount":2,"amount_max":null,"unit":"nypa","note":"100-120 g, kallt","g_per_dl":85},"factor":1,"choice":"spoons-50","lang":"en","shown":{"quantity":"2 pinch","also":"","note":"100-120 g, kallt","estimated":false},"conflict":null},{"row":{"amount":2,"amount_max":null,"unit":"dl","note":null,"g_per_dl":140},"factor":1,"choice":"weight-0","lang":"sv","shown":{"quantity":"280 g","also":"","note":"","estimated":true},"conflict":null},{"row":{"amount":50,"amount_max":null,"unit":"msk","note":"ca 2 dl","g_per_dl":140},"factor":0.25,"choice":"spoons-50","lang":"sv","shown":{"quantity":"1,9 dl","also":"","note":"ca ½ dl","estimated":false},"conflict":null},{"row":{"amount":7,"amount_max":null,"unit":null,"note":"1 cup","g_per_dl":null},"factor":3,"choice":"over-200","lang":"en","shown":{"quantity":"21","also":"","note":"3 cup","estimated":false},"conflict":null},{"row":{"amount":2.33,"amount_max":null,"unit":"l","note":null,"g_per_dl":null},"factor":2,"choice":"ml-0","lang":"sv","shown":{"quantity":"4660 ml","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":0.5,"amount_max":null,"unit":"l","note":"rumsvarmt, 1½ dl","g_per_dl":100},"factor":1.5,"choice":"weight-0","lang":"sv","shown":{"quantity":"750 g","also":"","note":"rumsvarmt, 2¼ dl","estimated":true},"conflict":null},{"row":{"amount":180,"amount_max":null,"unit":"cup","note":null,"g_per_dl":100},"factor":0.25,"choice":"ml-50","lang":"en","shown":{"quantity":"10645 ml","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":0.5,"amount_max":null,"unit":"lb","note":"2-3 msk","g_per_dl":100},"factor":10,"choice":"weight-50","lang":"en","shown":{"quantity":"2.27 kg","also":"","note":"","estimated":false},"conflict":"2–3 tbsp ≈ 30–45 g"},{"row":{"amount":2,"amount_max":null,"unit":"hg","note":"100-120 g, kallt","g_per_dl":null},"factor":0.3333333333333333,"choice":"over-0","lang":"en","shown":{"quantity":"0.67 hg","also":"","note":"33.3-40 g, kallt","estimated":false},"conflict":null},{"row":{"amount":0.5,"amount_max":null,"unit":"portion","note":null,"g_per_dl":100},"factor":3,"choice":"weight-0","lang":"sv","shown":{"quantity":"1,5 port","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":2.33,"amount_max":null,"unit":"sats","note":"7 oz","g_per_dl":140},"factor":1,"choice":"written-0","lang":"en","shown":{"quantity":"2.33 batch","also":"","note":"7 oz","estimated":false},"conflict":null},{"row":{"amount":1,"amount_max":null,"unit":"tsk","note":"rumsvarmt, 1½ dl","g_per_dl":140},"factor":0.5,"choice":"both-0","lang":"en","shown":{"quantity":"½ tsp","also":"3.5 g","note":"rumsvarmt, ¾ dl","estimated":true},"conflict":null},{"row":{"amount":425,"amount_max":null,"unit":"cup","note":"180 g","g_per_dl":21.5},"factor":3,"choice":"over-50","lang":"sv","shown":{"quantity":"540 g","also":"","note":"","estimated":false},"conflict":"425 cup ≈ 21,6 kg"},{"row":{"amount":100,"amount_max":125,"unit":"dl","note":null,"g_per_dl":21.5},"factor":1,"choice":"ml-0","lang":"sv","shown":{"quantity":"10000–12500 ml","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":1250,"amount_max":null,"unit":"st","note":"2-3 msk","g_per_dl":null},"factor":1,"choice":"spoons-200","lang":"en","shown":{"quantity":"1250 pcs","also":"","note":"2-3 msk","estimated":false},"conflict":null},{"row":{"amount":0.5,"amount_max":null,"unit":"tsp","note":"ca 60 g, siktat","g_per_dl":21.5},"factor":0.5,"choice":"both-200","lang":"sv","shown":{"quantity":"¼ tsp","also":"ca 30 g","note":"siktat","estimated":false},"conflict":"½ tsp ≈ 0,5 g"},{"row":{"amount":12,"amount_max":null,"unit":"cl","note":null,"g_per_dl":100},"factor":0.25,"choice":"written-50","lang":"sv","shown":{"quantity":"3 cl","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":1,"amount_max":2,"unit":"ml","note":"100-120 g, kallt","g_per_dl":140},"factor":2,"choice":"written-200","lang":"en","shown":{"quantity":"2–4 ml","also":"","note":"200-240 g, kallt","estimated":false},"conflict":"1–2 ml ≈ 1.4–2.8 g"},{"row":{"amount":0.25,"amount_max":null,"unit":"krm","note":null,"g_per_dl":21.5},"factor":0.25,"choice":"over-50","lang":"sv","shown":{"quantity":"⅛ krm","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":2.33,"amount_max":null,"unit":"cup","note":"rumsvarmt, 1½ dl","g_per_dl":85},"factor":2,"choice":"both-200","lang":"en","shown":{"quantity":"4⅔ cup","also":"935 g","note":"rumsvarmt, 3 dl","estimated":true},"conflict":null},{"row":{"amount":12,"amount_max":null,"unit":"kg","note":null,"g_per_dl":21.5},"factor":0.3333333333333333,"choice":"ml-50","lang":"sv","shown":{"quantity":"18605 ml","also":"","note":"","estimated":true},"conflict":null},{"row":{"amount":2.33,"amount_max":null,"unit":"dl","note":null,"g_per_dl":140},"factor":3,"choice":"weight-0","lang":"en","shown":{"quantity":"980 g","also":"","note":"","estimated":true},"conflict":null},{"row":{"amount":2.33,"amount_max":null,"unit":"tbsp","note":"rumsvarmt, 1½ dl","g_per_dl":140},"factor":0.5,"choice":"over-50","lang":"en","shown":{"quantity":"1¼ tbsp","also":"","note":"rumsvarmt, ¾ dl","estimated":false},"conflict":null},{"row":{"amount":1,"amount_max":null,"unit":"cl","note":"180 g","g_per_dl":21.5},"factor":1,"choice":"spoons-50","lang":"sv","shown":{"quantity":"2 tsk","also":"","note":"","estimated":false},"conflict":"1 cl ≈ 2,1 g"},{"row":{"amount":2.33,"amount_max":null,"unit":null,"note":null,"g_per_dl":null},"factor":0.25,"choice":"weight-0","lang":"sv","shown":{"quantity":"0,58","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":180,"amount_max":null,"unit":"knippe","note":"ca 2 dl","g_per_dl":85},"factor":10,"choice":"both-0","lang":"sv","shown":{"quantity":"1800 knippe","also":"","note":"ca 20 dl","estimated":false},"conflict":null},{"row":{"amount":3,"amount_max":null,"unit":"sats","note":"rumsvarmt, 1½ dl","g_per_dl":21.5},"factor":0.3333333333333333,"choice":"weight-50","lang":"en","shown":{"quantity":"1 batch","also":"","note":"rumsvarmt, ½ dl","estimated":false},"conflict":null},{"row":{"amount":1.5,"amount_max":1.875,"unit":"tbsp","note":"2-3 msk","g_per_dl":100},"factor":1,"choice":"written-200","lang":"sv","shown":{"quantity":"1½–1,88 tbsp","also":"","note":"2-3 msk","estimated":false},"conflict":null},{"row":{"amount":2,"amount_max":null,"unit":"cl","note":"180 g","g_per_dl":null},"factor":10,"choice":"weight-50","lang":"sv","shown":{"quantity":"1800 g","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":50,"amount_max":null,"unit":null,"note":"ca 2 dl","g_per_dl":100},"factor":0.25,"choice":"over-0","lang":"en","shown":{"quantity":"12½","also":"","note":"ca ½ dl","estimated":false},"conflict":null},{"row":{"amount":0.125,"amount_max":null,"unit":null,"note":"1 cup","g_per_dl":100},"factor":10,"choice":"written-0","lang":"en","shown":{"quantity":"1¼","also":"","note":"10 cup","estimated":false},"conflict":null},{"row":{"amount":0.125,"amount_max":null,"unit":"st","note":"100-120 g, kallt","g_per_dl":null},"factor":0.5,"choice":"ml-0","lang":"en","shown":{"quantity":"0.06 pcs","also":"","note":"50-60 g, kallt","estimated":false},"conflict":null},{"row":{"amount":3,"amount_max":null,"unit":"nypa","note":null,"g_per_dl":100},"factor":1,"choice":"spoons-50","lang":"sv","shown":{"quantity":"3 nypa","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":7,"amount_max":null,"unit":"cup","note":"1 cup","g_per_dl":60},"factor":2,"choice":"weight-0","lang":"sv","shown":{"quantity":"1,99 kg","also":"","note":"2 cup","estimated":true},"conflict":null},{"row":{"amount":425,"amount_max":null,"unit":"tsk","note":null,"g_per_dl":100},"factor":0.25,"choice":"spoons-50","lang":"sv","shown":{"quantity":"5⅓ dl","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":0,"amount_max":null,"unit":"msk","note":"siktat","g_per_dl":21.5},"factor":10,"choice":"written-50","lang":"sv","shown":{"quantity":"0 msk","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":425,"amount_max":null,"unit":"tsk","note":"siktat","g_per_dl":21.5},"factor":1,"choice":"spoons-200","lang":"sv","shown":{"quantity":"425 tsk","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":0.5,"amount_max":1,"unit":"burk","note":"ca 2 dl","g_per_dl":60},"factor":0.5,"choice":"weight-0","lang":"en","shown":{"quantity":"0.25–0.5 can","also":"","note":"ca 2 dl","estimated":false},"conflict":null},{"row":{"amount":null,"amount_max":null,"unit":"sats","note":"7 oz","g_per_dl":140},"factor":1.5,"choice":"written-0","lang":"en","shown":{"quantity":"","also":"","note":"10.5 oz","estimated":false},"conflict":null},{"row":{"amount":425,"amount_max":null,"unit":"cl","note":"7 oz","g_per_dl":60},"factor":0.3333333333333333,"choice":"weight-200","lang":"sv","shown":{"quantity":"66 g","also":"","note":"","estimated":false},"conflict":"425 cl ≈ 2,55 kg"},{"row":{"amount":2.33,"amount_max":null,"unit":"cl","note":null,"g_per_dl":85},"factor":1.5,"choice":"weight-50","lang":"en","shown":{"quantity":"30 g","also":"","note":"","estimated":true},"conflict":null},{"row":{"amount":1,"amount_max":null,"unit":"g","note":"siktat","g_per_dl":21.5},"factor":0.25,"choice":"weight-200","lang":"en","shown":{"quantity":"0.25 g","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":180,"amount_max":270,"unit":"tsk","note":"180 g","g_per_dl":140},"factor":0.5,"choice":"over-50","lang":"en","shown":{"quantity":"90 g","also":"","note":"","estimated":false},"conflict":"180–270 tsp ≈ 1.26–1.89 kg"},{"row":{"amount":0,"amount_max":null,"unit":"paket","note":"2-3 msk","g_per_dl":null},"factor":0.25,"choice":"spoons-200","lang":"en","shown":{"quantity":"0 packet","also":"","note":"2-3 msk","estimated":false},"conflict":null},{"row":{"amount":3,"amount_max":null,"unit":"tsk","note":"rumsvarmt, 1½ dl","g_per_dl":null},"factor":0.25,"choice":"over-50","lang":"sv","shown":{"quantity":"¾ tsk","also":"","note":"rumsvarmt, 0,38 dl","estimated":false},"conflict":null},{"row":{"amount":180,"amount_max":null,"unit":"g","note":"100-120 g, kallt","g_per_dl":85},"factor":1.5,"choice":"over-50","lang":"en","shown":{"quantity":"270 g","also":"","note":"150-180 g, kallt","estimated":false},"conflict":null},{"row":{"amount":0,"amount_max":0,"unit":"kg","note":"ca 2 dl","g_per_dl":100},"factor":10,"choice":"weight-50","lang":"sv","shown":{"quantity":"0–0 kg","also":"","note":"ca 20 dl","estimated":false},"conflict":null},{"row":{"amount":7,"amount_max":10.5,"unit":"ml","note":"rumsvarmt, 1½ dl","g_per_dl":60},"factor":3,"choice":"ml-200","lang":"en","shown":{"quantity":"21–31.5 ml","also":"","note":"rumsvarmt, 4½ dl","estimated":false},"conflict":null},{"row":{"amount":null,"amount_max":null,"unit":"tsk","note":"ca 2 dl","g_per_dl":85},"factor":10,"choice":"weight-50","lang":"sv","shown":{"quantity":"","also":"","note":"ca 20 dl","estimated":false},"conflict":null},{"row":{"amount":12,"amount_max":18,"unit":"cup","note":null,"g_per_dl":140},"factor":10,"choice":"over-50","lang":"sv","shown":{"quantity":"39,7–59,6 kg","also":"","note":"","estimated":true},"conflict":null},{"row":{"amount":1,"amount_max":null,"unit":"paket","note":"2-3 msk","g_per_dl":85},"factor":1.5,"choice":"ml-0","lang":"sv","shown":{"quantity":"1,5 paket","also":"","note":"2-3 msk","estimated":false},"conflict":null},{"row":{"amount":3,"amount_max":null,"unit":"dl","note":"180 g","g_per_dl":100},"factor":3,"choice":"spoons-200","lang":"sv","shown":{"quantity":"9 dl","also":"","note":"","estimated":false},"conflict":"3 dl ≈ 300 g"},{"row":{"amount":null,"amount_max":null,"unit":"portion","note":"2-3 msk","g_per_dl":85},"factor":10,"choice":"both-50","lang":"en","shown":{"quantity":"","also":"","note":"20-30 msk","estimated":false},"conflict":null},{"row":{"amount":3,"amount_max":4.5,"unit":"msk","note":"2-3 msk","g_per_dl":null},"factor":10,"choice":"written-0","lang":"sv","shown":{"quantity":"30–45 msk","also":"","note":"20-30 msk","estimated":false},"conflict":null},{"row":{"amount":50,"amount_max":null,"unit":"oz","note":"1 cup","g_per_dl":140},"factor":2,"choice":"over-50","lang":"en","shown":{"quantity":"2.83 kg","also":"","note":"","estimated":false},"conflict":"1 cup ≈ 330 g"},{"row":{"amount":2,"amount_max":null,"unit":"lb","note":"ca 2 dl","g_per_dl":85},"factor":3,"choice":"over-200","lang":"en","shown":{"quantity":"2.72 kg","also":"","note":"","estimated":false},"conflict":"2 dl ≈ 170 g"},{"row":{"amount":0.125,"amount_max":null,"unit":"tsp","note":"100-120 g, kallt","g_per_dl":85},"factor":0.5,"choice":"spoons-50","lang":"en","shown":{"quantity":"⅓ ml","also":"","note":"kallt","estimated":false},"conflict":"⅛ tsp ≈ 0.5 g"},{"row":{"amount":1,"amount_max":null,"unit":"krm","note":"siktat","g_per_dl":60},"factor":0.25,"choice":"over-200","lang":"sv","shown":{"quantity":"¼ krm","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":1,"amount_max":null,"unit":"paket","note":null,"g_per_dl":100},"factor":3,"choice":"ml-0","lang":"sv","shown":{"quantity":"3 paket","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":0.5,"amount_max":null,"unit":"ml","note":"ca 2 dl","g_per_dl":null},"factor":1,"choice":"both-50","lang":"en","shown":{"quantity":"0.5 ml","also":"","note":"ca 2 dl","estimated":false},"conflict":null},{"row":{"amount":null,"amount_max":null,"unit":"burk","note":"ca 60 g, siktat","g_per_dl":null},"factor":0.25,"choice":"ml-50","lang":"en","shown":{"quantity":"","also":"","note":"ca 60 g, siktat","estimated":false},"conflict":null},{"row":{"amount":100,"amount_max":null,"unit":"krm","note":"ca 60 g, siktat","g_per_dl":85},"factor":1,"choice":"weight-50","lang":"en","shown":{"quantity":"60 g","also":"","note":"siktat","estimated":false},"conflict":"100 ml ≈ 85 g"},{"row":{"amount":null,"amount_max":null,"unit":"kg","note":null,"g_per_dl":100},"factor":0.25,"choice":"spoons-50","lang":"sv","shown":{"quantity":"","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":0.5,"amount_max":null,"unit":"tsk","note":null,"g_per_dl":140},"factor":3,"choice":"written-50","lang":"en","shown":{"quantity":"1½ tsp","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":null,"amount_max":null,"unit":"msk","note":"7 oz","g_per_dl":140},"factor":1,"choice":"ml-50","lang":"en","shown":{"quantity":"","also":"","note":"7 oz","estimated":false},"conflict":null},{"row":{"amount":2.33,"amount_max":3.495,"unit":"st","note":"ca 2 dl","g_per_dl":140},"factor":1,"choice":"ml-200","lang":"en","shown":{"quantity":"2.33–3.5 pcs","also":"","note":"ca 2 dl","estimated":false},"conflict":null},{"row":{"amount":0.25,"amount_max":null,"unit":"dl","note":"ca 2 dl","g_per_dl":21.5},"factor":3,"choice":"ml-0","lang":"sv","shown":{"quantity":"75 ml","also":"","note":"ca 6 dl","estimated":false},"conflict":null},{"row":{"amount":12,"amount_max":24,"unit":"msk","note":"siktat","g_per_dl":null},"factor":0.5,"choice":"ml-0","lang":"en","shown":{"quantity":"90–180 ml","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":1.5,"amount_max":null,"unit":"cl","note":null,"g_per_dl":140},"factor":1.5,"choice":"both-50","lang":"en","shown":{"quantity":"2.25 cl","also":"32 g","note":"","estimated":true},"conflict":null},{"row":{"amount":12,"amount_max":null,"unit":"nypa","note":"100-120 g, kallt","g_per_dl":100},"factor":3,"choice":"weight-200","lang":"sv","shown":{"quantity":"36 nypa","also":"","note":"300-360 g, kallt","estimated":false},"conflict":null},{"row":{"amount":1,"amount_max":null,"unit":"cl","note":"180 g","g_per_dl":60},"factor":1,"choice":"ml-200","lang":"en","shown":{"quantity":"10 ml","also":"","note":"","estimated":false},"conflict":"1 cl ≈ 6 g"},{"row":{"amount":0.125,"amount_max":null,"unit":"g","note":"2-3 msk","g_per_dl":21.5},"factor":10,"choice":"both-0","lang":"en","shown":{"quantity":"1.25 g","also":"20–30 tbsp","note":"","estimated":false},"conflict":"2–3 tbsp ≈ 6.5–9.7 g"},{"row":{"amount":100,"amount_max":null,"unit":"lb","note":null,"g_per_dl":null},"factor":0.5,"choice":"both-200","lang":"en","shown":{"quantity":"50 lb","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":7,"amount_max":null,"unit":"portion","note":"ca 60 g, siktat","g_per_dl":85},"factor":10,"choice":"over-200","lang":"sv","shown":{"quantity":"70 port","also":"","note":"ca 600 g, siktat","estimated":false},"conflict":null},{"row":{"amount":1250,"amount_max":null,"unit":"ml","note":null,"g_per_dl":60},"factor":10,"choice":"both-0","lang":"sv","shown":{"quantity":"12500 ml","also":"7,5 kg","note":"","estimated":true},"conflict":null},{"row":{"amount":100,"amount_max":200,"unit":"krm","note":"ca 60 g, siktat","g_per_dl":100},"factor":0.3333333333333333,"choice":"written-50","lang":"en","shown":{"quantity":"33⅓–66⅔ ml","also":"","note":"ca 20 g, siktat","estimated":false},"conflict":"100–200 ml ≈ 100–200 g"},{"row":{"amount":2,"amount_max":null,"unit":"tsk","note":"100-120 g, kallt","g_per_dl":140},"factor":1,"choice":"ml-50","lang":"sv","shown":{"quantity":"10 ml","also":"","note":"kallt","estimated":false},"conflict":"2 tsk ≈ 14 g"},{"row":{"amount":100,"amount_max":125,"unit":"g","note":"2-3 msk","g_per_dl":140},"factor":2,"choice":"over-50","lang":"sv","shown":{"quantity":"200–250 g","also":"","note":"","estimated":false},"conflict":"2–3 msk ≈ 42–63 g"},{"row":{"amount":180,"amount_max":null,"unit":"g","note":"1 cup","g_per_dl":60},"factor":1.5,"choice":"over-0","lang":"en","shown":{"quantity":"270 g","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":1.5,"amount_max":null,"unit":"burk","note":null,"g_per_dl":null},"factor":2,"choice":"both-50","lang":"sv","shown":{"quantity":"3 burk","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":7,"amount_max":14,"unit":"msk","note":"ca 2 dl","g_per_dl":21.5},"factor":1,"choice":"ml-200","lang":"sv","shown":{"quantity":"105–210 ml","also":"","note":"ca 2 dl","estimated":false},"conflict":null},{"row":{"amount":2.33,"amount_max":null,"unit":"hg","note":"1 cup","g_per_dl":85},"factor":10,"choice":"both-50","lang":"sv","shown":{"quantity":"23,3 hg","also":"10 cup","note":"","estimated":false},"conflict":null},{"row":{"amount":1250,"amount_max":null,"unit":null,"note":"1 cup","g_per_dl":60},"factor":1.5,"choice":"written-50","lang":"en","shown":{"quantity":"1875","also":"","note":"1½ cup","estimated":false},"conflict":null},{"row":{"amount":0.25,"amount_max":null,"unit":"g","note":"rumsvarmt, 1½ dl","g_per_dl":21.5},"factor":0.5,"choice":"over-50","lang":"sv","shown":{"quantity":"¾ dl","also":"","note":"rumsvarmt","estimated":false},"conflict":"1½ dl ≈ 32 g"},{"row":{"amount":3,"amount_max":null,"unit":"burk","note":"1 cup","g_per_dl":null},"factor":1,"choice":"weight-0","lang":"sv","shown":{"quantity":"3 burk","also":"","note":"1 cup","estimated":false},"conflict":null},{"row":{"amount":1.5,"amount_max":2.25,"unit":"dl","note":"ca 2 dl","g_per_dl":100},"factor":1.5,"choice":"written-200","lang":"en","shown":{"quantity":"2¼–3.38 dl","also":"","note":"ca 3 dl","estimated":false},"conflict":null},{"row":{"amount":0.25,"amount_max":null,"unit":"klyfta","note":"180 g","g_per_dl":100},"factor":0.3333333333333333,"choice":"weight-200","lang":"en","shown":{"quantity":"0.08 clove","also":"","note":"60 g","estimated":false},"conflict":null},{"row":{"amount":0.125,"amount_max":null,"unit":"kg","note":"ca 60 g, siktat","g_per_dl":100},"factor":1.5,"choice":"ml-50","lang":"sv","shown":{"quantity":"188 ml","also":"","note":"ca 90 g, siktat","estimated":true},"conflict":null},{"row":{"amount":180,"amount_max":null,"unit":"portion","note":"180 g","g_per_dl":100},"factor":2,"choice":"weight-0","lang":"en","shown":{"quantity":"360 serving","also":"","note":"360 g","estimated":false},"conflict":null},{"row":{"amount":1,"amount_max":null,"unit":"tbsp","note":"ca 2 dl","g_per_dl":140},"factor":3,"choice":"spoons-50","lang":"en","shown":{"quantity":"3 tbsp","also":"","note":"ca 6 dl","estimated":false},"conflict":null},{"row":{"amount":50,"amount_max":75,"unit":"nypa","note":"ca 60 g, siktat","g_per_dl":140},"factor":1,"choice":"over-50","lang":"en","shown":{"quantity":"50–75 pinch","also":"","note":"ca 60 g, siktat","estimated":false},"conflict":null},{"row":{"amount":2.33,"amount_max":3.495,"unit":"oz","note":"180 g","g_per_dl":null},"factor":0.5,"choice":"ml-200","lang":"en","shown":{"quantity":"1.17–1.75 oz","also":"","note":"90 g","estimated":false},"conflict":null},{"row":{"amount":1250,"amount_max":null,"unit":"portion","note":"ca 60 g, siktat","g_per_dl":21.5},"factor":0.3333333333333333,"choice":"both-0","lang":"sv","shown":{"quantity":"417 port","also":"","note":"ca 20 g, siktat","estimated":false},"conflict":null},{"row":{"amount":0.5,"amount_max":1,"unit":"msk","note":null,"g_per_dl":60},"factor":3,"choice":"ml-50","lang":"sv","shown":{"quantity":"22,5–45 ml","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":425,"amount_max":null,"unit":"cl","note":"ca 2 dl","g_per_dl":85},"factor":0.3333333333333333,"choice":"written-200","lang":"en","shown":{"quantity":"142 cl","also":"","note":"ca ⅔ dl","estimated":false},"conflict":null},{"row":{"amount":null,"amount_max":null,"unit":"kg","note":"180 g","g_per_dl":100},"factor":10,"choice":"spoons-0","lang":"sv","shown":{"quantity":"","also":"","note":"1800 g","estimated":false},"conflict":null},{"row":{"amount":2,"amount_max":null,"unit":"hg","note":"100-120 g, kallt","g_per_dl":null},"factor":0.5,"choice":"spoons-0","lang":"sv","shown":{"quantity":"1 hg","also":"","note":"50-60 g, kallt","estimated":false},"conflict":null},{"row":{"amount":0.25,"amount_max":null,"unit":"tsk","note":null,"g_per_dl":21.5},"factor":2,"choice":"written-200","lang":"sv","shown":{"quantity":"½ tsk","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":0,"amount_max":0,"unit":"cup","note":"2-3 msk","g_per_dl":null},"factor":1,"choice":"ml-200","lang":"en","shown":{"quantity":"0–0 cup","also":"","note":"2-3 msk","estimated":false},"conflict":null},{"row":{"amount":50,"amount_max":null,"unit":"g","note":"siktat","g_per_dl":60},"factor":0.3333333333333333,"choice":"ml-0","lang":"sv","shown":{"quantity":"28 ml","also":"","note":"siktat","estimated":true},"conflict":null},{"row":{"amount":2,"amount_max":null,"unit":"g","note":"ca 60 g, siktat","g_per_dl":85},"factor":1,"choice":"weight-50","lang":"sv","shown":{"quantity":"2 g","also":"","note":"ca 60 g, siktat","estimated":false},"conflict":null},{"row":{"amount":0.25,"amount_max":null,"unit":"portion","note":"2-3 msk","g_per_dl":null},"factor":0.5,"choice":"ml-50","lang":"en","shown":{"quantity":"0.13 serving","also":"","note":"1-1½ msk","estimated":false},"conflict":null},{"row":{"amount":3,"amount_max":null,"unit":"skiva","note":"180 g","g_per_dl":60},"factor":0.3333333333333333,"choice":"both-200","lang":"sv","shown":{"quantity":"1 skiva","also":"","note":"60 g","estimated":false},"conflict":null},{"row":{"amount":1250,"amount_max":null,"unit":"oz","note":"siktat","g_per_dl":100},"factor":1,"choice":"ml-200","lang":"sv","shown":{"quantity":"35440 ml","also":"","note":"siktat","estimated":true},"conflict":null},{"row":{"amount":2.33,"amount_max":null,"unit":"tbsp","note":"180 g","g_per_dl":null},"factor":10,"choice":"weight-50","lang":"sv","shown":{"quantity":"1800 g","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":425,"amount_max":null,"unit":"g","note":"ca 60 g, siktat","g_per_dl":60},"factor":2,"choice":"ml-0","lang":"sv","shown":{"quantity":"1415 ml","also":"","note":"ca 120 g, siktat","estimated":true},"conflict":null},{"row":{"amount":0.5,"amount_max":1,"unit":"sats","note":"rumsvarmt, 1½ dl","g_per_dl":85},"factor":0.3333333333333333,"choice":"ml-50","lang":"sv","shown":{"quantity":"0,17–0,33 sats","also":"","note":"rumsvarmt, ½ dl","estimated":false},"conflict":null},{"row":{"amount":null,"amount_max":null,"unit":null,"note":"100-120 g, kallt","g_per_dl":60},"factor":1,"choice":"written-50","lang":"sv","shown":{"quantity":"","also":"","note":"100-120 g, kallt","estimated":false},"conflict":null},{"row":{"amount":0,"amount_max":null,"unit":"floz","note":"ca 60 g, siktat","g_per_dl":140},"factor":1,"choice":"over-50","lang":"en","shown":{"quantity":"0 fl oz","also":"","note":"ca 60 g, siktat","estimated":false},"conflict":null},{"row":{"amount":12,"amount_max":null,"unit":"cup","note":"2-3 msk","g_per_dl":100},"factor":1,"choice":"weight-0","lang":"en","shown":{"quantity":"2.84 kg","also":"","note":"2-3 msk","estimated":true},"conflict":null},{"row":{"amount":1250,"amount_max":null,"unit":"msk","note":"1 cup","g_per_dl":21.5},"factor":1,"choice":"ml-200","lang":"en","shown":{"quantity":"18750 ml","also":"","note":"1 cup","estimated":false},"conflict":null},{"row":{"amount":2,"amount_max":null,"unit":"msk","note":"ca 60 g, siktat","g_per_dl":21.5},"factor":1,"choice":"written-50","lang":"en","shown":{"quantity":"2 tbsp","also":"","note":"ca 60 g, siktat","estimated":false},"conflict":"2 tbsp ≈ 6.5 g"},{"row":{"amount":1250,"amount_max":null,"unit":"nypa","note":"100-120 g, kallt","g_per_dl":null},"factor":0.3333333333333333,"choice":"both-200","lang":"en","shown":{"quantity":"417 pinch","also":"","note":"33.3-40 g, kallt","estimated":false},"conflict":null},{"row":{"amount":1,"amount_max":1.5,"unit":"l","note":null,"g_per_dl":100},"factor":0.25,"choice":"both-0","lang":"sv","shown":{"quantity":"¼–0,38 l","also":"250–375 g","note":"","estimated":true},"conflict":null},{"row":{"amount":0.125,"amount_max":null,"unit":"lb","note":"siktat","g_per_dl":100},"factor":10,"choice":"over-50","lang":"sv","shown":{"quantity":"565 g","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":180,"amount_max":null,"unit":"cl","note":"ca 2 dl","g_per_dl":21.5},"factor":0.3333333333333333,"choice":"both-200","lang":"sv","shown":{"quantity":"60 cl","also":"129 g","note":"ca ⅔ dl","estimated":true},"conflict":null},{"row":{"amount":0,"amount_max":null,"unit":"g","note":"1 cup","g_per_dl":100},"factor":2,"choice":"weight-50","lang":"en","shown":{"quantity":"0 g","also":"","note":"2 cup","estimated":false},"conflict":null},{"row":{"amount":1.5,"amount_max":null,"unit":"cup","note":"siktat","g_per_dl":60},"factor":0.3333333333333333,"choice":"spoons-200","lang":"sv","shown":{"quantity":"1,2 dl","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":3,"amount_max":null,"unit":"paket","note":"siktat","g_per_dl":85},"factor":1,"choice":"both-0","lang":"en","shown":{"quantity":"3 packet","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":12,"amount_max":null,"unit":"klyfta","note":"ca 60 g, siktat","g_per_dl":140},"factor":2,"choice":"weight-0","lang":"sv","shown":{"quantity":"24 klyfta","also":"","note":"ca 120 g, siktat","estimated":false},"conflict":null},{"row":{"amount":0.125,"amount_max":0.15625,"unit":"oz","note":"ca 60 g, siktat","g_per_dl":null},"factor":0.25,"choice":"ml-200","lang":"en","shown":{"quantity":"0.03–0.04 oz","also":"","note":"ca 15 g, siktat","estimated":false},"conflict":null},{"row":{"amount":0.125,"amount_max":null,"unit":"portion","note":null,"g_per_dl":85},"factor":1.5,"choice":"spoons-200","lang":"sv","shown":{"quantity":"0,19 port","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":1.5,"amount_max":null,"unit":"msk","note":"ca 60 g, siktat","g_per_dl":85},"factor":1,"choice":"weight-200","lang":"sv","shown":{"quantity":"60 g","also":"","note":"siktat","estimated":false},"conflict":"1½ msk ≈ 19 g"},{"row":{"amount":0,"amount_max":null,"unit":"g","note":null,"g_per_dl":21.5},"factor":1,"choice":"over-0","lang":"en","shown":{"quantity":"0 g","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":7,"amount_max":null,"unit":"dl","note":"siktat","g_per_dl":60},"factor":0.5,"choice":"over-50","lang":"sv","shown":{"quantity":"210 g","also":"","note":"siktat","estimated":true},"conflict":null},{"row":{"amount":0.5,"amount_max":null,"unit":"g","note":null,"g_per_dl":null},"factor":3,"choice":"ml-200","lang":"sv","shown":{"quantity":"1,5 g","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":180,"amount_max":null,"unit":"oz","note":"100-120 g, kallt","g_per_dl":140},"factor":10,"choice":"weight-50","lang":"en","shown":{"quantity":"51 kg","also":"","note":"1000-1200 g, kallt","estimated":false},"conflict":null},{"row":{"amount":12,"amount_max":null,"unit":"g","note":"ca 60 g, siktat","g_per_dl":100},"factor":2,"choice":"ml-200","lang":"en","shown":{"quantity":"24 ml","also":"","note":"ca 120 g, siktat","estimated":true},"conflict":null},{"row":{"amount":null,"amount_max":null,"unit":"tsk","note":"1 cup","g_per_dl":21.5},"factor":0.25,"choice":"spoons-200","lang":"sv","shown":{"quantity":"","also":"","note":"¼ cup","estimated":false},"conflict":null},{"row":{"amount":1250,"amount_max":null,"unit":"hg","note":"ca 2 dl","g_per_dl":100},"factor":10,"choice":"over-50","lang":"sv","shown":{"quantity":"12500 hg","also":"","note":"","estimated":false},"conflict":"2 dl ≈ 200 g"},{"row":{"amount":425,"amount_max":null,"unit":"hg","note":"ca 2 dl","g_per_dl":140},"factor":1,"choice":"ml-50","lang":"sv","shown":{"quantity":"200 ml","also":"","note":"","estimated":false},"conflict":"2 dl ≈ 280 g"},{"row":{"amount":2,"amount_max":null,"unit":"g","note":"7 oz","g_per_dl":60},"factor":0.25,"choice":"written-50","lang":"sv","shown":{"quantity":"0,5 g","also":"","note":"1,75 oz","estimated":false},"conflict":null},{"row":{"amount":425,"amount_max":850,"unit":"ml","note":"ca 2 dl","g_per_dl":85},"factor":2,"choice":"ml-50","lang":"sv","shown":{"quantity":"850–1700 ml","also":"","note":"ca 4 dl","estimated":false},"conflict":null},{"row":{"amount":1.5,"amount_max":null,"unit":"krm","note":"siktat","g_per_dl":140},"factor":1.5,"choice":"both-50","lang":"sv","shown":{"quantity":"2¼ krm","also":"3,1 g","note":"siktat","estimated":true},"conflict":null},{"row":{"amount":0.25,"amount_max":null,"unit":"burk","note":"1 cup","g_per_dl":100},"factor":3,"choice":"weight-0","lang":"en","shown":{"quantity":"0.75 can","also":"","note":"1 cup","estimated":false},"conflict":null},{"row":{"amount":180,"amount_max":null,"unit":"klyfta","note":"100-120 g, kallt","g_per_dl":21.5},"factor":1,"choice":"spoons-0","lang":"sv","shown":{"quantity":"180 klyfta","also":"","note":"100-120 g, kallt","estimated":false},"conflict":null},{"row":{"amount":3,"amount_max":null,"unit":null,"note":"7 oz","g_per_dl":140},"factor":10,"choice":"weight-50","lang":"sv","shown":{"quantity":"30","also":"","note":"70 oz","estimated":false},"conflict":null},{"row":{"amount":1,"amount_max":null,"unit":"g","note":"1 cup","g_per_dl":85},"factor":0.3333333333333333,"choice":"ml-0","lang":"sv","shown":{"quantity":"79 ml","also":"","note":"","estimated":false},"conflict":"1 cup ≈ 200 g"},{"row":{"amount":0.5,"amount_max":null,"unit":"nypa","note":null,"g_per_dl":100},"factor":10,"choice":"ml-0","lang":"en","shown":{"quantity":"5 pinch","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":0.25,"amount_max":0.5,"unit":"klyfta","note":"ca 2 dl","g_per_dl":null},"factor":1,"choice":"written-0","lang":"sv","shown":{"quantity":"0,25–0,5 klyfta","also":"","note":"ca 2 dl","estimated":false},"conflict":null},{"row":{"amount":180,"amount_max":null,"unit":"klyfta","note":null,"g_per_dl":140},"factor":10,"choice":"both-200","lang":"sv","shown":{"quantity":"1800 klyfta","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":2.33,"amount_max":null,"unit":"lb","note":"7 oz","g_per_dl":85},"factor":3,"choice":"ml-0","lang":"sv","shown":{"quantity":"3730 ml","also":"","note":"21 oz","estimated":true},"conflict":null},{"row":{"amount":0.125,"amount_max":null,"unit":"g","note":null,"g_per_dl":85},"factor":1,"choice":"over-0","lang":"en","shown":{"quantity":"0.13 g","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":2.33,"amount_max":null,"unit":"dl","note":"7 oz","g_per_dl":21.5},"factor":3,"choice":"both-200","lang":"en","shown":{"quantity":"7 dl","also":"21 oz","note":"","estimated":false},"conflict":"2⅓ dl ≈ 50 g"},{"row":{"amount":425,"amount_max":null,"unit":"klyfta","note":"ca 60 g, siktat","g_per_dl":140},"factor":1,"choice":"spoons-200","lang":"en","shown":{"quantity":"425 clove","also":"","note":"ca 60 g, siktat","estimated":false},"conflict":null},{"row":{"amount":0,"amount_max":null,"unit":"krm","note":"100-120 g, kallt","g_per_dl":null},"factor":0.25,"choice":"weight-200","lang":"en","shown":{"quantity":"0 ml","also":"","note":"25-30 g, kallt","estimated":false},"conflict":null},{"row":{"amount":100,"amount_max":null,"unit":"dl","note":"7 oz","g_per_dl":60},"factor":3,"choice":"over-50","lang":"en","shown":{"quantity":"595 g","also":"","note":"","estimated":false},"conflict":"100 dl ≈ 6 kg"},{"row":{"amount":0.5,"amount_max":0.625,"unit":"dl","note":"ca 2 dl","g_per_dl":140},"factor":0.25,"choice":"written-50","lang":"sv","shown":{"quantity":"⅛–⅛ dl","also":"","note":"ca ½ dl","estimated":false},"conflict":null},{"row":{"amount":null,"amount_max":null,"unit":"tsp","note":null,"g_per_dl":100},"factor":1,"choice":"weight-50","lang":"en","shown":{"quantity":"","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":2.33,"amount_max":2.9125,"unit":"hg","note":"1 cup","g_per_dl":85},"factor":0.25,"choice":"ml-0","lang":"en","shown":{"quantity":"53–66 ml","also":"","note":"","estimated":false},"conflict":null},{"row":{"amount":0,"amount_max":0,"unit":"skiva","note":"rumsvarmt, 1½ dl","g_per_dl":100},"factor":10,"choice":"weight-0","lang":"sv","shown":{"quantity":"0–0 skiva","also":"","note":"rumsvarmt, 15 dl","estimated":false},"conflict":null},{"row":{"amount":2,"amount_max":null,"unit":"krm","note":"rumsvarmt, 1½ dl","g_per_dl":140},"factor":1,"choice":"over-200","lang":"sv","shown":{"quantity":"2 krm","also":"","note":"rumsvarmt, 1½ dl","estimated":false},"conflict":null},{"row":{"amount":7,"amount_max":null,"unit":"g","note":"7 oz","g_per_dl":21.5},"factor":1.5,"choice":"written-200","lang":"sv","shown":{"quantity":"10,5 g","also":"","note":"10,5 oz","estimated":false},"conflict":null},{"row":{"amount":1250,"amount_max":null,"unit":"tsk","note":"siktat","g_per_dl":60},"factor":0.5,"choice":"ml-50","lang":"sv","shown":{"quantity":"3125 ml","also":"","note":"siktat","estimated":false},"conflict":null},{"row":{"amount":0.25,"amount_max":null,"unit":"cl","note":"ca 60 g, siktat","g_per_dl":null},"factor":10,"choice":"weight-200","lang":"sv","shown":{"quantity":"600 g","also":"","note":"siktat","estimated":false},"conflict":null}]
+[
+  {
+    "row": { "amount": 7, "amount_max": null, "unit": "cup", "note": "2-3 msk", "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "ml-50",
+    "lang": "en",
+    "shown": { "quantity": "1655 ml", "also": "", "note": "2-3 msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0, "amount_max": null, "unit": "dl", "note": "siktat", "g_per_dl": 60 },
+    "factor": 1,
+    "choice": "written-0",
+    "lang": "sv",
+    "shown": { "quantity": "0 dl", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "tsk", "note": "100-120 g, kallt", "g_per_dl": null },
+    "factor": 10,
+    "choice": "both-200",
+    "lang": "en",
+    "shown": { "quantity": "10 tsp", "also": "1000–1200 g", "note": "kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": "kg", "note": "2-3 msk", "g_per_dl": 100 },
+    "factor": 2,
+    "choice": "spoons-0",
+    "lang": "sv",
+    "shown": { "quantity": "", "also": "", "note": "4-6 msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": 0.375, "unit": "cl", "note": "1 cup", "g_per_dl": 100 },
+    "factor": 0.25,
+    "choice": "both-50",
+    "lang": "en",
+    "shown": { "quantity": "0.06–0.09 cl", "also": "0.6–0.9 g", "note": "¼ cup", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "nypa", "note": "100-120 g, kallt", "g_per_dl": 85 },
+    "factor": 1,
+    "choice": "spoons-50",
+    "lang": "en",
+    "shown": { "quantity": "2 pinch", "also": "", "note": "100-120 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "dl", "note": null, "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "weight-0",
+    "lang": "sv",
+    "shown": { "quantity": "280 g", "also": "", "note": "", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 50, "amount_max": null, "unit": "msk", "note": "ca 2 dl", "g_per_dl": 140 },
+    "factor": 0.25,
+    "choice": "spoons-50",
+    "lang": "sv",
+    "shown": { "quantity": "1,9 dl", "also": "", "note": "ca ½ dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 7, "amount_max": null, "unit": null, "note": "1 cup", "g_per_dl": null },
+    "factor": 3,
+    "choice": "over-200",
+    "lang": "en",
+    "shown": { "quantity": "21", "also": "", "note": "3 cup", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": "l", "note": null, "g_per_dl": null },
+    "factor": 2,
+    "choice": "ml-0",
+    "lang": "sv",
+    "shown": { "quantity": "4660 ml", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": null, "unit": "l", "note": "rumsvarmt, 1½ dl", "g_per_dl": 100 },
+    "factor": 1.5,
+    "choice": "weight-0",
+    "lang": "sv",
+    "shown": { "quantity": "750 g", "also": "", "note": "rumsvarmt, 2¼ dl", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 180, "amount_max": null, "unit": "cup", "note": null, "g_per_dl": 100 },
+    "factor": 0.25,
+    "choice": "ml-50",
+    "lang": "en",
+    "shown": { "quantity": "10645 ml", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": null, "unit": "lb", "note": "2-3 msk", "g_per_dl": 100 },
+    "factor": 10,
+    "choice": "weight-50",
+    "lang": "en",
+    "shown": { "quantity": "2.27 kg", "also": "", "note": "", "estimated": false },
+    "conflict": "2–3 tbsp ≈ 30–45 g"
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "hg", "note": "100-120 g, kallt", "g_per_dl": null },
+    "factor": 0.3333333333333333,
+    "choice": "over-0",
+    "lang": "en",
+    "shown": { "quantity": "0.67 hg", "also": "", "note": "33.3-40 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": null, "unit": "portion", "note": null, "g_per_dl": 100 },
+    "factor": 3,
+    "choice": "weight-0",
+    "lang": "sv",
+    "shown": { "quantity": "1,5 port", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": "sats", "note": "7 oz", "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "written-0",
+    "lang": "en",
+    "shown": { "quantity": "2.33 batch", "also": "", "note": "7 oz", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "tsk", "note": "rumsvarmt, 1½ dl", "g_per_dl": 140 },
+    "factor": 0.5,
+    "choice": "both-0",
+    "lang": "en",
+    "shown": { "quantity": "½ tsp", "also": "3.5 g", "note": "rumsvarmt, ¾ dl", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 425, "amount_max": null, "unit": "cup", "note": "180 g", "g_per_dl": 21.5 },
+    "factor": 3,
+    "choice": "over-50",
+    "lang": "sv",
+    "shown": { "quantity": "540 g", "also": "", "note": "", "estimated": false },
+    "conflict": "425 cup ≈ 21,6 kg"
+  },
+  {
+    "row": { "amount": 100, "amount_max": 125, "unit": "dl", "note": null, "g_per_dl": 21.5 },
+    "factor": 1,
+    "choice": "ml-0",
+    "lang": "sv",
+    "shown": { "quantity": "10000–12500 ml", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1250, "amount_max": null, "unit": "st", "note": "2-3 msk", "g_per_dl": null },
+    "factor": 1,
+    "choice": "spoons-200",
+    "lang": "en",
+    "shown": { "quantity": "1250 pcs", "also": "", "note": "2-3 msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": null, "unit": "tsp", "note": "ca 60 g, siktat", "g_per_dl": 21.5 },
+    "factor": 0.5,
+    "choice": "both-200",
+    "lang": "sv",
+    "shown": { "quantity": "¼ tsp", "also": "ca 30 g", "note": "siktat", "estimated": false },
+    "conflict": "½ tsp ≈ 0,5 g"
+  },
+  {
+    "row": { "amount": 12, "amount_max": null, "unit": "cl", "note": null, "g_per_dl": 100 },
+    "factor": 0.25,
+    "choice": "written-50",
+    "lang": "sv",
+    "shown": { "quantity": "3 cl", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": 2, "unit": "ml", "note": "100-120 g, kallt", "g_per_dl": 140 },
+    "factor": 2,
+    "choice": "written-200",
+    "lang": "en",
+    "shown": { "quantity": "2–4 ml", "also": "", "note": "200-240 g, kallt", "estimated": false },
+    "conflict": "1–2 ml ≈ 1.4–2.8 g"
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": null, "unit": "krm", "note": null, "g_per_dl": 21.5 },
+    "factor": 0.25,
+    "choice": "over-50",
+    "lang": "sv",
+    "shown": { "quantity": "⅛ krm", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": "cup", "note": "rumsvarmt, 1½ dl", "g_per_dl": 85 },
+    "factor": 2,
+    "choice": "both-200",
+    "lang": "en",
+    "shown": { "quantity": "4⅔ cup", "also": "935 g", "note": "rumsvarmt, 3 dl", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 12, "amount_max": null, "unit": "kg", "note": null, "g_per_dl": 21.5 },
+    "factor": 0.3333333333333333,
+    "choice": "ml-50",
+    "lang": "sv",
+    "shown": { "quantity": "18605 ml", "also": "", "note": "", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": "dl", "note": null, "g_per_dl": 140 },
+    "factor": 3,
+    "choice": "weight-0",
+    "lang": "en",
+    "shown": { "quantity": "980 g", "also": "", "note": "", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": {
+      "amount": 2.33,
+      "amount_max": null,
+      "unit": "tbsp",
+      "note": "rumsvarmt, 1½ dl",
+      "g_per_dl": 140
+    },
+    "factor": 0.5,
+    "choice": "over-50",
+    "lang": "en",
+    "shown": { "quantity": "1¼ tbsp", "also": "", "note": "rumsvarmt, ¾ dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "cl", "note": "180 g", "g_per_dl": 21.5 },
+    "factor": 1,
+    "choice": "spoons-50",
+    "lang": "sv",
+    "shown": { "quantity": "2 tsk", "also": "", "note": "", "estimated": false },
+    "conflict": "1 cl ≈ 2,1 g"
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": null, "note": null, "g_per_dl": null },
+    "factor": 0.25,
+    "choice": "weight-0",
+    "lang": "sv",
+    "shown": { "quantity": "0,58", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 180, "amount_max": null, "unit": "knippe", "note": "ca 2 dl", "g_per_dl": 85 },
+    "factor": 10,
+    "choice": "both-0",
+    "lang": "sv",
+    "shown": { "quantity": "1800 knippe", "also": "", "note": "ca 20 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 3, "amount_max": null, "unit": "sats", "note": "rumsvarmt, 1½ dl", "g_per_dl": 21.5 },
+    "factor": 0.3333333333333333,
+    "choice": "weight-50",
+    "lang": "en",
+    "shown": { "quantity": "1 batch", "also": "", "note": "rumsvarmt, ½ dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1.5, "amount_max": 1.875, "unit": "tbsp", "note": "2-3 msk", "g_per_dl": 100 },
+    "factor": 1,
+    "choice": "written-200",
+    "lang": "sv",
+    "shown": { "quantity": "1½–1,88 tbsp", "also": "", "note": "2-3 msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "cl", "note": "180 g", "g_per_dl": null },
+    "factor": 10,
+    "choice": "weight-50",
+    "lang": "sv",
+    "shown": { "quantity": "1800 g", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 50, "amount_max": null, "unit": null, "note": "ca 2 dl", "g_per_dl": 100 },
+    "factor": 0.25,
+    "choice": "over-0",
+    "lang": "en",
+    "shown": { "quantity": "12½", "also": "", "note": "ca ½ dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.125, "amount_max": null, "unit": null, "note": "1 cup", "g_per_dl": 100 },
+    "factor": 10,
+    "choice": "written-0",
+    "lang": "en",
+    "shown": { "quantity": "1¼", "also": "", "note": "10 cup", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": {
+      "amount": 0.125,
+      "amount_max": null,
+      "unit": "st",
+      "note": "100-120 g, kallt",
+      "g_per_dl": null
+    },
+    "factor": 0.5,
+    "choice": "ml-0",
+    "lang": "en",
+    "shown": { "quantity": "0.06 pcs", "also": "", "note": "50-60 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 3, "amount_max": null, "unit": "nypa", "note": null, "g_per_dl": 100 },
+    "factor": 1,
+    "choice": "spoons-50",
+    "lang": "sv",
+    "shown": { "quantity": "3 nypa", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 7, "amount_max": null, "unit": "cup", "note": "1 cup", "g_per_dl": 60 },
+    "factor": 2,
+    "choice": "weight-0",
+    "lang": "sv",
+    "shown": { "quantity": "1,99 kg", "also": "", "note": "2 cup", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 425, "amount_max": null, "unit": "tsk", "note": null, "g_per_dl": 100 },
+    "factor": 0.25,
+    "choice": "spoons-50",
+    "lang": "sv",
+    "shown": { "quantity": "5⅓ dl", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0, "amount_max": null, "unit": "msk", "note": "siktat", "g_per_dl": 21.5 },
+    "factor": 10,
+    "choice": "written-50",
+    "lang": "sv",
+    "shown": { "quantity": "0 msk", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 425, "amount_max": null, "unit": "tsk", "note": "siktat", "g_per_dl": 21.5 },
+    "factor": 1,
+    "choice": "spoons-200",
+    "lang": "sv",
+    "shown": { "quantity": "425 tsk", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": 1, "unit": "burk", "note": "ca 2 dl", "g_per_dl": 60 },
+    "factor": 0.5,
+    "choice": "weight-0",
+    "lang": "en",
+    "shown": { "quantity": "0.25–0.5 can", "also": "", "note": "ca 2 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": "sats", "note": "7 oz", "g_per_dl": 140 },
+    "factor": 1.5,
+    "choice": "written-0",
+    "lang": "en",
+    "shown": { "quantity": "", "also": "", "note": "10.5 oz", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 425, "amount_max": null, "unit": "cl", "note": "7 oz", "g_per_dl": 60 },
+    "factor": 0.3333333333333333,
+    "choice": "weight-200",
+    "lang": "sv",
+    "shown": { "quantity": "66 g", "also": "", "note": "", "estimated": false },
+    "conflict": "425 cl ≈ 2,55 kg"
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": "cl", "note": null, "g_per_dl": 85 },
+    "factor": 1.5,
+    "choice": "weight-50",
+    "lang": "en",
+    "shown": { "quantity": "30 g", "also": "", "note": "", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "g", "note": "siktat", "g_per_dl": 21.5 },
+    "factor": 0.25,
+    "choice": "weight-200",
+    "lang": "en",
+    "shown": { "quantity": "0.25 g", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 180, "amount_max": 270, "unit": "tsk", "note": "180 g", "g_per_dl": 140 },
+    "factor": 0.5,
+    "choice": "over-50",
+    "lang": "en",
+    "shown": { "quantity": "90 g", "also": "", "note": "", "estimated": false },
+    "conflict": "180–270 tsp ≈ 1.26–1.89 kg"
+  },
+  {
+    "row": { "amount": 0, "amount_max": null, "unit": "paket", "note": "2-3 msk", "g_per_dl": null },
+    "factor": 0.25,
+    "choice": "spoons-200",
+    "lang": "en",
+    "shown": { "quantity": "0 packet", "also": "", "note": "2-3 msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 3, "amount_max": null, "unit": "tsk", "note": "rumsvarmt, 1½ dl", "g_per_dl": null },
+    "factor": 0.25,
+    "choice": "over-50",
+    "lang": "sv",
+    "shown": { "quantity": "¾ tsk", "also": "", "note": "rumsvarmt, 0,38 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 180, "amount_max": null, "unit": "g", "note": "100-120 g, kallt", "g_per_dl": 85 },
+    "factor": 1.5,
+    "choice": "over-50",
+    "lang": "en",
+    "shown": { "quantity": "270 g", "also": "", "note": "150-180 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0, "amount_max": 0, "unit": "kg", "note": "ca 2 dl", "g_per_dl": 100 },
+    "factor": 10,
+    "choice": "weight-50",
+    "lang": "sv",
+    "shown": { "quantity": "0–0 kg", "also": "", "note": "ca 20 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 7, "amount_max": 10.5, "unit": "ml", "note": "rumsvarmt, 1½ dl", "g_per_dl": 60 },
+    "factor": 3,
+    "choice": "ml-200",
+    "lang": "en",
+    "shown": { "quantity": "21–31.5 ml", "also": "", "note": "rumsvarmt, 4½ dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": "tsk", "note": "ca 2 dl", "g_per_dl": 85 },
+    "factor": 10,
+    "choice": "weight-50",
+    "lang": "sv",
+    "shown": { "quantity": "", "also": "", "note": "ca 20 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 12, "amount_max": 18, "unit": "cup", "note": null, "g_per_dl": 140 },
+    "factor": 10,
+    "choice": "over-50",
+    "lang": "sv",
+    "shown": { "quantity": "39,7–59,6 kg", "also": "", "note": "", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "paket", "note": "2-3 msk", "g_per_dl": 85 },
+    "factor": 1.5,
+    "choice": "ml-0",
+    "lang": "sv",
+    "shown": { "quantity": "1,5 paket", "also": "", "note": "2-3 msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 3, "amount_max": null, "unit": "dl", "note": "180 g", "g_per_dl": 100 },
+    "factor": 3,
+    "choice": "spoons-200",
+    "lang": "sv",
+    "shown": { "quantity": "9 dl", "also": "", "note": "", "estimated": false },
+    "conflict": "3 dl ≈ 300 g"
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": "portion", "note": "2-3 msk", "g_per_dl": 85 },
+    "factor": 10,
+    "choice": "both-50",
+    "lang": "en",
+    "shown": { "quantity": "", "also": "", "note": "20-30 msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 3, "amount_max": 4.5, "unit": "msk", "note": "2-3 msk", "g_per_dl": null },
+    "factor": 10,
+    "choice": "written-0",
+    "lang": "sv",
+    "shown": { "quantity": "30–45 msk", "also": "", "note": "20-30 msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 50, "amount_max": null, "unit": "oz", "note": "1 cup", "g_per_dl": 140 },
+    "factor": 2,
+    "choice": "over-50",
+    "lang": "en",
+    "shown": { "quantity": "2.83 kg", "also": "", "note": "", "estimated": false },
+    "conflict": "1 cup ≈ 330 g"
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "lb", "note": "ca 2 dl", "g_per_dl": 85 },
+    "factor": 3,
+    "choice": "over-200",
+    "lang": "en",
+    "shown": { "quantity": "2.72 kg", "also": "", "note": "", "estimated": false },
+    "conflict": "2 dl ≈ 170 g"
+  },
+  {
+    "row": { "amount": 0.125, "amount_max": null, "unit": "tsp", "note": "100-120 g, kallt", "g_per_dl": 85 },
+    "factor": 0.5,
+    "choice": "spoons-50",
+    "lang": "en",
+    "shown": { "quantity": "⅓ ml", "also": "", "note": "kallt", "estimated": false },
+    "conflict": "⅛ tsp ≈ 0.5 g"
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "krm", "note": "siktat", "g_per_dl": 60 },
+    "factor": 0.25,
+    "choice": "over-200",
+    "lang": "sv",
+    "shown": { "quantity": "¼ krm", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "paket", "note": null, "g_per_dl": 100 },
+    "factor": 3,
+    "choice": "ml-0",
+    "lang": "sv",
+    "shown": { "quantity": "3 paket", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": null, "unit": "ml", "note": "ca 2 dl", "g_per_dl": null },
+    "factor": 1,
+    "choice": "both-50",
+    "lang": "en",
+    "shown": { "quantity": "0.5 ml", "also": "", "note": "ca 2 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": {
+      "amount": null,
+      "amount_max": null,
+      "unit": "burk",
+      "note": "ca 60 g, siktat",
+      "g_per_dl": null
+    },
+    "factor": 0.25,
+    "choice": "ml-50",
+    "lang": "en",
+    "shown": { "quantity": "", "also": "", "note": "ca 60 g, siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 100, "amount_max": null, "unit": "krm", "note": "ca 60 g, siktat", "g_per_dl": 85 },
+    "factor": 1,
+    "choice": "weight-50",
+    "lang": "en",
+    "shown": { "quantity": "60 g", "also": "", "note": "siktat", "estimated": false },
+    "conflict": "100 ml ≈ 85 g"
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": "kg", "note": null, "g_per_dl": 100 },
+    "factor": 0.25,
+    "choice": "spoons-50",
+    "lang": "sv",
+    "shown": { "quantity": "", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": null, "unit": "tsk", "note": null, "g_per_dl": 140 },
+    "factor": 3,
+    "choice": "written-50",
+    "lang": "en",
+    "shown": { "quantity": "1½ tsp", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": "msk", "note": "7 oz", "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "ml-50",
+    "lang": "en",
+    "shown": { "quantity": "", "also": "", "note": "7 oz", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": 3.495, "unit": "st", "note": "ca 2 dl", "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "ml-200",
+    "lang": "en",
+    "shown": { "quantity": "2.33–3.5 pcs", "also": "", "note": "ca 2 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": null, "unit": "dl", "note": "ca 2 dl", "g_per_dl": 21.5 },
+    "factor": 3,
+    "choice": "ml-0",
+    "lang": "sv",
+    "shown": { "quantity": "75 ml", "also": "", "note": "ca 6 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 12, "amount_max": 24, "unit": "msk", "note": "siktat", "g_per_dl": null },
+    "factor": 0.5,
+    "choice": "ml-0",
+    "lang": "en",
+    "shown": { "quantity": "90–180 ml", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1.5, "amount_max": null, "unit": "cl", "note": null, "g_per_dl": 140 },
+    "factor": 1.5,
+    "choice": "both-50",
+    "lang": "en",
+    "shown": { "quantity": "2.25 cl", "also": "32 g", "note": "", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 12, "amount_max": null, "unit": "nypa", "note": "100-120 g, kallt", "g_per_dl": 100 },
+    "factor": 3,
+    "choice": "weight-200",
+    "lang": "sv",
+    "shown": { "quantity": "36 nypa", "also": "", "note": "300-360 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "cl", "note": "180 g", "g_per_dl": 60 },
+    "factor": 1,
+    "choice": "ml-200",
+    "lang": "en",
+    "shown": { "quantity": "10 ml", "also": "", "note": "", "estimated": false },
+    "conflict": "1 cl ≈ 6 g"
+  },
+  {
+    "row": { "amount": 0.125, "amount_max": null, "unit": "g", "note": "2-3 msk", "g_per_dl": 21.5 },
+    "factor": 10,
+    "choice": "both-0",
+    "lang": "en",
+    "shown": { "quantity": "1.25 g", "also": "20–30 tbsp", "note": "", "estimated": false },
+    "conflict": "2–3 tbsp ≈ 6.5–9.7 g"
+  },
+  {
+    "row": { "amount": 100, "amount_max": null, "unit": "lb", "note": null, "g_per_dl": null },
+    "factor": 0.5,
+    "choice": "both-200",
+    "lang": "en",
+    "shown": { "quantity": "50 lb", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 7, "amount_max": null, "unit": "portion", "note": "ca 60 g, siktat", "g_per_dl": 85 },
+    "factor": 10,
+    "choice": "over-200",
+    "lang": "sv",
+    "shown": { "quantity": "70 port", "also": "", "note": "ca 600 g, siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1250, "amount_max": null, "unit": "ml", "note": null, "g_per_dl": 60 },
+    "factor": 10,
+    "choice": "both-0",
+    "lang": "sv",
+    "shown": { "quantity": "12500 ml", "also": "7,5 kg", "note": "", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 100, "amount_max": 200, "unit": "krm", "note": "ca 60 g, siktat", "g_per_dl": 100 },
+    "factor": 0.3333333333333333,
+    "choice": "written-50",
+    "lang": "en",
+    "shown": { "quantity": "33⅓–66⅔ ml", "also": "", "note": "ca 20 g, siktat", "estimated": false },
+    "conflict": "100–200 ml ≈ 100–200 g"
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "tsk", "note": "100-120 g, kallt", "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "ml-50",
+    "lang": "sv",
+    "shown": { "quantity": "10 ml", "also": "", "note": "kallt", "estimated": false },
+    "conflict": "2 tsk ≈ 14 g"
+  },
+  {
+    "row": { "amount": 100, "amount_max": 125, "unit": "g", "note": "2-3 msk", "g_per_dl": 140 },
+    "factor": 2,
+    "choice": "over-50",
+    "lang": "sv",
+    "shown": { "quantity": "200–250 g", "also": "", "note": "", "estimated": false },
+    "conflict": "2–3 msk ≈ 42–63 g"
+  },
+  {
+    "row": { "amount": 180, "amount_max": null, "unit": "g", "note": "1 cup", "g_per_dl": 60 },
+    "factor": 1.5,
+    "choice": "over-0",
+    "lang": "en",
+    "shown": { "quantity": "270 g", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1.5, "amount_max": null, "unit": "burk", "note": null, "g_per_dl": null },
+    "factor": 2,
+    "choice": "both-50",
+    "lang": "sv",
+    "shown": { "quantity": "3 burk", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 7, "amount_max": 14, "unit": "msk", "note": "ca 2 dl", "g_per_dl": 21.5 },
+    "factor": 1,
+    "choice": "ml-200",
+    "lang": "sv",
+    "shown": { "quantity": "105–210 ml", "also": "", "note": "ca 2 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": "hg", "note": "1 cup", "g_per_dl": 85 },
+    "factor": 10,
+    "choice": "both-50",
+    "lang": "sv",
+    "shown": { "quantity": "23,3 hg", "also": "10 cup", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1250, "amount_max": null, "unit": null, "note": "1 cup", "g_per_dl": 60 },
+    "factor": 1.5,
+    "choice": "written-50",
+    "lang": "en",
+    "shown": { "quantity": "1875", "also": "", "note": "1½ cup", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": null, "unit": "g", "note": "rumsvarmt, 1½ dl", "g_per_dl": 21.5 },
+    "factor": 0.5,
+    "choice": "over-50",
+    "lang": "sv",
+    "shown": { "quantity": "¾ dl", "also": "", "note": "rumsvarmt", "estimated": false },
+    "conflict": "1½ dl ≈ 32 g"
+  },
+  {
+    "row": { "amount": 3, "amount_max": null, "unit": "burk", "note": "1 cup", "g_per_dl": null },
+    "factor": 1,
+    "choice": "weight-0",
+    "lang": "sv",
+    "shown": { "quantity": "3 burk", "also": "", "note": "1 cup", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1.5, "amount_max": 2.25, "unit": "dl", "note": "ca 2 dl", "g_per_dl": 100 },
+    "factor": 1.5,
+    "choice": "written-200",
+    "lang": "en",
+    "shown": { "quantity": "2¼–3.38 dl", "also": "", "note": "ca 3 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": null, "unit": "klyfta", "note": "180 g", "g_per_dl": 100 },
+    "factor": 0.3333333333333333,
+    "choice": "weight-200",
+    "lang": "en",
+    "shown": { "quantity": "0.08 clove", "also": "", "note": "60 g", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.125, "amount_max": null, "unit": "kg", "note": "ca 60 g, siktat", "g_per_dl": 100 },
+    "factor": 1.5,
+    "choice": "ml-50",
+    "lang": "sv",
+    "shown": { "quantity": "188 ml", "also": "", "note": "ca 90 g, siktat", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 180, "amount_max": null, "unit": "portion", "note": "180 g", "g_per_dl": 100 },
+    "factor": 2,
+    "choice": "weight-0",
+    "lang": "en",
+    "shown": { "quantity": "360 serving", "also": "", "note": "360 g", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "tbsp", "note": "ca 2 dl", "g_per_dl": 140 },
+    "factor": 3,
+    "choice": "spoons-50",
+    "lang": "en",
+    "shown": { "quantity": "3 tbsp", "also": "", "note": "ca 6 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 50, "amount_max": 75, "unit": "nypa", "note": "ca 60 g, siktat", "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "over-50",
+    "lang": "en",
+    "shown": { "quantity": "50–75 pinch", "also": "", "note": "ca 60 g, siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": 3.495, "unit": "oz", "note": "180 g", "g_per_dl": null },
+    "factor": 0.5,
+    "choice": "ml-200",
+    "lang": "en",
+    "shown": { "quantity": "1.17–1.75 oz", "also": "", "note": "90 g", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": {
+      "amount": 1250,
+      "amount_max": null,
+      "unit": "portion",
+      "note": "ca 60 g, siktat",
+      "g_per_dl": 21.5
+    },
+    "factor": 0.3333333333333333,
+    "choice": "both-0",
+    "lang": "sv",
+    "shown": { "quantity": "417 port", "also": "", "note": "ca 20 g, siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": 1, "unit": "msk", "note": null, "g_per_dl": 60 },
+    "factor": 3,
+    "choice": "ml-50",
+    "lang": "sv",
+    "shown": { "quantity": "22,5–45 ml", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 425, "amount_max": null, "unit": "cl", "note": "ca 2 dl", "g_per_dl": 85 },
+    "factor": 0.3333333333333333,
+    "choice": "written-200",
+    "lang": "en",
+    "shown": { "quantity": "142 cl", "also": "", "note": "ca ⅔ dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": "kg", "note": "180 g", "g_per_dl": 100 },
+    "factor": 10,
+    "choice": "spoons-0",
+    "lang": "sv",
+    "shown": { "quantity": "", "also": "", "note": "1800 g", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "hg", "note": "100-120 g, kallt", "g_per_dl": null },
+    "factor": 0.5,
+    "choice": "spoons-0",
+    "lang": "sv",
+    "shown": { "quantity": "1 hg", "also": "", "note": "50-60 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": null, "unit": "tsk", "note": null, "g_per_dl": 21.5 },
+    "factor": 2,
+    "choice": "written-200",
+    "lang": "sv",
+    "shown": { "quantity": "½ tsk", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0, "amount_max": 0, "unit": "cup", "note": "2-3 msk", "g_per_dl": null },
+    "factor": 1,
+    "choice": "ml-200",
+    "lang": "en",
+    "shown": { "quantity": "0–0 cup", "also": "", "note": "2-3 msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 50, "amount_max": null, "unit": "g", "note": "siktat", "g_per_dl": 60 },
+    "factor": 0.3333333333333333,
+    "choice": "ml-0",
+    "lang": "sv",
+    "shown": { "quantity": "28 ml", "also": "", "note": "siktat", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "g", "note": "ca 60 g, siktat", "g_per_dl": 85 },
+    "factor": 1,
+    "choice": "weight-50",
+    "lang": "sv",
+    "shown": { "quantity": "2 g", "also": "", "note": "ca 60 g, siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": null, "unit": "portion", "note": "2-3 msk", "g_per_dl": null },
+    "factor": 0.5,
+    "choice": "ml-50",
+    "lang": "en",
+    "shown": { "quantity": "0.13 serving", "also": "", "note": "1-1½ msk", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 3, "amount_max": null, "unit": "skiva", "note": "180 g", "g_per_dl": 60 },
+    "factor": 0.3333333333333333,
+    "choice": "both-200",
+    "lang": "sv",
+    "shown": { "quantity": "1 skiva", "also": "", "note": "60 g", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1250, "amount_max": null, "unit": "oz", "note": "siktat", "g_per_dl": 100 },
+    "factor": 1,
+    "choice": "ml-200",
+    "lang": "sv",
+    "shown": { "quantity": "35440 ml", "also": "", "note": "siktat", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": "tbsp", "note": "180 g", "g_per_dl": null },
+    "factor": 10,
+    "choice": "weight-50",
+    "lang": "sv",
+    "shown": { "quantity": "1800 g", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 425, "amount_max": null, "unit": "g", "note": "ca 60 g, siktat", "g_per_dl": 60 },
+    "factor": 2,
+    "choice": "ml-0",
+    "lang": "sv",
+    "shown": { "quantity": "1415 ml", "also": "", "note": "ca 120 g, siktat", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": 1, "unit": "sats", "note": "rumsvarmt, 1½ dl", "g_per_dl": 85 },
+    "factor": 0.3333333333333333,
+    "choice": "ml-50",
+    "lang": "sv",
+    "shown": { "quantity": "0,17–0,33 sats", "also": "", "note": "rumsvarmt, ½ dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": null, "note": "100-120 g, kallt", "g_per_dl": 60 },
+    "factor": 1,
+    "choice": "written-50",
+    "lang": "sv",
+    "shown": { "quantity": "", "also": "", "note": "100-120 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0, "amount_max": null, "unit": "floz", "note": "ca 60 g, siktat", "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "over-50",
+    "lang": "en",
+    "shown": { "quantity": "0 fl oz", "also": "", "note": "ca 60 g, siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 12, "amount_max": null, "unit": "cup", "note": "2-3 msk", "g_per_dl": 100 },
+    "factor": 1,
+    "choice": "weight-0",
+    "lang": "en",
+    "shown": { "quantity": "2.84 kg", "also": "", "note": "2-3 msk", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1250, "amount_max": null, "unit": "msk", "note": "1 cup", "g_per_dl": 21.5 },
+    "factor": 1,
+    "choice": "ml-200",
+    "lang": "en",
+    "shown": { "quantity": "18750 ml", "also": "", "note": "1 cup", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "msk", "note": "ca 60 g, siktat", "g_per_dl": 21.5 },
+    "factor": 1,
+    "choice": "written-50",
+    "lang": "en",
+    "shown": { "quantity": "2 tbsp", "also": "", "note": "ca 60 g, siktat", "estimated": false },
+    "conflict": "2 tbsp ≈ 6.5 g"
+  },
+  {
+    "row": {
+      "amount": 1250,
+      "amount_max": null,
+      "unit": "nypa",
+      "note": "100-120 g, kallt",
+      "g_per_dl": null
+    },
+    "factor": 0.3333333333333333,
+    "choice": "both-200",
+    "lang": "en",
+    "shown": { "quantity": "417 pinch", "also": "", "note": "33.3-40 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": 1.5, "unit": "l", "note": null, "g_per_dl": 100 },
+    "factor": 0.25,
+    "choice": "both-0",
+    "lang": "sv",
+    "shown": { "quantity": "¼–0,38 l", "also": "250–375 g", "note": "", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.125, "amount_max": null, "unit": "lb", "note": "siktat", "g_per_dl": 100 },
+    "factor": 10,
+    "choice": "over-50",
+    "lang": "sv",
+    "shown": { "quantity": "565 g", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 180, "amount_max": null, "unit": "cl", "note": "ca 2 dl", "g_per_dl": 21.5 },
+    "factor": 0.3333333333333333,
+    "choice": "both-200",
+    "lang": "sv",
+    "shown": { "quantity": "60 cl", "also": "129 g", "note": "ca ⅔ dl", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0, "amount_max": null, "unit": "g", "note": "1 cup", "g_per_dl": 100 },
+    "factor": 2,
+    "choice": "weight-50",
+    "lang": "en",
+    "shown": { "quantity": "0 g", "also": "", "note": "2 cup", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1.5, "amount_max": null, "unit": "cup", "note": "siktat", "g_per_dl": 60 },
+    "factor": 0.3333333333333333,
+    "choice": "spoons-200",
+    "lang": "sv",
+    "shown": { "quantity": "1,2 dl", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 3, "amount_max": null, "unit": "paket", "note": "siktat", "g_per_dl": 85 },
+    "factor": 1,
+    "choice": "both-0",
+    "lang": "en",
+    "shown": { "quantity": "3 packet", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 12, "amount_max": null, "unit": "klyfta", "note": "ca 60 g, siktat", "g_per_dl": 140 },
+    "factor": 2,
+    "choice": "weight-0",
+    "lang": "sv",
+    "shown": { "quantity": "24 klyfta", "also": "", "note": "ca 120 g, siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": {
+      "amount": 0.125,
+      "amount_max": 0.15625,
+      "unit": "oz",
+      "note": "ca 60 g, siktat",
+      "g_per_dl": null
+    },
+    "factor": 0.25,
+    "choice": "ml-200",
+    "lang": "en",
+    "shown": { "quantity": "0.03–0.04 oz", "also": "", "note": "ca 15 g, siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.125, "amount_max": null, "unit": "portion", "note": null, "g_per_dl": 85 },
+    "factor": 1.5,
+    "choice": "spoons-200",
+    "lang": "sv",
+    "shown": { "quantity": "0,19 port", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1.5, "amount_max": null, "unit": "msk", "note": "ca 60 g, siktat", "g_per_dl": 85 },
+    "factor": 1,
+    "choice": "weight-200",
+    "lang": "sv",
+    "shown": { "quantity": "60 g", "also": "", "note": "siktat", "estimated": false },
+    "conflict": "1½ msk ≈ 19 g"
+  },
+  {
+    "row": { "amount": 0, "amount_max": null, "unit": "g", "note": null, "g_per_dl": 21.5 },
+    "factor": 1,
+    "choice": "over-0",
+    "lang": "en",
+    "shown": { "quantity": "0 g", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 7, "amount_max": null, "unit": "dl", "note": "siktat", "g_per_dl": 60 },
+    "factor": 0.5,
+    "choice": "over-50",
+    "lang": "sv",
+    "shown": { "quantity": "210 g", "also": "", "note": "siktat", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": null, "unit": "g", "note": null, "g_per_dl": null },
+    "factor": 3,
+    "choice": "ml-200",
+    "lang": "sv",
+    "shown": { "quantity": "1,5 g", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 180, "amount_max": null, "unit": "oz", "note": "100-120 g, kallt", "g_per_dl": 140 },
+    "factor": 10,
+    "choice": "weight-50",
+    "lang": "en",
+    "shown": { "quantity": "51 kg", "also": "", "note": "1000-1200 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 12, "amount_max": null, "unit": "g", "note": "ca 60 g, siktat", "g_per_dl": 100 },
+    "factor": 2,
+    "choice": "ml-200",
+    "lang": "en",
+    "shown": { "quantity": "24 ml", "also": "", "note": "ca 120 g, siktat", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": "tsk", "note": "1 cup", "g_per_dl": 21.5 },
+    "factor": 0.25,
+    "choice": "spoons-200",
+    "lang": "sv",
+    "shown": { "quantity": "", "also": "", "note": "¼ cup", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1250, "amount_max": null, "unit": "hg", "note": "ca 2 dl", "g_per_dl": 100 },
+    "factor": 10,
+    "choice": "over-50",
+    "lang": "sv",
+    "shown": { "quantity": "12500 hg", "also": "", "note": "", "estimated": false },
+    "conflict": "2 dl ≈ 200 g"
+  },
+  {
+    "row": { "amount": 425, "amount_max": null, "unit": "hg", "note": "ca 2 dl", "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "ml-50",
+    "lang": "sv",
+    "shown": { "quantity": "200 ml", "also": "", "note": "", "estimated": false },
+    "conflict": "2 dl ≈ 280 g"
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "g", "note": "7 oz", "g_per_dl": 60 },
+    "factor": 0.25,
+    "choice": "written-50",
+    "lang": "sv",
+    "shown": { "quantity": "0,5 g", "also": "", "note": "1,75 oz", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 425, "amount_max": 850, "unit": "ml", "note": "ca 2 dl", "g_per_dl": 85 },
+    "factor": 2,
+    "choice": "ml-50",
+    "lang": "sv",
+    "shown": { "quantity": "850–1700 ml", "also": "", "note": "ca 4 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1.5, "amount_max": null, "unit": "krm", "note": "siktat", "g_per_dl": 140 },
+    "factor": 1.5,
+    "choice": "both-50",
+    "lang": "sv",
+    "shown": { "quantity": "2¼ krm", "also": "3,1 g", "note": "siktat", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": null, "unit": "burk", "note": "1 cup", "g_per_dl": 100 },
+    "factor": 3,
+    "choice": "weight-0",
+    "lang": "en",
+    "shown": { "quantity": "0.75 can", "also": "", "note": "1 cup", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": {
+      "amount": 180,
+      "amount_max": null,
+      "unit": "klyfta",
+      "note": "100-120 g, kallt",
+      "g_per_dl": 21.5
+    },
+    "factor": 1,
+    "choice": "spoons-0",
+    "lang": "sv",
+    "shown": { "quantity": "180 klyfta", "also": "", "note": "100-120 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 3, "amount_max": null, "unit": null, "note": "7 oz", "g_per_dl": 140 },
+    "factor": 10,
+    "choice": "weight-50",
+    "lang": "sv",
+    "shown": { "quantity": "30", "also": "", "note": "70 oz", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1, "amount_max": null, "unit": "g", "note": "1 cup", "g_per_dl": 85 },
+    "factor": 0.3333333333333333,
+    "choice": "ml-0",
+    "lang": "sv",
+    "shown": { "quantity": "79 ml", "also": "", "note": "", "estimated": false },
+    "conflict": "1 cup ≈ 200 g"
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": null, "unit": "nypa", "note": null, "g_per_dl": 100 },
+    "factor": 10,
+    "choice": "ml-0",
+    "lang": "en",
+    "shown": { "quantity": "5 pinch", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": 0.5, "unit": "klyfta", "note": "ca 2 dl", "g_per_dl": null },
+    "factor": 1,
+    "choice": "written-0",
+    "lang": "sv",
+    "shown": { "quantity": "0,25–0,5 klyfta", "also": "", "note": "ca 2 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 180, "amount_max": null, "unit": "klyfta", "note": null, "g_per_dl": 140 },
+    "factor": 10,
+    "choice": "both-200",
+    "lang": "sv",
+    "shown": { "quantity": "1800 klyfta", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": "lb", "note": "7 oz", "g_per_dl": 85 },
+    "factor": 3,
+    "choice": "ml-0",
+    "lang": "sv",
+    "shown": { "quantity": "3730 ml", "also": "", "note": "21 oz", "estimated": true },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.125, "amount_max": null, "unit": "g", "note": null, "g_per_dl": 85 },
+    "factor": 1,
+    "choice": "over-0",
+    "lang": "en",
+    "shown": { "quantity": "0.13 g", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": null, "unit": "dl", "note": "7 oz", "g_per_dl": 21.5 },
+    "factor": 3,
+    "choice": "both-200",
+    "lang": "en",
+    "shown": { "quantity": "7 dl", "also": "21 oz", "note": "", "estimated": false },
+    "conflict": "2⅓ dl ≈ 50 g"
+  },
+  {
+    "row": {
+      "amount": 425,
+      "amount_max": null,
+      "unit": "klyfta",
+      "note": "ca 60 g, siktat",
+      "g_per_dl": 140
+    },
+    "factor": 1,
+    "choice": "spoons-200",
+    "lang": "en",
+    "shown": { "quantity": "425 clove", "also": "", "note": "ca 60 g, siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0, "amount_max": null, "unit": "krm", "note": "100-120 g, kallt", "g_per_dl": null },
+    "factor": 0.25,
+    "choice": "weight-200",
+    "lang": "en",
+    "shown": { "quantity": "0 ml", "also": "", "note": "25-30 g, kallt", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 100, "amount_max": null, "unit": "dl", "note": "7 oz", "g_per_dl": 60 },
+    "factor": 3,
+    "choice": "over-50",
+    "lang": "en",
+    "shown": { "quantity": "595 g", "also": "", "note": "", "estimated": false },
+    "conflict": "100 dl ≈ 6 kg"
+  },
+  {
+    "row": { "amount": 0.5, "amount_max": 0.625, "unit": "dl", "note": "ca 2 dl", "g_per_dl": 140 },
+    "factor": 0.25,
+    "choice": "written-50",
+    "lang": "sv",
+    "shown": { "quantity": "⅛–⅛ dl", "also": "", "note": "ca ½ dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": null, "amount_max": null, "unit": "tsp", "note": null, "g_per_dl": 100 },
+    "factor": 1,
+    "choice": "weight-50",
+    "lang": "en",
+    "shown": { "quantity": "", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2.33, "amount_max": 2.9125, "unit": "hg", "note": "1 cup", "g_per_dl": 85 },
+    "factor": 0.25,
+    "choice": "ml-0",
+    "lang": "en",
+    "shown": { "quantity": "53–66 ml", "also": "", "note": "", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0, "amount_max": 0, "unit": "skiva", "note": "rumsvarmt, 1½ dl", "g_per_dl": 100 },
+    "factor": 10,
+    "choice": "weight-0",
+    "lang": "sv",
+    "shown": { "quantity": "0–0 skiva", "also": "", "note": "rumsvarmt, 15 dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 2, "amount_max": null, "unit": "krm", "note": "rumsvarmt, 1½ dl", "g_per_dl": 140 },
+    "factor": 1,
+    "choice": "over-200",
+    "lang": "sv",
+    "shown": { "quantity": "2 krm", "also": "", "note": "rumsvarmt, 1½ dl", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 7, "amount_max": null, "unit": "g", "note": "7 oz", "g_per_dl": 21.5 },
+    "factor": 1.5,
+    "choice": "written-200",
+    "lang": "sv",
+    "shown": { "quantity": "10,5 g", "also": "", "note": "10,5 oz", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 1250, "amount_max": null, "unit": "tsk", "note": "siktat", "g_per_dl": 60 },
+    "factor": 0.5,
+    "choice": "ml-50",
+    "lang": "sv",
+    "shown": { "quantity": "3125 ml", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  },
+  {
+    "row": { "amount": 0.25, "amount_max": null, "unit": "cl", "note": "ca 60 g, siktat", "g_per_dl": null },
+    "factor": 10,
+    "choice": "weight-200",
+    "lang": "sv",
+    "shown": { "quantity": "600 g", "also": "", "note": "siktat", "estimated": false },
+    "conflict": null
+  }
+]

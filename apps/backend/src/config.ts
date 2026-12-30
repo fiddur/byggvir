@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
+import pkg from '../../../package.json' with { type: 'json' }
+
 export interface GoogleClient {
   client_id: string
   client_secret: string
@@ -19,6 +21,10 @@ export interface Config {
   livsmedelsverket_url: string
   web_dist: string
   secure_cookies: boolean
+  version: string
+  build: string
+  apk_file: string
+  apk_id: string
 }
 
 type Env = Record<string, string | undefined>
@@ -33,6 +39,15 @@ const stored = (dir: string, name: string): string => {
 
   return made
 }
+
+const root = path.join(import.meta.dirname, '..', '..', '..')
+
+const appBuild = (env: Env): Pick<Config, 'version' | 'build' | 'apk_file' | 'apk_id'> => ({
+  version: env.BYGGVIR_VERSION ?? pkg.version,
+  build: env.BUILD_SHA ?? 'dev',
+  apk_file: path.resolve(env.APK_FILE ?? path.join(root, 'apk', 'byggvir.apk')),
+  apk_id: env.APK_ID ?? 'io.github.fiddur.byggvir',
+})
 
 export const readConfig = (env: Env): Config => {
   const data_dir = path.resolve(env.DATA_DIR ?? './data')
@@ -58,5 +73,6 @@ export const readConfig = (env: Env): Config => {
     ).replace(/\/+$/, ''),
     web_dist: path.resolve(env.WEB_DIST ?? path.join(import.meta.dirname, '..', '..', 'web', 'dist')),
     secure_cookies: public_url.startsWith('https://'),
+    ...appBuild(env),
   }
 }

@@ -64,12 +64,16 @@ const read = (request: FastifyRequest, deps: Deps): Viewer | undefined => {
   const bearer = bearerOf(request)
   if (bearer !== undefined) {
     const forMcp = request.url.split('?')[0] === '/mcp'
-    const account = accountForApiToken(deps, bearer)
-    if (account !== undefined) return { account, via: 'token', read_only: false }
+    const owner = accountForApiToken(deps, bearer)
+    if (owner !== undefined) return { account: owner, via: 'token', read_only: false }
 
-    const access = forMcp || isAppRead(request) ? accessFor(deps, bearer) : undefined
+    const access = accessFor(deps, bearer)
+    if (access === undefined) return undefined
 
-    return access === undefined ? undefined : { ...access, via: 'token' }
+    const { account: person, read_only, is_own_app } = access
+    if (is_own_app) return { account: person, via: 'session', read_only }
+
+    return forMcp || isAppRead(request) ? { account: person, via: 'token', read_only } : undefined
   }
 
   const token = readCookie(request.headers.cookie, SESSION_COOKIE)
@@ -85,10 +89,11 @@ export const viewerOf = (request: FastifyRequest, deps: Deps): Viewer | undefine
   return resolved.get(request)
 }
 
+const isDeadBearer = (bearer: string | undefined, deps: Deps): boolean =>
+  bearer?.startsWith('bya_') === true && accessFor(deps, bearer) === undefined
+
 export const hasDeadAppToken = (request: FastifyRequest, deps: Deps): boolean =>
-  bearerOf(request)?.startsWith('bya_') === true &&
-  isAppRead(request) &&
-  viewerOf(request, deps) === undefined
+  isDeadBearer(bearerOf(request), deps) && (isAppRead(request) || request.url.startsWith('/api/'))
 
 export const sameOrigin = (request: FastifyRequest, deps: Deps): boolean => {
   const origin = request.headers.origin
