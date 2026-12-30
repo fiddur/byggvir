@@ -655,14 +655,14 @@ const en: Record<Key, string> = {
   import_running: 'A fetch is already running.',
 }
 
-const texts: Record<Lang, Record<Key, string>> = { sv, en }
+export const editorTexts: Record<Lang, Record<Key, string>> = { sv, en }
 
 export type Say = (key: Key) => string
 
 export const sayIn =
   (lang: Lang): Say =>
   (key) =>
-    texts[lang][key]
+    editorTexts[lang][key]
 
 const isKey = (code: string): code is Key => code in sv
 

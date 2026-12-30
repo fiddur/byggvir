@@ -1,0 +1,1 @@
+[{"text":"both-50","choice":{"mode":"both","limit":50}},{"text":"weight","choice":{"mode":"weight","limit":50}},{"text":"over-120","choice":{"mode":"over","limit":120}},{"text":"x","choice":{"mode":"both","limit":50}},{"text":"","choice":{"mode":"both","limit":50}},{"text":"ml--3","choice":{"mode":"ml","limit":50}},{"text":"spoons-12.5","choice":{"mode":"spoons","limit":12.5}}]

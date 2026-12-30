@@ -1,0 +1,20 @@
+{
+  "name": "byggvir-android",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "write": "node shared/write.ts",
+    "test": "vitest run --dir shared",
+    "check": "tsc --noEmit && oxlint -c ../../.oxlintrc.json --type-aware shared",
+    "fix": "oxfmt . && oxlint -c ../../.oxlintrc.json --fix shared"
+  },
+  "dependencies": {
+    "@byggvir/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "vitest": "^5"
+  }
+}

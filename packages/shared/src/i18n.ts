@@ -289,9 +289,9 @@ const en: Record<TextKey, string> = {
   offline: 'You are offline. Recipes you have opened before can still be read.',
 }
 
-const texts: Record<Lang, Record<TextKey, string>> = { sv, en }
+export const siteTexts: Record<Lang, Record<TextKey, string>> = { sv, en }
 
-export const t = (lang: Lang, key: TextKey): string => texts[lang][key]
+export const t = (lang: Lang, key: TextKey): string => siteTexts[lang][key]
 
 export const langs: readonly Lang[] = ['sv', 'en']
 
