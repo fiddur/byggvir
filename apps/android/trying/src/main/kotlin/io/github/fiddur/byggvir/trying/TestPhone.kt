@@ -1,0 +1,148 @@
+package io.github.fiddur.byggvir.trying
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.Build
+import androidx.core.net.toUri
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import org.junit.rules.ExternalResource
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+import java.io.File
+import java.net.URLEncoder
+
+const val APP = "io.github.fiddur.byggvir.develop"
+
+private val slowness = InstrumentationRegistry.getArguments().getString("slowness", "1").toLong()
+val WAIT = 20_000L * slowness
+
+private const val BROWSER_ROLE = "android.app.role.BROWSER"
+
+class TestPhone(private val address: String? = site) : ExternalResource() {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val arguments = InstrumentationRegistry.getArguments()
+    val device: UiDevice = UiDevice.getInstance(instrumentation)
+
+    override fun before() {
+        Configurator.getInstance().setWaitForIdleTimeout(2_000L * slowness)
+        shell("pm clear $APP")
+        if (Build.VERSION.SDK_INT >= 33) shell("pm grant $APP android.permission.POST_NOTIFICATIONS")
+        wake()
+        MadeUpBrowser.visited.clear()
+        if (address != null) open(address)
+    }
+
+    override fun after() {
+        shell("am force-stop $APP")
+    }
+
+    fun shell(command: String): String = device.executeShellCommand(command)
+
+    fun wake() {
+        device.wakeUp()
+        shell("wm dismiss-keyguard")
+    }
+
+    fun start() {
+        shell("am start -W -n $APP/io.github.fiddur.byggvir.MainActivity")
+        check(device.wait(Until.hasObject(By.pkg(APP)), WAIT)) { "The app did not start" }
+    }
+
+    fun open(address: String, path: String = "/") {
+        val link = "byggvir://open?address=${URLEncoder.encode(address, "UTF-8")}&path=${URLEncoder.encode(path, "UTF-8")}"
+        instrumentation.context.startActivity(
+            Intent(Intent.ACTION_VIEW, link.toUri()).setPackage(APP).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        if (path == "/") find(tag("front"))
+    }
+
+    fun tag(name: String): BySelector = By.res(name)
+
+    fun find(what: BySelector, wait: Long = WAIT): UiObject2 =
+        checkNotNull(device.wait(Until.findObject(what), wait)) { "Found no $what" }
+
+    fun isGone(what: BySelector): Boolean = device.wait(Until.gone(what), WAIT) == true
+
+    fun has(what: BySelector, wait: Long = 0): Boolean = device.wait(Until.hasObject(what), wait) == true
+
+    fun press(what: BySelector) = repeatedly { find(what).click() }
+
+    fun press(name: String) = press(tag(name))
+
+    fun pressText(text: String) = press(By.text(text))
+
+    fun write(name: String, text: String) = repeatedly {
+        val field = find(tag(name))
+        val box = if (field.className.endsWith("EditText")) field else field.findObject(By.clazz("android.widget.EditText"))
+        checkNotNull(box) { "Nowhere to write in $name" }.text = text
+    }
+
+    fun reach(what: BySelector, inside: BySelector, times: Int = 14): UiObject2 {
+        repeat(times) {
+            val found = device.findObject(what)
+            if (found != null && isInside(found)) return found
+            repeatedly { find(inside).apply { setGestureMargins(20, 160, 20, 220) }.scroll(Direction.DOWN, 0.5f) }
+        }
+
+        return find(what)
+    }
+
+    private fun isInside(found: UiObject2): Boolean = try {
+        found.visibleBounds.let { it.height() > 20 && it.centerY() < device.displayHeight * 0.86 }
+    } catch (_: StaleObjectException) {
+        false
+    }
+
+    fun repeatedly(work: () -> Unit) {
+        repeat(4) {
+            try {
+                return work()
+            } catch (_: StaleObjectException) {
+                Thread.sleep(300)
+            }
+        }
+        work()
+    }
+
+    fun signIn() {
+        beTheBrowser()
+        press("tab_more")
+        press("sign_in")
+        find(tag("sign_out"), WAIT * 2)
+        press("tab_recipes")
+        find(tag("front"))
+    }
+
+    private fun beTheBrowser() {
+        val me = instrumentation.context.packageName
+        if (Build.VERSION.SDK_INT >= 29) {
+            shell("cmd role add-role-holder $BROWSER_ROLE $me")
+        } else {
+            val others = instrumentation.context.packageManager
+                .queryIntentActivities(Intent(Intent.ACTION_VIEW, "http://example.org".toUri()), 0)
+                .map { it.activityInfo.packageName }.filter { it != me }
+            others.forEach { shell("pm disable-user --user 0 $it") }
+        }
+    }
+
+    fun shoot(name: String) {
+        val folder = File(arguments.getString("additionalTestOutputDir") ?: return)
+        device.waitForIdle()
+        val picture = instrumentation.uiAutomation.takeScreenshot() ?: return
+        folder.mkdirs()
+        File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
+
+class PictureOfFailure(private val phone: TestPhone) : TestWatcher() {
+    override fun failed(e: Throwable, description: Description) =
+        phone.shoot("failed-${description.testClass.simpleName}-${description.methodName}")
+}

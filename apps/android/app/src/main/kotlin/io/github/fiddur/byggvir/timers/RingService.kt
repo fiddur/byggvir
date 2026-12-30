@@ -19,6 +19,7 @@ import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import io.github.fiddur.byggvir.core.CookTimer
 import io.github.fiddur.byggvir.R
 import io.github.fiddur.byggvir.core.RING_FOR
 import io.github.fiddur.byggvir.core.isRinging

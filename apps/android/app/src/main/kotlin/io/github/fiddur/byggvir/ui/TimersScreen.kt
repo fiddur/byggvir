@@ -69,8 +69,8 @@ import io.github.fiddur.byggvir.core.isPaused
 import io.github.fiddur.byggvir.core.isRinging
 import io.github.fiddur.byggvir.core.left
 import io.github.fiddur.byggvir.core.stepMinutes
-import io.github.fiddur.byggvir.timers.CookTimer
-import io.github.fiddur.byggvir.timers.Kitchen
+import io.github.fiddur.byggvir.core.CookTimer
+import io.github.fiddur.byggvir.core.Kitchen
 import kotlinx.coroutines.delay
 import java.util.Date
 

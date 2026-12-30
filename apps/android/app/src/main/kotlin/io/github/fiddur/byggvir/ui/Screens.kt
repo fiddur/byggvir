@@ -65,7 +65,7 @@ import io.github.fiddur.byggvir.Site
 import io.github.fiddur.byggvir.Updater
 import io.github.fiddur.byggvir.core.SiteText
 import io.github.fiddur.byggvir.core.Wording
-import io.github.fiddur.byggvir.timers.Kitchen
+import io.github.fiddur.byggvir.core.Kitchen
 import kotlinx.coroutines.launch
 
 private const val SLIDE = 260

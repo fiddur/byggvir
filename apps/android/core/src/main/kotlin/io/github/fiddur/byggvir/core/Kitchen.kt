@@ -1,29 +1,22 @@
-package io.github.fiddur.byggvir.timers
+package io.github.fiddur.byggvir.core
 
-import android.content.Context
-import android.content.SharedPreferences
-import android.os.SystemClock
-import androidx.core.content.edit
-import io.github.fiddur.byggvir.core.Timer
-import io.github.fiddur.byggvir.core.adjusted
-import io.github.fiddur.byggvir.core.isForgotten
-import io.github.fiddur.byggvir.core.isRinging
-import io.github.fiddur.byggvir.core.paused
-import io.github.fiddur.byggvir.core.resumed
-import io.github.fiddur.byggvir.core.startTimer
-import io.github.fiddur.byggvir.core.wire
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlin.math.abs
 
-private const val TIMERS = "timers"
-private const val CLOCK = "clock"
 private const val NOTABLE = 1_000L
 
 @Serializable
 data class CookTimer(val key: Int, val address: String, val timer: Timer)
+
+data class KeptTimers(val timers: List<CookTimer> = emptyList(), val clock: Long = 0, val boot: Int = -1)
+
+interface TimerShelf {
+    fun read(): KeptTimers
+
+    fun save(kept: KeptTimers)
+}
 
 interface Bells {
     fun set(held: CookTimer)
@@ -36,12 +29,13 @@ interface Bells {
 }
 
 class Kitchen(
-    private val saved: SharedPreferences,
+    private val shelf: TimerShelf,
     private val bells: Bells,
-    private val now: () -> Long = System::currentTimeMillis,
-    private val sinceStart: () -> Long = SystemClock::elapsedRealtime,
+    private val now: () -> Long,
+    private val sinceStart: () -> Long,
+    private val boot: () -> Int,
 ) {
-    private val current = MutableStateFlow(read())
+    private val current = MutableStateFlow(shelf.read().timers)
 
     val timers: StateFlow<List<CookTimer>> = current
 
@@ -78,14 +72,15 @@ class Kitchen(
         val at = now()
         val (forgotten, held) = current.value.partition { it.timer.isForgotten(at) }
         forgotten.forEach(bells::unset)
-        if (forgotten.isNotEmpty()) hold(held) else bells.show(held, at)
+        if (forgotten.isNotEmpty() || shelf.read().boot != boot()) hold(held) else bells.show(held, at)
         held.forEach(::arrange)
         if (held.any { it.timer.isRinging(at) }) bells.ring()
     }
 
     @Synchronized
     fun clockMoved() {
-        val moved = now() - sinceStart() - saved.getLong(CLOCK, now() - sinceStart())
+        val kept = shelf.read()
+        val moved = if (kept.boot == boot()) clock() - kept.clock else 0
         if (abs(moved) >= NOTABLE) {
             hold(current.value.map { held -> held.copy(timer = held.timer.copy(endsAt = held.timer.endsAt?.plus(moved))) })
         }
@@ -104,21 +99,11 @@ class Kitchen(
         if (endsAt != null && endsAt > now()) bells.set(held) else bells.unset(held)
     }
 
+    private fun clock(): Long = now() - sinceStart()
+
     private fun hold(timers: List<CookTimer>) {
-        saved.edit(commit = true) {
-            putString(TIMERS, wire.encodeToString(timers))
-            putLong(CLOCK, now() - sinceStart())
-        }
+        shelf.save(KeptTimers(timers, clock(), boot()))
         current.value = timers
         bells.show(timers, now())
     }
-
-    private fun read(): List<CookTimer> = try {
-        saved.getString(TIMERS, null)?.let { wire.decodeFromString(it) } ?: emptyList()
-    } catch (_: SerializationException) {
-        emptyList()
-    }
 }
-
-fun kitchenIn(context: Context): Kitchen =
-    Kitchen(context.getSharedPreferences("timers", Context.MODE_PRIVATE), PhoneBells(context))

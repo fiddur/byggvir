@@ -99,7 +99,7 @@ import io.github.fiddur.byggvir.core.mainFreeFrom
 import io.github.fiddur.byggvir.core.overview
 import io.github.fiddur.byggvir.core.shoppingName
 import io.github.fiddur.byggvir.core.splitTimes
-import io.github.fiddur.byggvir.timers.Kitchen
+import io.github.fiddur.byggvir.core.Kitchen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive

@@ -16,7 +16,7 @@ import io.github.fiddur.byggvir.core.InstalledApp
 import io.github.fiddur.byggvir.core.cameFrom
 import io.github.fiddur.byggvir.core.hashOf
 import io.github.fiddur.byggvir.core.tryingToConnectAgain
-import io.github.fiddur.byggvir.timers.Kitchen
+import io.github.fiddur.byggvir.core.Kitchen
 import io.github.fiddur.byggvir.timers.kitchenIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

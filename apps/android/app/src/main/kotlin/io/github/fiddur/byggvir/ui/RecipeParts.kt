@@ -93,7 +93,7 @@ import io.github.fiddur.byggvir.core.readNumber
 import io.github.fiddur.byggvir.core.showMeasures
 import io.github.fiddur.byggvir.core.stepServings
 import io.github.fiddur.byggvir.core.unitById
-import io.github.fiddur.byggvir.timers.CookTimer
+import io.github.fiddur.byggvir.core.CookTimer
 import kotlinx.coroutines.flow.drop
 
 private const val LONGEST_NUMBER = 8

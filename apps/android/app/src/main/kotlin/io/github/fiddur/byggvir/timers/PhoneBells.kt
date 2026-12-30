@@ -16,6 +16,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
+import io.github.fiddur.byggvir.core.CookTimer
+import io.github.fiddur.byggvir.core.Bells
 import io.github.fiddur.byggvir.MainActivity
 import io.github.fiddur.byggvir.R
 import io.github.fiddur.byggvir.core.Lang
