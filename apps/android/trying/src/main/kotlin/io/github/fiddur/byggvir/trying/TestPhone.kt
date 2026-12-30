@@ -43,6 +43,7 @@ class TestPhone(
         if (isNew) shell("pm clear $APP")
         if (Build.VERSION.SDK_INT >= 33) shell("pm grant $APP android.permission.POST_NOTIFICATIONS")
         wake()
+        device.pressHome()
         MadeUpBrowser.visited.clear()
         if (address != null) openOrShoot(address)
     }

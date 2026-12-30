@@ -52,8 +52,8 @@ Until there is a key, the server carries no app: `/android` answers 404 and noth
 4. Add what the script prints to that environment: the secrets `ANDROID_KEY` and `ANDROID_KEY_PASSWORD`, and
    the variable `ANDROID_SIGNER`.
 
-The next push to `main` then builds the app, signs it in a job of its own, checks that the right key was used,
-and puts it in the image. Every build has a version of its own, `0.1.<number of the build>`.
+The next push to `main`, or a second run of the latest build there, then builds the app, signs it in a job of
+its own, checks that the right key was used, and puts it in the image. Every build has a version of its own, `0.1.<number of the build>`.
 
 A fork that wants its own app makes its own key and changes `applicationId` in `apps/android/app/build.gradle.kts`,
 `APK_ID` and the signer.
