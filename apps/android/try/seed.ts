@@ -131,7 +131,7 @@ export const seed = async (deps: Deps): Promise<{ elin: string; brownies: string
 
   setSettings(deps.db, { site_name: 'Ekbackens recept', intro: 'Det vi lagar hemma, **testat många gånger**.' })
   const write = async (input: RecipeInput, hue?: Hue): Promise<string> => {
-    const made = createRecipe(deps, recipeInputSchema.parse(input), elin)
+    const made = createRecipe(deps, recipeInputSchema.parse({ is_public: true, ...input }), elin)
     const image = hue === undefined ? undefined : await storeImage(deps, await picture(hue), elin)
     if (image !== undefined) setRecipeImage(deps, made.id, image)
 

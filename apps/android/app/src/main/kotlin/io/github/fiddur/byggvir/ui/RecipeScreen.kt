@@ -90,6 +90,7 @@ import io.github.fiddur.byggvir.core.SiteText
 import io.github.fiddur.byggvir.core.SourceRelation
 import io.github.fiddur.byggvir.core.Step
 import io.github.fiddur.byggvir.core.TextPart
+import io.github.fiddur.byggvir.core.Wording
 import io.github.fiddur.byggvir.core.allergenClaim
 import io.github.fiddur.byggvir.core.blocksOf
 import io.github.fiddur.byggvir.core.formatMinutes
@@ -722,8 +723,15 @@ private fun Rating(recipe: Recipe) {
 }
 
 @Composable
-fun Naming(title: String, label: String, onClose: () -> Unit, onNamed: (String) -> Unit) {
-    var name by rememberSaveable { mutableStateOf("") }
+fun Naming(
+    title: String,
+    label: String,
+    onClose: () -> Unit,
+    first: String = "",
+    go: Wording = EditorText.ADD,
+    onNamed: (String) -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(first) }
     fun done() {
         if (name.isBlank()) return
         onClose()
@@ -734,7 +742,7 @@ fun Naming(title: String, label: String, onClose: () -> Unit, onNamed: (String) 
         onDismissRequest = onClose,
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = { Field(label, name, { name = it.take(200) }, Modifier.testTag("name"), onDone = ::done) },
-        confirmButton = { QuietButton(say(EditorText.ADD), ::done) },
+        confirmButton = { QuietButton(say(go), ::done) },
         dismissButton = { QuietButton(say(PhoneText.CANCEL), onClose) },
         containerColor = colors.surface,
     )

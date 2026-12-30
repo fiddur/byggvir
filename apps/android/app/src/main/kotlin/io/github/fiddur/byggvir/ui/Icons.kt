@@ -64,6 +64,7 @@ object Icons {
     )
     val list by drawing("list", "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01")
     val picture by drawing("picture", "M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9h.01")
+    val camera by drawing("camera", "M4 7.5h3.5L9 5h6l1.5 2.5H20V19H4z" + circle(12f, 13f, 3.5f))
     val people by drawing(
         "people",
         circle(9f, 8f, 3.5f) + "M2.5 20c.6-3.8 3-6 6.5-6s5.9 2.2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4" +

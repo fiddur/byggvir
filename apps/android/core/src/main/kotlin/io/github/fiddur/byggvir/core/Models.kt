@@ -404,3 +404,6 @@ data class LeadsTo(val url: String)
 
 @Serializable
 data class Added(val added: Int)
+
+@Serializable
+data class MadeInvite(val id: String, val url: String, val multiUse: Boolean = false)

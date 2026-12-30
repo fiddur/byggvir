@@ -45,8 +45,8 @@ import kotlin.math.roundToInt
 
 val recipeCells = GridCells.Adaptive(158.dp)
 
-fun belowBar(padding: PaddingValues): PaddingValues =
-    PaddingValues(16.dp, 0.dp, 16.dp, padding.calculateBottomPadding() + 24.dp)
+fun belowBar(padding: PaddingValues, forButton: Boolean = false): PaddingValues =
+    PaddingValues(16.dp, 0.dp, 16.dp, padding.calculateBottomPadding() + if (forButton) 96.dp else 24.dp)
 
 @Composable
 fun Stars(rating: Double?, count: Int, modifier: Modifier = Modifier) {

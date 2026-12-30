@@ -113,6 +113,14 @@ class Going(private val navigation: NavHostController, private val context: Cont
         }
     }
 
+    fun afterSaving(id: String) {
+        if (navigation.previousBackStackEntry?.destination?.hasRoute<RecipeRoute>() == true) {
+            navigation.popBackStack()
+        } else {
+            instead(RecipeRoute(id = id))
+        }
+    }
+
     fun toRecipe(id: String) = to(RecipeRoute(id = id))
 
     fun toWeb(path: String) = context.openPage(site.whole(path), context.phone.lang.value)

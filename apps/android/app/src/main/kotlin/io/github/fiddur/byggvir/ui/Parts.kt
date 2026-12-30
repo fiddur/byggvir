@@ -183,9 +183,10 @@ fun Frame(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     floating: @Composable () -> Unit = {},
+    isPinned: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val behavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val behavior = if (isPinned) TopAppBarDefaults.pinnedScrollBehavior() else TopAppBarDefaults.enterAlwaysScrollBehavior()
 
     Scaffold(
         modifier.nestedScroll(behavior.nestedScrollConnection),
