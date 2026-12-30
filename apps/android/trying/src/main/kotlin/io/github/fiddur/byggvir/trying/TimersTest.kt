@@ -82,18 +82,21 @@ class TimersTest {
     @Test
     fun ringsOnTheLockedScreen() = phone.does {
         assumeTrue("The phone has no lock screen", "com.android.systemui" in shell("pm list packages com.android.systemui"))
-        startTimer("10 sekunder")
-        device.pressHome()
-        device.sleep()
-        waitFor("the bell") { isRinging() }
-        waitFor("the screen") { device.isScreenOn }
-        find(By.textContains("+1 min"))
-        find(By.text("Mandelbrownies\nStep 3"))
-        shoot("ringing-on-the-locked-screen")
-        assertTrue(shell("dumpsys window").lineSequence().any { "mDreamingLockscreen=true" in it || "isKeyguardShowing=true" in it })
-        pressText("+1 min")
-        waitFor("silence") { !isRinging() && !isPlaying() }
-        assertTrue(hasAlarm())
+        withPin {
+            startTimer("10 sekunder")
+            device.pressHome()
+            device.sleep()
+            waitFor("the lock") { isLocked() }
+            waitFor("the bell") { isRinging() }
+            waitFor("the screen") { device.isScreenOn }
+            find(By.textContains("+1 min"))
+            find(By.text("Mandelbrownies\nStep 3"))
+            shoot("ringing-on-the-locked-screen")
+            assertTrue(isLocked())
+            pressText("+1 min")
+            waitFor("silence") { !isRinging() && !isPlaying() }
+            assertTrue(hasAlarm())
+        }
     }
 
     @Test

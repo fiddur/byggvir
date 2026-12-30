@@ -7,6 +7,7 @@ app=io.github.fiddur.byggvir.develop
 tests=io.github.fiddur.byggvir.trying
 pictures=/sdcard/Android/media/$tests/pictures
 slowness=${SLOWNESS:-1}
+failed=
 older=0.0.9
 data=$(mktemp -d)
 shots="$root/shots"
@@ -72,31 +73,33 @@ for look in "${@:-light}"; do
   case "$look" in
     light)
       adb install -r "$data/byggvir.apk"
-      run light "$tests.ReadingTest,$tests.TimersTest,$tests.EditingTest"
+      run light "$tests.ReadingTest,$tests.TimersTest,$tests.EditingTest" || failed=yes
       ;;
     dark)
       adb install -r "$data/byggvir.apk"
       adb shell cmd uimode night yes > /dev/null
-      run dark "$tests.LooksTest" -e language sv-SE
+      run dark "$tests.LooksTest" -e language sv-SE || failed=yes
       ;;
     wide)
       adb install -r "$data/byggvir.apk"
       adb shell wm size 2560x1600
       adb shell wm density 320
-      run wide "$tests.LooksTest"
+      run wide "$tests.LooksTest" || failed=yes
       ;;
     restart)
       adb install -r "$data/byggvir.apk"
-      run restart "$tests.RestartTest"
+      run restart "$tests.RestartTest" || failed=yes
       adb reboot
       adb wait-for-device
       timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
-      run restart "$tests.RestartTest" -e restarted yes
+      run restart "$tests.RestartTest" -e restarted yes || failed=yes
       ;;
     update)
       adb install -r "$data/older.apk"
-      run update "$tests.UpdateTest" -e newVersion "$version" -e oldVersion "$older"
+      run update "$tests.UpdateTest" -e newVersion "$version" -e oldVersion "$older" || failed=yes
       ;;
     *) echo "There is no look called $look" >&2 && exit 1 ;;
   esac
 done
+
+[ -z "$failed" ]

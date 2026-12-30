@@ -72,6 +72,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -339,7 +340,7 @@ private fun Reading(
         val pieces = buildList {
             add(Piece("title") { Titles(recipe, going) })
             add(Piece("facts") { Facts(recipe, onFilter) })
-            recipe.imageId?.let { id -> add(Piece("hero") { Hero(id, recipe.title, { picture = id }) }) }
+            recipe.imageId?.let { id -> add(Piece("hero") { Hero(id, recipe.title, { picture = id }, if (isWide) 560.dp else 720.dp) }) }
             if (recipe.description.isNotBlank()) {
                 add(Piece("description") { Prose(recipe.description, going::follow, Modifier.widthIn(max = 720.dp)) })
             }
@@ -502,7 +503,7 @@ private fun Facts(recipe: Recipe, onFilter: (RecipeFilter) -> Unit) {
 }
 
 @Composable
-private fun Hero(imageId: String, title: String, onClick: () -> Unit) {
+private fun Hero(imageId: String, title: String, onClick: () -> Unit, most: Dp = 720.dp) {
     val site = LocalSite.current
     val context = LocalPlatformContext.current
     val small = site.picture(imageId, isSmall = true)
@@ -514,7 +515,7 @@ private fun Hero(imageId: String, title: String, onClick: () -> Unit) {
         whole,
         title,
         Modifier
-            .widthIn(max = 720.dp)
+            .widthIn(max = most)
             .fillMaxWidth()
             .aspectRatio(4f / 3)
             .clip(RoundedCornerShape(18.dp))

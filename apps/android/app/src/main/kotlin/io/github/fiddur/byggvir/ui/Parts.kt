@@ -336,6 +336,8 @@ fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     colors = ButtonDefaults.textButtonColors(contentColor = if (isDanger) colors.error else colors.accent),
 ) { Text(text) }
 
+private val withAside = Regex("^(.+) \\((.{8,})\\)$")
+
 @Composable
 fun Field(
     label: String,
@@ -349,23 +351,28 @@ fun Field(
     isSingle: Boolean = true,
     minLines: Int = 1,
     onDone: (() -> Unit)? = null,
-) = OutlinedTextField(
-    value,
-    onChange,
-    modifier.fillMaxWidth(),
-    label = { Text(label) },
-    placeholder = placeholder?.let { { Text(it, color = colors.quiet) } },
-    supportingText = help?.let { { Text(it) } },
-    isError = isWrong,
-    singleLine = isSingle,
-    minLines = minLines,
-    keyboardOptions = KeyboardOptions(
-        keyboardType = keys,
-        imeAction = if (onDone != null) ImeAction.Done else if (isSingle) ImeAction.Next else ImeAction.Default,
-        autoCorrectEnabled = if (keys == KeyboardType.Uri || keys == KeyboardType.Email) false else null,
-    ),
-    keyboardActions = KeyboardActions(onDone = onDone?.let { { it() } }),
-)
+) {
+    val parts = withAside.find(label)?.groupValues
+    val told = help ?: parts?.get(2)?.replaceFirstChar(Char::uppercase)
+
+    OutlinedTextField(
+        value,
+        onChange,
+        modifier.fillMaxWidth(),
+        label = { Text(parts?.get(1) ?: label) },
+        placeholder = placeholder?.let { { Text(it, color = colors.quiet) } },
+        supportingText = told?.let { { Text(it) } },
+        isError = isWrong,
+        singleLine = isSingle,
+        minLines = minLines,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keys,
+            imeAction = if (onDone != null) ImeAction.Done else if (isSingle) ImeAction.Next else ImeAction.Default,
+            autoCorrectEnabled = if (keys == KeyboardType.Uri || keys == KeyboardType.Email) false else null,
+        ),
+        keyboardActions = KeyboardActions(onDone = onDone?.let { { it() } }),
+    )
+}
 
 @Composable
 fun Tick(text: String, isOn: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, isEnabled: Boolean = true) =

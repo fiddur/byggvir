@@ -269,7 +269,7 @@ private fun Strip(recipes: List<RecipeSummary>, onOpen: (String) -> Unit) = Lazy
     contentPadding = PaddingValues(horizontal = 16.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp),
 ) {
-    items(recipes, key = { it.id }, contentType = { "card" }) { recipe ->
+    items(recipes, contentType = { "card" }) { recipe ->
         RecipeCard(recipe, Modifier.width(166.dp)) { onOpen(recipe.id) }
     }
 }
@@ -378,17 +378,17 @@ private fun Chips(state: FrontState, front: Front, shown: List<RecipeSummary>?) 
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(tags, key = { "tag ${it.slug}" }) { tag ->
+        items(tags) { tag ->
             Choice(tag.name, isOn = true) { state.filter = filter.copy(tags = filter.tags - tag.slug) }
         }
-        items(front.rows, key = { "category ${it.category.slug}" }) { (category) ->
+        items(front.rows) { (category) ->
             Choice(
                 category.name,
                 category.slug in filter.categories,
                 shown != null && shown.none { recipe -> recipe.categories.any { it.slug == category.slug } },
             ) { state.filter = filter.copy(categories = filter.categories.toggled(category.slug)) }
         }
-        items(free, key = { "free ${it.code}" }) { id ->
+        items(free) { id ->
             Choice(id.freeIn(lang), id in filter.freeFrom, shown != null && shown.none { id in it.freeFrom }) {
                 state.filter = filter.copy(freeFrom = filter.freeFrom.toggled(id))
             }

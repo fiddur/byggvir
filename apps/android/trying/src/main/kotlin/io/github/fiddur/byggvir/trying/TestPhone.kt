@@ -1,5 +1,6 @@
 package io.github.fiddur.byggvir.trying
 
+import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Build
@@ -25,6 +26,7 @@ private val slowness = InstrumentationRegistry.getArguments().getString("slownes
 val WAIT = 20_000L * slowness
 
 private val setAlarm = Regex("RTC_WAKEUP #\\d+: Alarm\\{[^}]* ${Regex.escape(APP)}\\}")
+private const val PIN = "2580"
 private const val BROWSER_ROLE = "android.app.role.BROWSER"
 
 class TestPhone(
@@ -42,7 +44,12 @@ class TestPhone(
         if (Build.VERSION.SDK_INT >= 33) shell("pm grant $APP android.permission.POST_NOTIFICATIONS")
         wake()
         MadeUpBrowser.visited.clear()
-        if (address != null) open(address)
+        if (address != null) openOrShoot(address)
+    }
+
+    private fun openOrShoot(address: String) = runCatching { open(address) }.getOrElse {
+        shoot("failed-to-open-${System.currentTimeMillis()}")
+        throw it
     }
 
     override fun after() {
@@ -71,13 +78,28 @@ class TestPhone(
     fun isRinging(): Boolean = "RingService" in shell("dumpsys activity services $APP")
 
     fun isPlaying(): Boolean = shell("dumpsys audio").lineSequence()
-        .any { "AudioPlaybackConfiguration" in it && "state:started" in it && "USAGE_ALARM" in it }
+        .any { "state:started" in it && "USAGE_ALARM" in it }
 
     fun hasAlarm(): Boolean = setAlarm.containsMatchIn(shell("dumpsys alarm"))
 
     fun wake() {
         device.wakeUp()
-        shell("wm dismiss-keyguard")
+        waitFor("an unlocked phone") {
+            shell("wm dismiss-keyguard")
+            !isLocked()
+        }
+    }
+
+    fun isLocked(): Boolean = checkNotNull(instrumentation.context.getSystemService(KeyguardManager::class.java)).isKeyguardLocked
+
+    fun withPin(work: () -> Unit) {
+        shell("locksettings set-pin $PIN")
+        try {
+            work()
+        } finally {
+            shell("locksettings clear --old $PIN")
+            wake()
+        }
     }
 
     fun start() {
