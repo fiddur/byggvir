@@ -130,7 +130,7 @@ private fun foundByServer(words: String): Set<String>? {
         if (wanted.isEmpty()) return@produceState
         delay(TYPING)
         value = try {
-            wanted to server.get<Recipes>("$ALL_RECIPES&q=${URLEncoder.encode(wanted, "UTF-8")}").recipes.map { it.id }.toSet()
+            wanted to server.send<Recipes>("GET", "$ALL_RECIPES&q=${URLEncoder.encode(wanted, "UTF-8")}", null).recipes.map { it.id }.toSet()
         } catch (stopped: CancellationException) {
             throw stopped
         } catch (_: Exception) {

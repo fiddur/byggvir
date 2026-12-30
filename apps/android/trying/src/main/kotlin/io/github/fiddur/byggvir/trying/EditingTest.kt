@@ -115,8 +115,8 @@ class EditingTest {
         shoot("foods")
         press("food")
         find(tag("food_sheet"))
+        repeatedly { find(tag("weight")).findObject(By.clazz("android.widget.EditText")).click() }
         write("weight", "71")
-        device.pressEnter()
         shoot("food")
         reach(tag("food_done"), tag("food_sheet"))
         press("food_done")

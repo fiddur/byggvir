@@ -13,10 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,12 +43,21 @@ fun NumberField(
     var text by rememberSaveable(held) { mutableStateOf(held) }
     var isWrong by rememberSaveable(held) { mutableStateOf(false) }
 
-    fun set() {
+    var told by remember(held) { mutableStateOf(held) }
+    var isIn by remember { mutableStateOf(false) }
+
+    fun leave() {
         val typed = readTyped(text, range)
         isWrong = typed.isWrong
-        if (typed.isWrong) return
-        focus.clearFocus()
-        if (text.trim() != held) onSet(typed.value)
+        if (typed.isWrong || text.trim() == told) return
+        told = text.trim()
+        onSet(typed.value)
+    }
+
+    fun set() {
+        told = held
+        leave()
+        if (!isWrong) focus.clearFocus()
     }
 
     Column(modifier) {
@@ -58,7 +69,13 @@ fun NumberField(
                     text = it
                     isWrong = false
                 },
-                Modifier.width(128.dp).semantics { contentDescription = spoken },
+                Modifier
+                    .width(128.dp)
+                    .onFocusChanged {
+                        if (isIn && !it.isFocused) leave()
+                        isIn = it.isFocused
+                    }
+                    .semantics { contentDescription = spoken },
                 placeholder = { Text("?") },
                 suffix = { Text("g") },
                 isError = isWrong,

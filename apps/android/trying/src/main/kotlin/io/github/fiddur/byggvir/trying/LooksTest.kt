@@ -30,7 +30,8 @@ class LooksTest {
     @Test
     fun showsEveryPage() = phone.does {
         shoot("look-front")
-        press("filters")
+        press("filter")
+        find(tag("filters"))
         shoot("look-filters")
         device.pressBack()
 
@@ -48,7 +49,7 @@ class LooksTest {
         find(tag("timer"))
         shoot("look-timers")
 
-        press("tab_recipes")
+        open(site, "/r/mandelbrownies")
         press("edit")
         find(tag("editor"))
         shoot("look-editor")

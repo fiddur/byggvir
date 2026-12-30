@@ -145,7 +145,7 @@ class Site(
         withContext(Dispatchers.IO) { server.forgetAll() }
         pages.values.forEach(Page<*>::empty)
         current.update { it + 1 }
-        me.refresh()
+        scope.launch { me.refresh() }
         if (tokens != null) scope.launch { desk.giveBack(tokens) }
     }
 

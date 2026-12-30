@@ -151,7 +151,7 @@ class TestPhone(
         beTheBrowser()
         press("tab_more")
         press("sign_in")
-        find(By.text("Settings"), WAIT * 2)
+        find(tag("to_settings"), WAIT * 2)
         press("tab_recipes")
         find(tag("front"))
     }

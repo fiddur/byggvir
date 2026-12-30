@@ -41,6 +41,10 @@ class Kitchen(
 
     fun ringing(): List<CookTimer> = now().let { at -> current.value.filter { it.timer.isRinging(at) } }
 
+    fun missed(rang: Set<Int>): List<CookTimer> = now().let { at ->
+        current.value.filter { it.key in rang && it.timer.isDone(at) && !it.timer.isRinging(at) }
+    }
+
     @Synchronized
     fun start(address: String, id: String, recipe: String, title: String, step: Int, label: String, seconds: Int) {
         val made = CookTimer(

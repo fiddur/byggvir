@@ -28,6 +28,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +49,7 @@ import io.github.fiddur.byggvir.core.numberText
 import io.github.fiddur.byggvir.core.nutrientRange
 import io.github.fiddur.byggvir.core.ownNutrients
 import io.github.fiddur.byggvir.core.readTyped
+import io.github.fiddur.byggvir.scope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonNull
@@ -107,7 +110,7 @@ private fun Hits(food: Food, onSend: (JsonObject) -> Unit) = Column(verticalArra
         }
         delay(TYPING)
         hits = try {
-            site.server.get<NutritionFoods>("/api/nutrition/foods?limit=8&q=${URLEncoder.encode(asked, "UTF-8")}").foods
+            site.server.send<NutritionFoods>("GET", "/api/nutrition/foods?limit=8&q=${URLEncoder.encode(asked, "UTF-8")}", null).foods
         } catch (stopped: CancellationException) {
             throw stopped
         } catch (_: Exception) {
@@ -279,7 +282,9 @@ fun FoodSheet(id: String, others: List<Food>, onChanged: (Food) -> Unit, onClose
     val page = remember(site, id) { site.page<Food>("/api/foods/$id") }
     val held = page.watched()
     val food = held.value ?: others.firstOrNull { it.id == id }
-    val doing = rememberDoing()
+    val outlives = LocalContext.current.scope
+    val doing = remember(outlives) { Doing(outlives) }
+    val focus = LocalFocusManager.current
 
     fun send(patch: JsonObject) = doing.go {
         val answer = site.server.send<Food>("PATCH", "/api/foods/$id", patch)
@@ -326,6 +331,9 @@ fun FoodSheet(id: String, others: List<Food>, onChanged: (Food) -> Unit, onClose
             HorizontalDivider(color = colors.line)
             Source(food, others, ::send)
         }
-        MainButton(say(PhoneText.DONE), onClose, Modifier.fillMaxWidth().testTag("food_done"))
+        MainButton(say(PhoneText.DONE), {
+            focus.clearFocus()
+            onClose()
+        }, Modifier.fillMaxWidth().testTag("food_done"))
     }
 }

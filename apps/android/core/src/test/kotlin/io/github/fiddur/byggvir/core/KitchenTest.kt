@@ -128,6 +128,21 @@ class KitchenTest {
     }
 
     @Test
+    fun `only a timer that rang until it gave up is missed`() {
+        val kitchen = phone.kitchen()
+        kitchen.boil("eggs")
+        kitchen.boil("rice")
+        phone.pass(10 * MINUTE)
+        val rang = kitchen.ringing().map { it.key }.toSet()
+
+        kitchen.adjust(1, 20)
+        assertEquals(emptyList(), kitchen.missed(rang))
+
+        phone.pass(RING_FOR)
+        assertEquals(listOf("rice"), kitchen.missed(rang).map { it.timer.id })
+    }
+
+    @Test
     fun `stopping what rings leaves the others running`() {
         val kitchen = phone.kitchen()
         kitchen.boil("eggs", 60)

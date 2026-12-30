@@ -101,10 +101,8 @@ class RingService : Service() {
     }
 
     private fun finish() {
-        val now = System.currentTimeMillis()
-        val missed = kitchen.timers.value.filter { it.key in told && !it.timer.isRinging(now) }
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-        bells.tellMissed(missed)
+        bells.tellMissed(kitchen.missed(told))
         stopSelf()
     }
 

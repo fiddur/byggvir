@@ -15,8 +15,8 @@ the site. Each phone then stands under Settings, Connected apps, where it can be
 
 ## Updates
 
-The app asks the site for `/api/version` when it is opened, at most a few times a day. When the site carries
-another version than the one installed, the front page says so. Download and install fetches the file, checks
+The app asks the site for `/api/version` when it is opened, at most every half hour. When the site carries a
+newer version than the one installed, the front page says so. Download and install fetches the file, checks
 its size and SHA-256, and hands it to Android, which refuses it unless the same key has signed it. The first
 time, Android wants to know that Byggvir may install apps. From Android 12 the later updates need no more
 questions.
@@ -29,7 +29,7 @@ update before they can go on.
 
 A timer is an exact alarm in Android, set with `AlarmManager.setAlarmClock`. It rings with the phone's alarm
 sound when the app is closed, the screen is off or the phone is saving battery, and it is set again after a
-restart and after an update. When it rings, a notification with Stop and one more minute is shown, and on a
+restart and after an update. When it rings, a notification with Stop and a little more time is shown, and on a
 locked phone the whole screen. It rings for five minutes and then gives up, with a notification that stays.
 
 Android 13 and later ask whether the app may show notifications, the first time you start a timer. Without
@@ -48,7 +48,7 @@ Until there is a key, the server carries no app: `/android` answers 404 and noth
 1. Run `apps/android/new-key.sh ~/byggvir-key.p12` on your own computer. It needs Java's `keytool`, or Docker.
 2. Save the file and the password it prints in a password manager. If they are lost, everyone who has the app
    must remove it and install it again.
-3. On GitHub, under Settings, Environments, make the environment `release` and let only `main` use it.
+3. On GitHub, under Settings, Environments, open the environment `release`, or make it, and let only `main` use it.
 4. Add what the script prints to that environment: the secrets `ANDROID_KEY` and `ANDROID_KEY_PASSWORD`, and
    the variable `ANDROID_SIGNER`.
 
