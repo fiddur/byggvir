@@ -7,14 +7,16 @@
   "scripts": {
     "write": "node shared/write.ts",
     "test": "vitest run --dir shared",
-    "check": "tsc --noEmit && oxlint -c ../../.oxlintrc.json --type-aware shared",
-    "fix": "oxfmt . && oxlint -c ../../.oxlintrc.json --fix shared"
+    "check": "tsc --noEmit && oxlint -c ../../.oxlintrc.json --type-aware shared try",
+    "fix": "oxfmt . && oxlint -c ../../.oxlintrc.json --fix shared try",
+    "try": "node try/server.ts"
   },
   "dependencies": {
     "@byggvir/shared": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24",
-    "vitest": "^5"
+    "vitest": "^5",
+    "sharp": "^0.35.0"
   }
 }

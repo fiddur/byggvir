@@ -159,26 +159,6 @@ data class Recipe(
 )
 
 @Serializable
-data class IngredientInput(
-    val id: String? = null,
-    val text: String,
-    val subRecipeId: String? = null,
-)
-
-@Serializable
-data class StepInput(
-    val id: String? = null,
-    val text: String,
-    val minutes: Int? = null,
-    val ingredientNumbers: List<Int> = emptyList(),
-    val summary: String? = null,
-    val buildsOn: List<Int> = emptyList(),
-    val startsDuring: Int? = null,
-    val alongside: Int? = null,
-    val imageIds: List<String> = emptyList(),
-)
-
-@Serializable
 enum class Role {
     @SerialName("admin")
     ADMIN,
@@ -274,7 +254,6 @@ data class TokenInfo(
     val createdAt: String,
     val lastUsedAt: String? = null,
     val readOnly: Boolean = false,
-    val isThis: Boolean = false,
 )
 
 @Serializable
@@ -389,3 +368,39 @@ data class VersionInfo(
     val oldestApp: String = "0.0.0",
     val androidApp: AndroidApp? = null,
 )
+
+@Serializable
+data class Recipes(val recipes: List<RecipeSummary> = emptyList())
+
+@Serializable
+data class Categories(val categories: List<Category> = emptyList())
+
+@Serializable
+data class Foods(val foods: List<Food> = emptyList())
+
+@Serializable
+data class NutritionFoods(val foods: List<NutritionFoodHit> = emptyList())
+
+@Serializable
+data class Accounts(val accounts: List<Account> = emptyList())
+
+@Serializable
+data class Invites(val invites: List<InviteInfo> = emptyList())
+
+@Serializable
+data class ShoppingLists(val lists: List<ShoppingList> = emptyList())
+
+@Serializable
+data class Imported(val recipe: Recipe, val structured: Boolean = true)
+
+@Serializable
+data class StoredImage(val imageId: String)
+
+@Serializable
+data class MadeToken(val token: String)
+
+@Serializable
+data class LeadsTo(val url: String)
+
+@Serializable
+data class Added(val added: Int)

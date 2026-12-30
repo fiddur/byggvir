@@ -28,4 +28,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "byggvir-android"
 
-include(":core")
+include(":app", ":core", ":trying")
