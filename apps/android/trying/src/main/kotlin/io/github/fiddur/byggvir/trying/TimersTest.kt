@@ -5,13 +5,13 @@ import androidx.test.uiautomator.By
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-
-private const val RINGING = "$APP.*timers.RingService"
+import java.util.regex.Pattern
 
 @RunWith(AndroidJUnit4::class)
 class TimersTest {
@@ -24,27 +24,6 @@ class TimersTest {
     fun openTheRecipe() = phone.does {
         open(site, "/r/mandelbrownies")
         find(tag("recipe"))
-    }
-
-    private fun startTimer(label: String) = phone.does {
-        val what = tag("step_timer").hasDescendant(By.textContains(label))
-        reach(what, tag("recipe"), times = 24)
-        press(what)
-        find(tag("timer_dock"))
-    }
-
-    private fun isRinging(): Boolean =
-        Regex(RINGING).containsMatchIn(phone.shell("dumpsys activity services $APP").substringBefore("Connection bindings"))
-
-    private fun isPlaying(): Boolean = phone.shell("dumpsys audio").lineSequence()
-        .any { "AudioPlaybackConfiguration" in it && "state:started" in it && "USAGE_ALARM" in it }
-
-    private fun waitFor(what: String, millis: Long = WAIT, holds: () -> Boolean) {
-        val end = System.currentTimeMillis() + millis
-        while (!holds()) {
-            check(System.currentTimeMillis() < end) { "Never came: $what" }
-            Thread.sleep(300)
-        }
     }
 
     private fun processes(): List<String> = phone.shell("pidof $APP").trim().split(" ").filter { it.isNotEmpty() }
@@ -98,6 +77,43 @@ class TimersTest {
         find(By.text("Stop"))
         pressText("Stop")
         waitFor("silence") { !isRinging() && !isPlaying() }
+    }
+
+    @Test
+    fun ringsOnTheLockedScreen() = phone.does {
+        assumeTrue("The phone has no lock screen", "com.android.systemui" in shell("pm list packages com.android.systemui"))
+        startTimer("10 sekunder")
+        device.pressHome()
+        device.sleep()
+        waitFor("the bell") { isRinging() }
+        waitFor("the screen") { device.isScreenOn }
+        find(By.textContains("+1 min"))
+        find(By.text("Mandelbrownies\nStep 3"))
+        shoot("ringing-on-the-locked-screen")
+        assertTrue(shell("dumpsys window").lineSequence().any { "mDreamingLockscreen=true" in it || "isKeyguardShowing=true" in it })
+        pressText("+1 min")
+        waitFor("silence") { !isRinging() && !isPlaying() }
+        assertTrue(hasAlarm())
+    }
+
+    @Test
+    fun isStoppedAndChangedFromTheNotification() = phone.does {
+        assumeTrue("The phone has no notifications to open", "com.android.systemui" in shell("pm list packages com.android.systemui"))
+        startTimer("5 minuter")
+        device.pressHome()
+        device.openNotification()
+        find(By.textContains("5 minuter"))
+        shoot("notification")
+        if (!has(By.desc("Pause")) && !has(By.text("Pause"))) press(By.res("android:id/expand_button"))
+        press(By.text(Pattern.compile("Pause", Pattern.CASE_INSENSITIVE)))
+        find(By.textContains("Paused"))
+        waitFor("no alarm") { !hasAlarm() }
+        if (!has(By.text(Pattern.compile("Resume", Pattern.CASE_INSENSITIVE)))) press(By.res("android:id/expand_button"))
+        press(By.text(Pattern.compile("Resume", Pattern.CASE_INSENSITIVE)))
+        waitFor("the alarm") { hasAlarm() }
+        press(By.text(Pattern.compile("Stop", Pattern.CASE_INSENSITIVE)))
+        waitFor("no alarm") { !hasAlarm() }
+        assertTrue(isGone(By.textContains("5 minuter")))
     }
 
     @Test

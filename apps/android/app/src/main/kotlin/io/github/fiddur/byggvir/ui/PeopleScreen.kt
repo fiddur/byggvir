@@ -33,7 +33,7 @@ private fun nameOf(role: Role): EditorText = if (role == Role.ADMIN) EditorText.
 fun DeleteButton(what: String, onDelete: () -> Unit) {
     var isSure by rememberSaveable { mutableStateOf(false) }
 
-    IconButton({ isSure = true }) { Drawing(Icons.trash, "${say(EditorText.DELETE)}: $what", tint = colors.error) }
+    IconButton({ isSure = true }) { Drawing(Icons.trash, label = "${say(EditorText.DELETE)}: $what", tint = colors.error) }
     if (isSure) Sure("${say(EditorText.DELETE)}: $what?", say(EditorText.DELETE), onDelete, { isSure = false })
 }
 

@@ -189,7 +189,7 @@ fun ServingsControl(recipe: Recipe, value: Double, onChange: (Double) -> Unit, m
             Modifier.clip(CircleShape).background(colors.surface).border(1.dp, colors.rule, CircleShape),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton({ step(false) }, Modifier.testTag("fewer")) { Drawing(Icons.minus, say(SiteText.FEWER), size = 20.dp) }
+            IconButton({ step(false) }, Modifier.testTag("fewer")) { Drawing(Icons.minus, label = say(SiteText.FEWER), size = 20.dp) }
             NumberBox(
                 resting = formatServings(value, lang),
                 editable = editableServings(value, lang),
@@ -198,7 +198,7 @@ fun ServingsControl(recipe: Recipe, value: Double, onChange: (Double) -> Unit, m
                 modifier = Modifier.width(52.dp).testTag("servings"),
                 look = MaterialTheme.typography.titleLarge,
             )
-            IconButton({ step(true) }, Modifier.testTag("more")) { Drawing(Icons.plus, say(SiteText.MORE), size = 20.dp) }
+            IconButton({ step(true) }, Modifier.testTag("more")) { Drawing(Icons.plus, label = say(SiteText.MORE), size = 20.dp) }
         }
         Text(label, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodyLarge)
     }

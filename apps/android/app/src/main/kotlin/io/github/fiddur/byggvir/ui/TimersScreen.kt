@@ -231,7 +231,7 @@ private fun TimerCard(held: CookTimer, kitchen: Kitchen, onOpen: () -> Unit) {
                 )
                 if (!isDone) {
                     IconButton({ kitchen.stop(held.key) }) {
-                        Drawing(Icons.trash, say(SiteText.TIMER_STOP), tint = colors.quiet)
+                        Drawing(Icons.trash, label = say(SiteText.TIMER_STOP), tint = colors.quiet)
                     }
                 }
             }

@@ -197,7 +197,7 @@ fun Frame(
             TopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    if (onBack != null) IconButton(onBack, Modifier.testTag("back")) { Drawing(Icons.back, say(PhoneText.BACK)) }
+                    if (onBack != null) IconButton(onBack, Modifier.testTag("back")) { Drawing(Icons.back, label = say(PhoneText.BACK)) }
                 },
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -271,7 +271,10 @@ fun Sheet(padding: PaddingValues, modifier: Modifier = Modifier, content: @Compo
 }
 
 @Composable
-fun Panel(title: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Card(
+fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Panel(null, modifier, content)
+
+@Composable
+fun Panel(title: String?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Card(
     modifier.fillMaxWidth(),
     colors = CardDefaults.cardColors(containerColor = colors.surface, contentColor = colors.ink),
 ) {
@@ -477,7 +480,7 @@ fun Copyable(text: String, modifier: Modifier = Modifier) {
         Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
         Drawing(Icons.copy, modifier = Modifier.padding(horizontal = 10.dp), size = 20.dp, tint = colors.quiet)
         if (text.startsWith("https://")) {
-            IconButton({ context.shareLink(text, "") }) { Drawing(Icons.share, say(SiteText.SHARE), size = 20.dp) }
+            IconButton({ context.shareLink(text, "") }) { Drawing(Icons.share, label = say(SiteText.SHARE), size = 20.dp) }
         }
     }
 }

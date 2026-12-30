@@ -72,7 +72,7 @@ Android Studio opens `apps/android`. On the command line, with JDK 21 and the An
 cd apps/android
 ./gradlew :app:assembleDevelop      # a build that installs beside the real app, signed with test.p12
 ./gradlew :core:test :app:lintDevelop
-./try.sh light dark wide update     # everything, on the phone or emulator that adb finds
+./try.sh light dark wide restart update     # everything, on the phone or emulator that adb finds
 ```
 
 - `core` is plain Kotlin without Android: amounts, measures, filters, the overview, timers, sign-in. It says what

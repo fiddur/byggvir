@@ -164,7 +164,7 @@ fun RecipeScreen(phone: Phone, kitchen: Kitchen, route: RecipeRoute, onFilter: (
                         Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                     }
                 },
-                navigationIcon = { IconButton(going::back, Modifier.testTag("back")) { Drawing(Icons.back, say(PhoneText.BACK)) } },
+                navigationIcon = { IconButton(going::back, Modifier.testTag("back")) { Drawing(Icons.back, label = say(PhoneText.BACK)) } },
                 actions = { held.value?.let { Actions(phone, it, route) } },
                 colors = TopAppBarDefaults.topAppBarColors(colors.page, colors.page),
             )
@@ -209,14 +209,14 @@ private fun RowScope.Actions(phone: Phone, recipe: Recipe, route: RecipeRoute) {
 
     if (link != null) {
         IconButton({ context.shareLink(link, recipe.title) }) {
-            Drawing(Icons.share, say(if (isHidden) SiteText.SHARE_HIDDEN else SiteText.SHARE))
+            Drawing(Icons.share, label = say(if (isHidden) SiteText.SHARE_HIDDEN else SiteText.SHARE))
         }
     }
     if (isSignedIn) {
-        IconButton({ going.to(EditorRoute(recipe.id)) }, Modifier.testTag("edit")) { Drawing(Icons.edit, say(SiteText.EDIT)) }
+        IconButton({ going.to(EditorRoute(recipe.id)) }, Modifier.testTag("edit")) { Drawing(Icons.edit, label = say(SiteText.EDIT)) }
     }
     Box {
-        IconButton({ isOpen = true }, Modifier.testTag("menu")) { Drawing(Icons.dots, say(PhoneText.MENU)) }
+        IconButton({ isOpen = true }, Modifier.testTag("menu")) { Drawing(Icons.dots, label = say(PhoneText.MENU)) }
         DropdownMenu(isOpen, { isOpen = false }) {
             DropdownMenuItem(
                 { Text(say(PhoneText.STAY_AWAKE)) },

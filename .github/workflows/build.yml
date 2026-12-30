@@ -77,8 +77,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 26, target: default, looks: light update, called: phone-26 }
-          - { api: 36, target: google_apis, looks: light update, called: phone-36 }
+          - { api: 26, target: default, looks: light restart update, called: phone-26 }
+          - { api: 36, target: google_apis, looks: light restart update, called: phone-36 }
           - { api: 36, target: google_apis, looks: dark wide, called: phone-36-looks }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

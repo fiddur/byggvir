@@ -66,10 +66,7 @@ class UpdateTest {
         assertEquals(arguments.getString("oldVersion"), version())
         signIn()
         open(site, "/r/mandelbrownies")
-        val timer = tag("step_timer").hasDescendant(By.textContains("20-25"))
-        reach(timer, tag("recipe"), times = 24)
-        press(timer)
-        find(tag("timer_dock"))
+        startTimer("20-25")
         press("tab_recipes")
         find(tag("update_notice"))
         shoot("update-waiting")
@@ -87,8 +84,7 @@ class UpdateTest {
         pressWhenAsked(newVersion)
         assertEquals(newVersion, version())
         assertTrue("Android never finished the update", replaced.await(WAIT, TimeUnit.MILLISECONDS))
-        val wake = shell("dumpsys alarm").lineSequence().any { APP in it && "RTC_WAKEUP" in it }
-        assertTrue("The timer has no alarm after the update", wake)
+        waitFor("the timer's alarm after the update") { hasAlarm() }
 
         device.pressHome()
         start()

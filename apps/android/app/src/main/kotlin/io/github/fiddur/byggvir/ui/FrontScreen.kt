@@ -158,7 +158,7 @@ fun FrontScreen(phone: Phone, state: FrontState) {
                 ExtendedFloatingActionButton(
                     onClick = { going.to(ImportRoute()) },
                     expanded = !isFar,
-                    icon = { Drawing(Icons.plus, say(EditorText.NEW_RECIPE)) },
+                    icon = { Drawing(Icons.plus, label = say(EditorText.NEW_RECIPE)) },
                     text = { Text(say(EditorText.NEW_RECIPE)) },
                     containerColor = colors.accent,
                     contentColor = colors.onAccent,
@@ -321,7 +321,7 @@ private fun SearchBar(state: FrontState, settings: SiteSettings?, onFilter: () -
                     Drawing(Icons.search, tint = colors.quiet)
                 } else {
                     IconButton({ state.filter = state.filter.copy(words = "") }) {
-                        Drawing(Icons.cross, say(SiteText.CLEAR_FILTER), size = 20.dp)
+                        Drawing(Icons.cross, label = say(SiteText.CLEAR_FILTER), size = 20.dp)
                     }
                 }
             },
@@ -339,7 +339,7 @@ private fun SearchBar(state: FrontState, settings: SiteSettings?, onFilter: () -
         IconButton(onFilter, Modifier.testTag("filter")) {
             Drawing(
                 Icons.filter,
-                say(PhoneText.ALL_FILTERS),
+                label = say(PhoneText.ALL_FILTERS),
                 tint = if (state.filter.hasChoices) colors.accent else colors.ink,
             )
         }

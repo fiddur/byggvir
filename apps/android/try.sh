@@ -85,6 +85,14 @@ for look in "${@:-light}"; do
       adb shell wm density 320
       run wide "$tests.LooksTest"
       ;;
+    restart)
+      adb install -r "$data/byggvir.apk"
+      run restart "$tests.RestartTest"
+      adb reboot
+      adb wait-for-device
+      timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
+      run restart "$tests.RestartTest" -e restarted yes
+      ;;
     update)
       adb install -r "$data/older.apk"
       run update "$tests.UpdateTest" -e newVersion "$version" -e oldVersion "$older"

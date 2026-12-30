@@ -104,7 +104,7 @@ fun RecipeCard(recipe: RecipeSummary, modifier: Modifier = Modifier, isDetailed:
                     if (recipe.isDraft) {
                         Text(say(SiteText.DRAFT), style = MaterialTheme.typography.labelMedium)
                     } else {
-                        Drawing(Icons.lock, say(EditorText.HIDDEN), size = 16.dp)
+                        Drawing(Icons.lock, label = say(EditorText.HIDDEN), size = 16.dp)
                     }
                 }
             }

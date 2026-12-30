@@ -208,7 +208,7 @@ private fun StepPictures(editing: Editing, index: Int) = Column(verticalArrangem
                     FilledTonalIconButton(
                         { editing.change { held -> held.withStep(index) { it.copy(imageIds = it.imageIds - id) } } },
                         Modifier.align(Alignment.TopEnd).padding(4.dp).size(36.dp),
-                    ) { Drawing(Icons.cross, say(EditorText.REMOVE_IMAGE), size = 18.dp) }
+                    ) { Drawing(Icons.cross, label = say(EditorText.REMOVE_IMAGE), size = 18.dp) }
                 }
             }
         }

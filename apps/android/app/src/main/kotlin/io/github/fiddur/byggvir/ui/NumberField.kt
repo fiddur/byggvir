@@ -66,7 +66,7 @@ fun NumberField(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions { set() },
             )
-            if (text.trim() != held) IconButton(::set) { Drawing(Icons.check, say(EditorText.SAVE), tint = colors.accent) }
+            if (text.trim() != held) IconButton(::set) { Drawing(Icons.check, label = say(EditorText.SAVE), tint = colors.accent) }
         }
         if (isWrong) Wrong(say(wrong))
     }

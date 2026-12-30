@@ -58,10 +58,10 @@ private fun CategoryRow(
                 { isOn -> onPatch(buildJsonObject { put("show_on_front", isOn) }) },
             )
         }
-        IconButton({ onMove(-1) }, enabled = !isFirst) { Drawing(Icons.up, say(PhoneText.MOVE_UP)) }
-        IconButton({ onMove(1) }, enabled = !isLast) { Drawing(Icons.down, say(PhoneText.MOVE_DOWN)) }
+        IconButton({ onMove(-1) }, enabled = !isFirst) { Drawing(Icons.up, label = say(PhoneText.MOVE_UP)) }
+        IconButton({ onMove(1) }, enabled = !isLast) { Drawing(Icons.down, label = say(PhoneText.MOVE_DOWN)) }
         Box {
-            IconButton({ isOpen = true }) { Drawing(Icons.dots, say(PhoneText.MENU)) }
+            IconButton({ isOpen = true }) { Drawing(Icons.dots, label = say(PhoneText.MENU)) }
             DropdownMenu(isOpen, { isOpen = false }) {
                 DropdownMenuItem({ Text(say(EditorText.VIEW)) }, {
                     isOpen = false

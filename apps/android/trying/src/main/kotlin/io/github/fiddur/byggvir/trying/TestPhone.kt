@@ -24,16 +24,21 @@ const val APP = "io.github.fiddur.byggvir.develop"
 private val slowness = InstrumentationRegistry.getArguments().getString("slowness", "1").toLong()
 val WAIT = 20_000L * slowness
 
+private val setAlarm = Regex("RTC_WAKEUP #\\d+: Alarm\\{[^}]* ${Regex.escape(APP)}\\}")
 private const val BROWSER_ROLE = "android.app.role.BROWSER"
 
-class TestPhone(private val address: String? = site) : ExternalResource() {
+class TestPhone(
+    private val address: String? = site,
+    private val isNew: Boolean = true,
+    private val isLeftOpen: Boolean = false,
+) : ExternalResource() {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val arguments = InstrumentationRegistry.getArguments()
     val device: UiDevice = UiDevice.getInstance(instrumentation)
 
     override fun before() {
         Configurator.getInstance().setWaitForIdleTimeout(2_000L * slowness)
-        shell("pm clear $APP")
+        if (isNew) shell("pm clear $APP")
         if (Build.VERSION.SDK_INT >= 33) shell("pm grant $APP android.permission.POST_NOTIFICATIONS")
         wake()
         MadeUpBrowser.visited.clear()
@@ -41,12 +46,34 @@ class TestPhone(private val address: String? = site) : ExternalResource() {
     }
 
     override fun after() {
-        shell("am force-stop $APP")
+        if (!isLeftOpen) shell("am force-stop $APP")
     }
 
     fun does(work: TestPhone.() -> Unit) = work()
 
     fun shell(command: String): String = device.executeShellCommand(command)
+
+    fun waitFor(what: String, millis: Long = WAIT, holds: () -> Boolean) {
+        val end = System.currentTimeMillis() + millis
+        while (!holds()) {
+            check(System.currentTimeMillis() < end) { "Never came: $what" }
+            Thread.sleep(300)
+        }
+    }
+
+    fun startTimer(label: String) {
+        val what = tag("step_timer").hasDescendant(By.textContains(label))
+        reach(what, tag("recipe"), times = 24)
+        press(what)
+        find(tag("timer_dock"))
+    }
+
+    fun isRinging(): Boolean = "RingService" in shell("dumpsys activity services $APP")
+
+    fun isPlaying(): Boolean = shell("dumpsys audio").lineSequence()
+        .any { "AudioPlaybackConfiguration" in it && "state:started" in it && "USAGE_ALARM" in it }
+
+    fun hasAlarm(): Boolean = setAlarm.containsMatchIn(shell("dumpsys alarm"))
 
     fun wake() {
         device.wakeUp()
@@ -88,6 +115,7 @@ class TestPhone(private val address: String? = site) : ExternalResource() {
     }
 
     fun reach(what: BySelector, inside: BySelector, times: Int = 14): UiObject2 {
+        var stops = 0
         repeat(times) {
             val found = device.findObject(what)
             if (found != null && isInside(found)) return found
@@ -95,7 +123,8 @@ class TestPhone(private val address: String? = site) : ExternalResource() {
             repeatedly {
                 isMore = find(inside).apply { setGestureMargins(20, 160, 20, 220) }.scroll(Direction.DOWN, 0.5f)
             }
-            if (!isMore) return find(what)
+            stops = if (isMore) 0 else stops + 1
+            if (stops == 3) return find(what)
         }
 
         return find(what)

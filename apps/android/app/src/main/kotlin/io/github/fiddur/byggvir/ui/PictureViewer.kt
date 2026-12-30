@@ -78,6 +78,6 @@ fun PictureViewer(url: String, label: String, onClose: () -> Unit) = Dialog(
         IconButton(
             onClose,
             Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(8.dp).clip(CircleShape).background(Color(0x99000000)),
-        ) { Drawing(Icons.cross, say(PhoneText.CLOSE), tint = Color.White) }
+        ) { Drawing(Icons.cross, label = say(PhoneText.CLOSE), tint = Color.White) }
     }
 }

@@ -95,8 +95,8 @@ object Icons {
 @Composable
 fun Drawing(
     icon: ImageVector,
-    label: String? = null,
     modifier: Modifier = Modifier,
+    label: String? = null,
     size: Dp = 24.dp,
     tint: Color = LocalContentColor.current,
 ) = Icon(icon, contentDescription = label, modifier = modifier.size(size), tint = tint)

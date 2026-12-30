@@ -87,7 +87,7 @@ fun ChoosePicture(
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         SideButton(if (isBusy) say(EditorText.UPLOADING) else text, choice.choose, isEnabled = !isBusy)
         if (photograph != null) {
-            IconButton(photograph, enabled = !isBusy) { Drawing(Icons.camera, say(PhoneText.TAKE_PHOTO)) }
+            IconButton(photograph, enabled = !isBusy) { Drawing(Icons.camera, label = say(PhoneText.TAKE_PHOTO)) }
         }
     }
 }
