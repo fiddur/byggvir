@@ -205,13 +205,12 @@ private fun SitePanel() = Panel(say(EditorText.SITE)) {
     )
     Failure(saving.failure)
     MainButton(
-        say(EditorText.SAVE),
+        say(if (isSaved) EditorText.SAVED else EditorText.SAVE),
         ::save,
         Modifier.fillMaxWidth().testTag("save_site"),
         isEnabled = written != null,
         isBusy = saving.isBusy,
     )
-    if (isSaved) Help(say(EditorText.SAVED))
     Emblem(
         EditorText.LOGO,
         EditorText.LOGO_HELP,
