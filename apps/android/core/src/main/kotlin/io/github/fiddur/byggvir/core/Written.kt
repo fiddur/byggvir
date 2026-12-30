@@ -1488,6 +1488,18 @@ enum class EditorText(override val sv: String, override val en: String) : Wordin
         "Ej publik",
         "Not public",
     ),
+    ANDROID(
+        "Byggvir för Android",
+        "Byggvir for Android",
+    ),
+    ANDROID_HELP(
+        "En app med alla recept, där timrarna ringer även när telefonen är låst. Den hämtas härifrån och säger till när det finns en ny version.",
+        "An app with all the recipes, where timers ring even when the phone is locked. It is downloaded from here and tells you when there is a new version.",
+    ),
+    ANDROID_GET(
+        "Hämta appen",
+        "Get the app",
+    ),
     DEVICE_LINK(
         "Logga in på en annan enhet",
         "Sign in on another device",

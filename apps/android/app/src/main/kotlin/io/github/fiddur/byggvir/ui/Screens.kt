@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
@@ -70,12 +71,12 @@ import kotlinx.coroutines.launch
 
 private const val SLIDE = 260
 
-private data class Tab(val route: Any, val name: Wording, val icon: ImageVector)
+private data class Tab(val route: Any, val name: Wording, val icon: ImageVector, val tag: String)
 
 private val tabs = listOf(
-    Tab(FrontRoute, SiteText.RECIPES, Icons.recipes),
-    Tab(TimersRoute, SiteText.TIMERS, Icons.timer),
-    Tab(MoreRoute, PhoneText.MORE, Icons.more),
+    Tab(FrontRoute, SiteText.RECIPES, Icons.recipes, "tab_recipes"),
+    Tab(TimersRoute, SiteText.TIMERS, Icons.timer, "tab_timers"),
+    Tab(MoreRoute, PhoneText.MORE, Icons.more, "tab_more"),
 )
 
 @Composable
@@ -219,6 +220,7 @@ private fun Bar(entry: NavBackStackEntry?, going: Going, kitchen: Kitchen) = Nav
         NavigationBarItem(
             selected = isAt(entry, tab),
             onClick = { going.toTab(tab.route) },
+            modifier = Modifier.testTag(tab.tag),
             icon = { TabIcon(tab, kitchen) },
             label = { Text(say(tab.name)) },
             colors = NavigationBarItemDefaults.colors(indicatorColor = colors.tones[1]),
@@ -232,6 +234,7 @@ private fun Rail(entry: NavBackStackEntry?, going: Going, kitchen: Kitchen) = Na
         NavigationRailItem(
             selected = isAt(entry, tab),
             onClick = { going.toTab(tab.route) },
+            modifier = Modifier.testTag(tab.tag),
             icon = { TabIcon(tab, kitchen) },
             label = { Text(say(tab.name)) },
         )

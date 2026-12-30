@@ -164,7 +164,7 @@ fun RecipeScreen(phone: Phone, kitchen: Kitchen, route: RecipeRoute, onFilter: (
                         Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                     }
                 },
-                navigationIcon = { IconButton(going::back) { Drawing(Icons.back, say(PhoneText.BACK)) } },
+                navigationIcon = { IconButton(going::back, Modifier.testTag("back")) { Drawing(Icons.back, say(PhoneText.BACK)) } },
                 actions = { held.value?.let { Actions(phone, it, route) } },
                 colors = TopAppBarDefaults.topAppBarColors(colors.page, colors.page),
             )
@@ -740,6 +740,7 @@ fun Naming(
 
     AlertDialog(
         onDismissRequest = onClose,
+        modifier = tagged,
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = { Field(label, name, { name = it.take(200) }, Modifier.testTag("name"), onDone = ::done) },
         confirmButton = { QuietButton(say(go), ::done) },

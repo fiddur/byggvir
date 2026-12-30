@@ -43,10 +43,10 @@ const stored = (dir: string, name: string): string => {
 const root = path.join(import.meta.dirname, '..', '..', '..')
 
 const appBuild = (env: Env): Pick<Config, 'version' | 'build' | 'apk_file' | 'apk_id'> => ({
-  version: env.BYGGVIR_VERSION ?? pkg.version,
+  version: env.BYGGVIR_VERSION || pkg.version,
   build: env.BUILD_SHA ?? 'dev',
   apk_file: path.resolve(env.APK_FILE ?? path.join(root, 'apk', 'byggvir.apk')),
-  apk_id: env.APK_ID ?? 'io.github.fiddur.byggvir',
+  apk_id: env.APK_ID || 'io.github.fiddur.byggvir',
 })
 
 export const readConfig = (env: Env): Config => {

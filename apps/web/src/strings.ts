@@ -250,6 +250,10 @@ const sv = {
   none_yet: 'Inga ännu.',
   draft: 'Utkast',
   hidden: 'Ej publik',
+  android: 'Byggvir för Android',
+  android_help:
+    'En app med alla recept, där timrarna ringer även när telefonen är låst. Den hämtas härifrån och säger till när det finns en ny version.',
+  android_get: 'Hämta appen',
   device_link: 'Logga in på en annan enhet',
   device_link_help:
     'Skapa en länk och öppna den på din telefon eller dator, eller skanna QR-koden. Den loggar in som du, fungerar en gång och gäller i 10 minuter. Dela den inte med någon annan.',
@@ -578,6 +582,10 @@ const en: Record<Key, string> = {
   none_yet: 'None yet.',
   draft: 'Draft',
   hidden: 'Not public',
+  android: 'Byggvir for Android',
+  android_help:
+    'An app with all the recipes, where timers ring even when the phone is locked. It is downloaded from here and tells you when there is a new version.',
+  android_get: 'Get the app',
   device_link: 'Sign in on another device',
   device_link_help:
     'Create a link and open it on your phone or computer, or scan the QR code. It signs in as you, works once and lasts 10 minutes. Do not share it with anyone else.',

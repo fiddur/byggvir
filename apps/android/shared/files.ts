@@ -10,6 +10,6 @@ export const files = (): { file: URL; content: string }[] => [
   },
   ...Object.entries(cases()).map(([name, content]) => ({
     file: new URL(`cases/${name}.json`, root),
-    content: `${JSON.stringify(content)}\n`,
+    content: `[\n${content.map((each) => JSON.stringify(each)).join(',\n')}\n]\n`,
   })),
 ]

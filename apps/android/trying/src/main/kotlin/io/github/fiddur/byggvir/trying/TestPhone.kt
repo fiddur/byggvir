@@ -44,6 +44,8 @@ class TestPhone(private val address: String? = site) : ExternalResource() {
         shell("am force-stop $APP")
     }
 
+    fun does(work: TestPhone.() -> Unit) = work()
+
     fun shell(command: String): String = device.executeShellCommand(command)
 
     fun wake() {
@@ -89,7 +91,11 @@ class TestPhone(private val address: String? = site) : ExternalResource() {
         repeat(times) {
             val found = device.findObject(what)
             if (found != null && isInside(found)) return found
-            repeatedly { find(inside).apply { setGestureMargins(20, 160, 20, 220) }.scroll(Direction.DOWN, 0.5f) }
+            var isMore = false
+            repeatedly {
+                isMore = find(inside).apply { setGestureMargins(20, 160, 20, 220) }.scroll(Direction.DOWN, 0.5f)
+            }
+            if (!isMore) return find(what)
         }
 
         return find(what)
@@ -116,7 +122,7 @@ class TestPhone(private val address: String? = site) : ExternalResource() {
         beTheBrowser()
         press("tab_more")
         press("sign_in")
-        find(tag("sign_out"), WAIT * 2)
+        find(By.text("Settings"), WAIT * 2)
         press("tab_recipes")
         find(tag("front"))
     }

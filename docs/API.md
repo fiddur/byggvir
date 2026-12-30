@@ -39,6 +39,17 @@ public answer.
 For scripts and clients that cannot sign in, create an access token under Settings and send it as
 `Authorization: Bearer byg_…`. It works for both MCP and the REST API.
 
+## The Android app
+
+`GET /api/version` needs no sign-in and answers the version of the server, the oldest app it understands
+(`oldest_app`) and the app it carries (`android_app`: address, size and SHA-256, or null). `GET /app/byggvir.apk`
+is that app and `/android` the page that offers it. They have no MCP tools, since they are about the app and not
+about recipes.
+
+The app signs in through the same OAuth server as other apps, with the client id `byggvir-android`. Its token
+counts as the person's own session: it reaches the whole REST API, including what API tokens and connected apps
+cannot, and stands under Connected apps in Settings, where it can be removed. See [ANDROID.md](ANDROID.md).
+
 ## MCP tools
 
 | Area           | Tools                                                                                                                     |

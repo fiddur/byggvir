@@ -129,7 +129,10 @@ export const seed = async (deps: Deps): Promise<{ elin: string; brownies: string
   })
   if (elin === undefined) throw new Error('There is an account already')
 
-  setSettings(deps.db, { site_name: 'Ekbackens recept', intro: 'Det vi lagar hemma, **testat många gånger**.' })
+  setSettings(deps.db, {
+    site_name: 'Ekbackens recept',
+    intro: 'Det vi lagar hemma, **testat många gånger**.',
+  })
   const write = async (input: RecipeInput, hue?: Hue): Promise<string> => {
     const made = createRecipe(deps, recipeInputSchema.parse({ is_public: true, ...input }), elin)
     const image = hue === undefined ? undefined : await storeImage(deps, await picture(hue), elin)

@@ -471,7 +471,7 @@ const labels = () =>
     }),
   )
 
-export const cases = (): Record<string, unknown> => ({
+export const cases = (): Record<string, unknown[]> => ({
   lines: lines.map((line) => ({ line, parsed: parseIngredientLine(line) })),
   amounts: amounts.map((text) => ({ text, parsed: parseAmount(text) ?? null })),
   notes: notes.flatMap(([note, unit]) =>

@@ -4,6 +4,7 @@
   "semi": false,
   "singleQuote": true,
   "trailingComma": "all",
+  "ignorePatterns": ["apps/android/cases/*.json"],
   "sortImports": {
     "groups": [
       "type-import",

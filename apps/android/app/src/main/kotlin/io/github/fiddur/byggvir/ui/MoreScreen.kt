@@ -36,8 +36,16 @@ val Lang.ownName: String
     get() = if (this == Lang.SV) "Svenska" else "English"
 
 @Composable
-private fun Way(icon: ImageVector, title: String, below: String? = null, count: Int = 0, onClick: () -> Unit) = Entry(
+private fun Way(
+    icon: ImageVector,
+    title: String,
+    below: String? = null,
+    count: Int = 0,
+    tag: String = "",
+    onClick: () -> Unit,
+) = Entry(
     title,
+    if (tag.isEmpty()) Modifier else Modifier.testTag(tag),
     below = below,
     onClick = onClick,
     leading = { Drawing(icon, tint = colors.accent) },
@@ -83,17 +91,17 @@ fun MoreScreen(phone: Phone, site: Site) {
                 }
             } else {
                 Panel {
-                    Way(Icons.folder, say(EditorText.CATEGORIES)) { going.to(CategoriesRoute) }
+                    Way(Icons.folder, say(EditorText.CATEGORIES), tag = "to_categories") { going.to(CategoriesRoute) }
                     HorizontalDivider(color = colors.line)
-                    Way(Icons.grain, say(EditorText.FOODS)) { going.to(FoodsRoute()) }
+                    Way(Icons.grain, say(EditorText.FOODS), tag = "to_foods") { going.to(FoodsRoute()) }
                     if (account.role == Role.ADMIN) {
                         HorizontalDivider(color = colors.line)
-                        Way(Icons.people, say(EditorText.PEOPLE)) { going.to(PeopleRoute) }
+                        Way(Icons.people, say(EditorText.PEOPLE), tag = "to_people") { going.to(PeopleRoute) }
                     }
                     HorizontalDivider(color = colors.line)
-                    Way(Icons.settings, say(EditorText.SETTINGS)) { going.to(SettingsRoute()) }
+                    Way(Icons.settings, say(EditorText.SETTINGS), tag = "to_settings") { going.to(SettingsRoute()) }
                     HorizontalDivider(color = colors.line)
-                    Way(Icons.news, say(EditorText.CHANGELOG), count = me.value?.changelogUnread ?: 0) { going.to(NewsRoute) }
+                    Way(Icons.news, say(EditorText.CHANGELOG), count = me.value?.changelogUnread ?: 0, tag = "to_changelog") { going.to(NewsRoute) }
                 }
             }
             Panel(say(PhoneText.APP)) {

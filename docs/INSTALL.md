@@ -38,6 +38,9 @@ The rest is set in the app under Settings: languages, logo and icon, Google sign
 comments, the address of a Grotti server to suggest to those who connect their own account, and who runs the
 site for the privacy policy and terms.
 
+The Android app is handed out by the image itself once it has been signed with a key. See
+[ANDROID.md](ANDROID.md).
+
 People can connect a Grotti at any public https address. A Grotti on the local network, or without https,
 works only when it is the address set under Settings.
 

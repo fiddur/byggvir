@@ -16,3 +16,4 @@ data/
 /apps/android/**/build/
 /apps/android/local.properties
 *.apk
+/shots/

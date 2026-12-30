@@ -1,6 +1,6 @@
 [
-  { "total": 5, "shown": ["5 min", "5 min"] },
-  { "total": 60, "shown": ["1 tim", "1 h"] },
-  { "total": 75, "shown": ["1 tim 15 min", "1 h 15 min"] },
-  { "total": 600, "shown": ["10 tim", "10 h"] }
+{"total":5,"shown":["5 min","5 min"]},
+{"total":60,"shown":["1 tim","1 h"]},
+{"total":75,"shown":["1 tim 15 min","1 h 15 min"]},
+{"total":600,"shown":["10 tim","10 h"]}
 ]

@@ -70,11 +70,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -195,7 +197,7 @@ fun Frame(
             TopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    if (onBack != null) IconButton(onBack) { Drawing(Icons.back, say(PhoneText.BACK)) }
+                    if (onBack != null) IconButton(onBack, Modifier.testTag("back")) { Drawing(Icons.back, say(PhoneText.BACK)) }
                 },
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -411,10 +413,13 @@ fun <T> Chooser(
     }
 }
 
+val tagged = Modifier.semantics { testTagsAsResourceId = true }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FromBelow(onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) = ModalBottomSheet(
     onDismissRequest = onClose,
+    modifier = tagged,
     sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     containerColor = colors.page,
     contentColor = colors.ink,
@@ -424,6 +429,7 @@ fun FromBelow(onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) 
 @Composable
 fun Told(text: String, onRead: () -> Unit) = AlertDialog(
     onDismissRequest = onRead,
+    modifier = tagged,
     confirmButton = { QuietButton(say(PhoneText.OK), onRead) },
     text = { Text(text, style = MaterialTheme.typography.bodyLarge) },
     containerColor = colors.surface,
@@ -433,11 +439,12 @@ fun Told(text: String, onRead: () -> Unit) = AlertDialog(
 fun Sure(question: String, yes: String, onYes: () -> Unit, onNo: () -> Unit, no: String = say(PhoneText.CANCEL)) =
     AlertDialog(
         onDismissRequest = onNo,
+        modifier = tagged,
         confirmButton = {
             QuietButton(yes, {
                 onNo()
                 onYes()
-            }, isDanger = true)
+            }, Modifier.testTag("yes"), isDanger = true)
         },
         dismissButton = { QuietButton(no, onNo) },
         text = { Text(question, style = MaterialTheme.typography.bodyLarge) },

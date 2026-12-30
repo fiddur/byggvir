@@ -1,13 +1,13 @@
 [
-  { "text": "ca 2 dl", "parsed": { "amount": 2, "amount_max": null, "unit": "dl", "about": true } },
-  { "text": "180 g", "parsed": { "amount": 180, "amount_max": null, "unit": "g", "about": false } },
-  { "text": "2-3 msk", "parsed": { "amount": 2, "amount_max": 3, "unit": "msk", "about": false } },
-  { "text": "½ dl", "parsed": { "amount": 0.5, "amount_max": null, "unit": "dl", "about": false } },
-  { "text": "1 1/2 kg", "parsed": { "amount": 1.5, "amount_max": null, "unit": "kg", "about": false } },
-  { "text": "about 3 cups", "parsed": { "amount": 3, "amount_max": null, "unit": "cup", "about": true } },
-  { "text": "dl", "parsed": null },
-  { "text": "3", "parsed": null },
-  { "text": "3 ägg", "parsed": null },
-  { "text": "2 dl mjöl", "parsed": null },
-  { "text": "", "parsed": null }
+{"text":"ca 2 dl","parsed":{"amount":2,"amount_max":null,"unit":"dl","about":true}},
+{"text":"180 g","parsed":{"amount":180,"amount_max":null,"unit":"g","about":false}},
+{"text":"2-3 msk","parsed":{"amount":2,"amount_max":3,"unit":"msk","about":false}},
+{"text":"½ dl","parsed":{"amount":0.5,"amount_max":null,"unit":"dl","about":false}},
+{"text":"1 1/2 kg","parsed":{"amount":1.5,"amount_max":null,"unit":"kg","about":false}},
+{"text":"about 3 cups","parsed":{"amount":3,"amount_max":null,"unit":"cup","about":true}},
+{"text":"dl","parsed":null},
+{"text":"3","parsed":null},
+{"text":"3 ägg","parsed":null},
+{"text":"2 dl mjöl","parsed":null},
+{"text":"","parsed":null}
 ]

@@ -175,6 +175,21 @@ number of servings, and puts what is missing on a list you choose.
 - An administrator can fill in an address to suggest.
 - Disconnecting deletes the keys here and withdraws them in Grotti. So does deleting the account.
 
+## The Android app
+
+The site can hand out its own app for Android 8 and later, at `/android`. A link under Settings leads there when
+the site has the app.
+
+- Everything on the site is in the app: search and filters, recipes with measures, servings, overview, nutrition
+  and allergens, the editor with step pictures and hints, import, categories, ingredients, people and settings.
+- **Timers ring when the phone is locked and when the app is closed**, and survive a restart. Several can run at
+  once. They can be paused, stopped and given more time from the notification.
+- Recipes you have opened can be read without a connection.
+- Share a web page to Byggvir from the browser to import the recipe on it. Take a picture straight into a recipe.
+- It tells you when there is a new version and fetches it from the site.
+
+How it is installed, signed and built is described in [ANDROID.md](ANDROID.md).
+
 ## For other apps
 
 - Every recipe page carries schema.org `Recipe` structured data, and the same recipe is available as plain

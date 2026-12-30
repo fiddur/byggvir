@@ -7,7 +7,7 @@ import { html } from './html.ts'
 
 export type LegalPage = 'privacy' | 'terms'
 
-export const LEGAL_UPDATED = '2026-12-28'
+export const LEGAL_UPDATED = '2026-12-30'
 
 interface LegalFacts {
   site: SiteSettings
@@ -130,6 +130,14 @@ const privacySv = (facts: LegalFacts): Html => {
             </p>`
         : ''
     }
+    <h2>När du använder Android-appen</h2>
+    <p>
+      Appen pratar bara med den här sajten. På telefonen sparas recept och bilder du har öppnat, dina timrar,
+      dina val av språk och mått och, om du loggar in, en nyckel till ditt konto. När du loggar in får sajten
+      veta vad telefonen heter, så att du känner igen den under Inställningar, och när appen senast användes.
+      När du loggar ut slutar nyckeln att gälla och sparade recept tas bort. Bilder du tar eller väljer
+      skickas bara när du själv lägger till dem.
+    </p>
     <h2>När du ansluter din Grotti</h2>
     <p>
       Grotti är en app för inköpslistor och skafferi som körs på en egen server. Ansluter du ditt konto där
@@ -233,6 +241,14 @@ const privacyEn = (facts: LegalFacts): Html => {
             </p>`
         : ''
     }
+    <h2>When you use the Android app</h2>
+    <p>
+      The app talks only to this site. On the phone it keeps recipes and pictures you have opened, your
+      timers, your choices of language and measures and, if you sign in, a key to your account. When you sign
+      in, the site learns what the phone is called, so that you recognise it under Settings, and when the app
+      was last used. When you sign out the key stops working and saved recipes are removed. Pictures you take
+      or choose are sent only when you add them yourself.
+    </p>
     <h2>When you connect your Grotti</h2>
     <p>
       Grotti is an app for shopping lists and the pantry that runs on a server of its own. If you connect your

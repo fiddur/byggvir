@@ -54,7 +54,11 @@ const now = () => new Date()
 const grotti = makeGrotti('https://grotti.example.org')
 const asking: AskOutside = (url, options) =>
   url.host === 'grotti.example.org' ? grotti.ask_outside(url, options) : askOutside(url, options)
-const sessions = createSessions({ secret: config.session_secret, now, ttlSeconds: config.session_ttl_seconds })
+const sessions = createSessions({
+  secret: config.session_secret,
+  now,
+  ttlSeconds: config.session_ttl_seconds,
+})
 const deps = {
   db: handle.db,
   config,
@@ -70,13 +74,15 @@ const { elin } = await seed(deps)
 const cookie = `${SESSION_COOKIE}=${sessions.issue(elin)}`
 
 const connectGrotti = async (): Promise<void> => {
-  const asked = await app.inject({
+  const here = `http://localhost:${PORT}`
+  const local = buildApp({ ...deps, config: { ...config, public_url: here } }, { logger: false })
+  const asked = await local.inject({
     method: 'POST',
     url: '/api/grotti/connect',
-    headers: { cookie, origin: config.public_url },
+    headers: { cookie, origin: here },
     payload: { address: 'https://grotti.example.org' },
   })
-  await app.inject({ url: grotti.approve(String(asked.json().url)), headers: { cookie } })
+  await local.inject({ url: grotti.approve(String(asked.json().url)), headers: { cookie } })
 }
 
 const control = createServer((request, response) => {

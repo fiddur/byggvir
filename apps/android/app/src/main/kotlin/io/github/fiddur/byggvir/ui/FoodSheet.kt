@@ -139,6 +139,7 @@ private fun Picking(title: String, choices: List<Pair<String, String>>, onClose:
 
     AlertDialog(
         onDismissRequest = onClose,
+        modifier = tagged,
         title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

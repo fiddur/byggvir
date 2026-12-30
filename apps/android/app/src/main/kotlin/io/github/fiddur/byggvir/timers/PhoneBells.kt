@@ -78,7 +78,6 @@ class PhoneBells(private val context: Context) : Bells {
         val told = (waiting + done.filter { !it.timer.isRinging(now) }).map { FIRST_NOTICE + it.key }.toSet()
         notices.activeNotifications.map { it.id }.filter { it >= FIRST_NOTICE && it !in told }.forEach(notices::cancel)
         waiting.forEach { tell(FIRST_NOTICE + it.key, waitingNotice(it, now)) }
-        if (timers.none { it.timer.isRinging(now) }) context.stopService(Intent(context, RingService::class.java))
     }
 
     private fun tell(id: Int, notice: Notification) {

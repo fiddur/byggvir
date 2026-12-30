@@ -33,6 +33,7 @@ androidComponents {
 }
 
 dependencies {
+    implementation(libs.core.ktx)
     implementation(libs.mockwebserver)
     implementation(libs.okhttp)
     implementation(libs.test.ext)

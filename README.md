@@ -20,6 +20,7 @@ Swedish). Try [a recipe](https://byggvir.hokasgard.se/r/pepparkakor), or the
   the amount, unit and food. Or paste a web address and get a draft, with the source credited.
 - **Open to other apps.** Every recipe is schema.org data and plain JSON, and a REST API and an MCP server
   let an AI assistant search, import and edit.
+- **An app for Android**, downloaded from your own site, with timers that ring when the phone is locked.
 - **No passwords.** Sign in with a passkey or Google. New people come in through invite links.
 - **Yours to run.** A server-rendered public site in Swedish, English or both, light or dark, installable
   as an app with offline reading. Everything lives in one directory that you back up.
@@ -55,6 +56,7 @@ Settings, backup, updates and moving from Tandoor are in [docs/INSTALL.md](docs/
 | ---------------------------------- | ---------------------------------------------------------------- |
 | [Features](docs/FEATURES.md)       | Everything the site and the editor do, in detail.                |
 | [Hosting](docs/INSTALL.md)         | Running it, configuration, backup, updates, import from Tandoor. |
+| [Android app](docs/ANDROID.md)     | Installing it, how it updates, the signing key, working on it.   |
 | [API and MCP](docs/API.md)         | Connecting AI assistants, apps and scripts.                      |
 | [Recipe data](docs/RECIPE-DATA.md) | Reading recipes and nutrition values from another app.           |
 

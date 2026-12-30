@@ -32,6 +32,7 @@ COPY apps/backend/src apps/backend/src
 COPY apps/backend/drizzle apps/backend/drizzle
 COPY apps/backend/tsconfig.json apps/backend/
 COPY --from=builder /app/apps/web/dist ./apps/web/dist
+COPY apk apk
 COPY LICENSE ./
 
 RUN mkdir -p /data && chown node:node /data
@@ -45,7 +46,11 @@ ENV NODE_ENV=production \
     WEB_DIST=/app/apps/web/dist
 
 ARG BUILD_SHA=unknown
-ENV BUILD_SHA=${BUILD_SHA}
+ARG BYGGVIR_VERSION=
+ARG APK_ID=
+ENV BUILD_SHA=${BUILD_SHA} \
+    BYGGVIR_VERSION=${BYGGVIR_VERSION} \
+    APK_ID=${APK_ID}
 
 EXPOSE 3000
 
