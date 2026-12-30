@@ -84,6 +84,7 @@ fun ByggvirScreens(phone: Phone, updater: Updater, kitchen: Kitchen) = ByggvirTh
     val site by phone.site.collectAsStateWithLifecycle()
     val here = site
 
+    KeyboardWaits()
     Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
         if (here == null) {
             ConnectScreen(phone, onBack = null)

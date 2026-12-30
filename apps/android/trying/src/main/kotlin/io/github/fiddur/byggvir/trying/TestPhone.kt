@@ -3,6 +3,8 @@ package io.github.fiddur.byggvir.trying
 import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Bitmap
+import android.media.AudioAttributes
+import android.media.AudioManager
 import android.os.Build
 import androidx.core.net.toUri
 import androidx.test.platform.app.InstrumentationRegistry
@@ -78,8 +80,8 @@ class TestPhone(
 
     fun isRinging(): Boolean = "RingService" in shell("dumpsys activity services $APP")
 
-    fun isPlaying(): Boolean = shell("dumpsys audio").lineSequence()
-        .any { "state:started" in it && "USAGE_ALARM" in it }
+    fun isPlaying(): Boolean = service(AudioManager::class.java).activePlaybackConfigurations
+        .any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
 
     fun hasAlarm(): Boolean = setAlarm.containsMatchIn(shell("dumpsys alarm"))
 
@@ -91,16 +93,30 @@ class TestPhone(
         }
     }
 
-    fun isLocked(): Boolean = checkNotNull(instrumentation.context.getSystemService(KeyguardManager::class.java)).isKeyguardLocked
+    private fun <Service : Any> service(kind: Class<Service>): Service =
+        checkNotNull(instrumentation.context.getSystemService(kind)) { "The phone has no $kind" }
+
+    fun isLocked(): Boolean = service(KeyguardManager::class.java).isKeyguardLocked
 
     fun withPin(work: () -> Unit) {
         shell("locksettings set-pin $PIN")
         try {
             work()
         } finally {
+            repeat(3) { if (isLocked()) writePin() }
             shell("locksettings clear --old $PIN")
+            if (isLocked()) device.sleep()
             wake()
         }
+    }
+
+    private fun writePin() {
+        device.wakeUp()
+        shell("wm dismiss-keyguard")
+        Thread.sleep(1_500)
+        shell("input text $PIN")
+        device.pressEnter()
+        Thread.sleep(1_500)
     }
 
     fun start() {

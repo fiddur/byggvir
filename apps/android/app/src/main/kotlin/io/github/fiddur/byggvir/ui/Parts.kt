@@ -2,6 +2,7 @@ package io.github.fiddur.byggvir.ui
 
 import android.content.ClipData
 import android.os.Build
+import android.view.View
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -55,6 +56,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -70,6 +72,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -425,6 +428,20 @@ fun <T> Chooser(
 
 val tagged = Modifier.semantics { testTagsAsResourceId = true }
 
+@Composable
+fun KeyboardWaits() {
+    val view = LocalView.current
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+        DisposableEffect(view) {
+            view.rootView.findViewById<View>(android.R.id.content)?.apply {
+                isFocusableInTouchMode = true
+                defaultFocusHighlightEnabled = false
+            }
+            onDispose {}
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FromBelow(onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) = ModalBottomSheet(
@@ -433,8 +450,10 @@ fun FromBelow(onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) 
     sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
     containerColor = colors.page,
     contentColor = colors.ink,
-    content = content,
-)
+) {
+    KeyboardWaits()
+    content()
+}
 
 @Composable
 fun Told(text: String, onRead: () -> Unit) = AlertDialog(

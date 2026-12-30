@@ -93,6 +93,8 @@ class ReadingTest {
 
             shell("am force-stop $APP")
             start()
+            find(tag("front"))
+            find(tag("tab_recipes"))
             write("search", "brownies")
             find(By.text("1 recipe"))
             pressText("Mandelbrownies")

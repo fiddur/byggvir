@@ -145,6 +145,7 @@ private fun Picking(title: String, choices: List<Pair<String, String>>, onClose:
         modifier = tagged,
         title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         text = {
+            KeyboardWaits()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Field(say(PhoneText.SEARCH), wanted, { wanted = it }, Modifier.testTag("pick_search"), onDone = {})
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
