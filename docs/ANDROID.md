@@ -6,9 +6,10 @@ Play.
 
 ## Installing it
 
-Open `/android` on the site with the phone and follow the steps there. The app already knows which site it came
-from: the server writes its own address into the file as it hands it out, in a part that the signature does not
-cover. An app from somewhere else asks for the address the first time.
+Open `/android` on the site with the phone, or scan the QR code that a computer shows there, and follow the
+steps. The app already knows which site it came from: the server writes its own address into the file as it hands
+it out, in a part that the signature does not cover. An app from somewhere else asks for the address the first
+time.
 
 Reading needs no account. Under More you sign in, in the browser, with the same passkey or Google account as on
 the site. Each phone then stands under Settings, Connected apps, where it can be removed.
@@ -83,6 +84,9 @@ cd apps/android
 - `app` is the app itself: screens in `ui/`, timers in `timers/`.
 - `trying` drives the installed app from the outside, against a real server that `try/server.ts` starts with
   recipes in it. `try.sh update` puts an older build on the phone and updates it from the server.
+
+Libraries come from Google's copy of Maven Central first, since Maven Central turns GitHub's machines away with
+`429 Too Many Requests` when many of them ask at once.
 
 The workflow runs `try.sh` on Android 8 and Android 16 for every pull request that can matter to the app, and
 keeps the pictures it takes.

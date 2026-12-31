@@ -168,7 +168,7 @@ class TestPhone(
         var stops = 0
         repeat(times) {
             val found = device.findObject(what)
-            if (found != null && isInside(found)) return found
+            if (found != null && isInside(found, inside)) return found
             var isMore = false
             repeatedly {
                 isMore = find(inside).apply { setGestureMargins(20, 160, 20, 220) }.scroll(Direction.DOWN, 0.5f)
@@ -180,8 +180,11 @@ class TestPhone(
         return find(what)
     }
 
-    private fun isInside(found: UiObject2): Boolean = try {
-        found.visibleBounds.let { it.height() > 20 && it.centerY() < device.displayHeight * 0.86 }
+    private fun isInside(found: UiObject2, inside: BySelector): Boolean = try {
+        val end = find(inside).visibleBounds.bottom
+        val seen = found.visibleBounds
+        val isWhole = seen.bottom < end || seen.height() > device.displayHeight / 6
+        isWhole && seen.height() > 20 && seen.centerY() < device.displayHeight * 0.86
     } catch (_: StaleObjectException) {
         false
     }

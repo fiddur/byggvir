@@ -51,7 +51,7 @@ export interface PageContext {
   source_url: string
   signed_in: boolean
   assets_version: string
-  has_app: boolean
+  app_id: string | null
 }
 
 interface Head {
@@ -70,15 +70,41 @@ const languageLinks = (used: readonly Lang[], kept: string): Html | false =>
     >${used.map((code, index) => html`${index > 0 && ' · '}<a href="?${kept}lang=${code}" rel="nofollow">${langNames[code]}</a>`)}</span
   >`
 
-const footLinks = ({ lang, has_app }: PageContext): Html => {
+const footLinks = ({ lang, app_id }: PageContext): Html => {
   const links: [string, TextKey][] = [
-    ...(has_app ? [['/android', 'android_link'] satisfies [string, TextKey]] : []),
+    ...(app_id !== null ? [['/android', 'android_link'] satisfies [string, TextKey]] : []),
     ['/privacy', 'privacy_link'],
     ['/terms', 'terms_link'],
   ]
 
   return html`${links.map(([href, key], index) => html`${index > 0 && ' · '}<a href="${href}">${t(lang, key)}</a>`)}`
 }
+
+const appNudge = ({ lang, app_id, base, icon_version, signed_in }: PageContext, front: boolean): Html | '' =>
+  app_id === null
+    ? ''
+    : html`<aside
+        class="app-nudge"
+        data-app="${app_id}"
+        data-address="${base}"
+        data-everywhere="${front && signed_in ? 'yes' : 'no'}"
+        data-open="${t(lang, 'android_nudge_open')}"
+        hidden
+      >
+        <img src="/icon.svg?v=${icon_version ?? '0'}" alt="" width="40" height="40" />
+        <p>
+          <strong>${t(lang, 'android_nudge')}</strong>
+          <span>${t(lang, 'android_nudge_why')}</span>
+        </p>
+        <a class="get" href="/android">${t(lang, 'android_nudge_get')}</a>
+        <button
+          type="button"
+          aria-label="${t(lang, 'android_nudge_hide')}"
+          title="${t(lang, 'android_nudge_hide')}"
+        >
+          ×
+        </button>
+      </aside>`
 
 const layout = (context: PageContext, head: Head, body: Html): string => {
   const { lang, site, base } = context
@@ -110,6 +136,7 @@ const layout = (context: PageContext, head: Head, body: Html): string => {
         ${head.extra}
       </head>
       <body>
+        ${appNudge(context, head.front === true)}
         <header class="${head.front === true ? 'top front' : 'top'}">
           <a class="${withLogo ? 'brand with-logo' : 'brand'}" href="/"
             >${withLogo ? html`<img class="logo" src="${context.logo_url}" alt="" width="176" height="176" />` : ''}<img

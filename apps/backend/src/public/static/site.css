@@ -95,6 +95,79 @@ main,
   padding-bottom: 0.8rem;
 }
 
+.app-nudge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(66rem, 100% - 2rem);
+  margin: 0.8rem auto 0;
+  padding: 0.6rem 0.4rem 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.app-nudge[hidden] {
+  display: none;
+}
+
+.app-nudge p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.app-nudge strong,
+.app-nudge p span {
+  display: block;
+}
+
+.app-nudge p span {
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+.app-nudge .get {
+  flex: none;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-nudge button {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 34rem) {
+  .app-nudge {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.6rem 0.75rem;
+  }
+
+  .app-nudge .get {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+
+  .app-nudge button {
+    grid-area: 1 / 3;
+  }
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -1239,6 +1312,7 @@ html:has(.overview) {
 }
 
 @media print {
+  .app-nudge,
   .top,
   .foot,
   .masthead .search,

@@ -513,6 +513,26 @@ enum class SiteText(override val sv: String, override val en: String) : Wording 
         "Android-app",
         "Android app",
     ),
+    ANDROID_NUDGE(
+        "Byggvir som Android-app",
+        "Byggvir as an Android app",
+    ),
+    ANDROID_NUDGE_WHY(
+        "Timrarna ringer även när telefonen är låst.",
+        "Timers ring even when the phone is locked.",
+    ),
+    ANDROID_NUDGE_GET(
+        "Hämta appen",
+        "Get the app",
+    ),
+    ANDROID_NUDGE_OPEN(
+        "Hämta eller öppna",
+        "Get or open",
+    ),
+    ANDROID_NUDGE_HIDE(
+        "Visa inte det här igen",
+        "Do not show this again",
+    ),
     PRIVACY_LINK(
         "Integritet",
         "Privacy",

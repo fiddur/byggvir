@@ -2,6 +2,18 @@ import type { ChangelogEntry } from '@byggvir/shared'
 
 export const changelog: readonly ChangelogEntry[] = [
   {
+    id: 55,
+    date: '2026-12-31',
+    title: {
+      sv: 'Lättare att hitta Android-appen',
+      en: 'The Android app is easier to find',
+    },
+    text: {
+      sv: 'Sajten tipsar nu om appen högst upp när du öppnar den på en Android-telefon. Knappen där öppnar samma sida i appen om du har den, och annars sidan där du hämtar den. Från en dator kan du skanna en QR-kod med telefonen. Tipset går att stänga för gott.',
+      en: 'The site now tells you about the app at the top when you open it on an Android phone. The button there opens the same page in the app if you have it, and otherwise the page where you get it. From a computer you can scan a QR code with the phone. The tip can be closed for good.',
+    },
+  },
+  {
     id: 54,
     date: '2026-12-30',
     title: {
