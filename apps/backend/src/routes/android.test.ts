@@ -116,8 +116,22 @@ describe('the Android app', () => {
     expect(
       (await app.inject({ url: '/app/byggvir.apk', headers: { range: 'bytes=9999-' } })).statusCode,
     ).toBe(416)
-    expect((await app.inject({ url: '/android' })).body).toContain('href="/app/byggvir.apk"')
-    expect((await app.inject({ url: '/' })).body).toContain('href="/android"')
+    const offer = (await app.inject({ url: '/android' })).body
+    expect(offer).toContain('href="/app/byggvir.apk"')
+    expect(offer).toContain('<svg')
+  })
+
+  it('is offered on every page, and on computers on the front page to those who are signed in', async () => {
+    const { deps, cookie } = setup()
+    const app = buildApp({ ...deps, android_app: carryApp(apkFile(), ORIGIN) })
+    const read = async (url: string, headers = {}) => (await app.inject({ url, headers })).body
+
+    const front = await read('/')
+    expect(front).toContain('href="/android"')
+    expect(front).toContain('data-app="io.github.fiddur.byggvir"')
+    expect(front).toContain('data-everywhere="no"')
+    expect(await read('/', { cookie })).toContain('data-everywhere="yes"')
+    expect(await read('/recipes', { cookie })).toContain('data-everywhere="no"')
   })
 
   it('signs in with every right the person has', async () => {

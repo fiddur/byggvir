@@ -12,6 +12,7 @@ import {
   writeMeasures,
 } from '@byggvir/shared'
 
+import { runAppNudge } from './app-nudge.ts'
 import { runFilters } from './filters.ts'
 import { runShopping } from './shopping.ts'
 import { runTimers } from './timers.ts'
@@ -135,6 +136,9 @@ runTimers(document.documentElement.lang === 'en' ? 'en' : 'sv')
 
 const shopping = document.querySelector<HTMLButtonElement>('button.shopping-open')
 if (shopping !== null) runShopping(shopping, document.documentElement.lang === 'en' ? 'en' : 'sv')
+
+const nudge = document.querySelector<HTMLElement>('.app-nudge')
+if (nudge !== null) runAppNudge(nudge)
 
 const filters = document.querySelector<HTMLFormElement>('.filters')
 if (filters !== null) runFilters(filters)

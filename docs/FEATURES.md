@@ -177,9 +177,13 @@ number of servings, and puts what is missing on a list you choose.
 
 ## The Android app
 
-The site can hand out its own app for Android 8 and later, at `/android`. A link under Settings leads there when
-the site has the app.
+The site can hand out its own app for Android 8 and later, at `/android`. When the site has the app, a link at the
+bottom of every page and a button under Settings lead there.
 
+- On an Android phone a tip about the app stands at the top of the public pages. Its button opens the same page in
+  the app if the phone has it, and otherwise `/android`. On a computer the tip is on the front page, for those who
+  are signed in. It can be closed for good, one browser at a time.
+- On a computer `/android` shows a QR code that opens the page on the phone.
 - Everything on the site is in the app: search and filters, recipes with measures, servings, overview, nutrition
   and allergens, the editor with step pictures and hints, import, categories, ingredients, people and settings.
 - **Timers ring when the phone is locked and when the app is closed**, and survive a restart. Several can run at

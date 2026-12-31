@@ -6,9 +6,10 @@ Play.
 
 ## Installing it
 
-Open `/android` on the site with the phone and follow the steps there. The app already knows which site it came
-from: the server writes its own address into the file as it hands it out, in a part that the signature does not
-cover. An app from somewhere else asks for the address the first time.
+Open `/android` on the site with the phone, or scan the QR code that a computer shows there, and follow the
+steps. The app already knows which site it came from: the server writes its own address into the file as it hands
+it out, in a part that the signature does not cover. An app from somewhere else asks for the address the first
+time.
 
 Reading needs no account. Under More you sign in, in the browser, with the same passkey or Google account as on
 the site. Each phone then stands under Settings, Connected apps, where it can be removed.

@@ -82,7 +82,7 @@ export const registerPublicRoutes = (app: FastifyInstance, deps: Deps): void => 
       source_url: config.source_url,
       signed_in: viewerOf(request, deps) !== undefined,
       assets_version: version,
-      has_app: deps.android_app !== null,
+      app_id: deps.android_app === null ? null : config.apk_id,
     }
   }
 
