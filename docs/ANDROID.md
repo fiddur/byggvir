@@ -85,5 +85,8 @@ cd apps/android
 - `trying` drives the installed app from the outside, against a real server that `try/server.ts` starts with
   recipes in it. `try.sh update` puts an older build on the phone and updates it from the server.
 
+Libraries come from Google's copy of Maven Central first, since Maven Central turns GitHub's machines away with
+`429 Too Many Requests` when many of them ask at once.
+
 The workflow runs `try.sh` on Android 8 and Android 16 for every pull request that can matter to the app, and
 keeps the pictures it takes.
